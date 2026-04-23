@@ -1,0 +1,50 @@
+#include "Level_GamePlay.h"
+
+#include "GameInstance.h"
+
+CLevel_GamePlay::CLevel_GamePlay(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
+	: CLevel { pDevice, pContext }
+{
+}
+
+CLevel_GamePlay::~CLevel_GamePlay()
+{
+}
+
+HRESULT CLevel_GamePlay::Initialize()
+{
+	if (FAILED(__super::Initialize()))
+		return E_FAIL;
+
+	return S_OK;
+}
+
+void CLevel_GamePlay::Update(f32_t fTimeDelta)
+{
+	__super::Update(fTimeDelta);
+}
+
+HRESULT CLevel_GamePlay::Render()
+{
+	if (FAILED(__super::Render()))
+		return E_FAIL;
+
+#ifdef _DEBUG
+	SetWindowText(g_hWnd, TEXT("게임플레이 레벨입니다."));
+#endif
+
+	return S_OK;
+}
+
+unique_ptr<CLevel_GamePlay> CLevel_GamePlay::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
+{
+	auto pInstance = unique_ptr<CLevel_GamePlay>(new CLevel_GamePlay(pDevice, pContext));
+
+	if (FAILED(pInstance->Initialize()))
+	{
+		MSG_BOX("Failed to Created : CLevel_GamePlay");
+		return nullptr;
+	}
+
+	return pInstance;
+}

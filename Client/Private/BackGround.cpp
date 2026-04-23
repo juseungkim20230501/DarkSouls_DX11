@@ -1,0 +1,57 @@
+#include "BackGround.h"
+
+CBackGround::CBackGround(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
+	: CGameObject { pDevice , pContext }
+{
+}
+
+CBackGround::~CBackGround()
+{
+}
+
+HRESULT CBackGround::Initialize_Prototype()
+{
+	return S_OK;
+}
+
+HRESULT CBackGround::Initialize(void* pArg)
+{
+	return S_OK;
+}
+
+void CBackGround::Priority_Update(f32_t fTimeDelta)
+{
+}
+
+void CBackGround::Update(f32_t fTimeDelta)
+{
+}
+
+void CBackGround::Late_Update(f32_t fTimeDelta)
+{
+}
+
+HRESULT CBackGround::Render()
+{
+	return S_OK;
+}
+
+unique_ptr<CBackGround> CBackGround::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
+{
+	auto pInstance = unique_ptr<CBackGround>(new CBackGround(pDevice, pContext));
+
+	if (FAILED(pInstance->Initialize_Prototype()))
+		MSG_BOX("Failed to Created : CBackGround");
+
+	return move(pInstance);
+}
+
+shared_ptr<CPrototype> CBackGround::Clone(void* pArg)
+{
+	auto pInstance = unique_ptr<CBackGround>(new CBackGround(*this));
+
+	if (FAILED(pInstance->Initialize(pArg)))
+		MSG_BOX("Failed to Cloned : CBackGround");
+
+	return pInstance;
+}

@@ -1,0 +1,33 @@
+#pragma once
+
+#include "Layer.h"
+
+NS_BEGIN(Engine)
+
+class CObject_Manager final
+{
+private:
+	CObject_Manager();
+
+public:
+	~CObject_Manager();
+
+public:
+	HRESULT Initialize(uint32_t iNumLevels);
+	HRESULT Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg);
+
+private:
+	uint32_t m_iNumLevels = {};
+
+private:
+	unique_ptr<map<const wstring_t, shared_ptr<CLayer>>[]> m_pLayers = { nullptr };
+	typedef map<const wstring_t, shared_ptr<CLayer>> LAYERS;
+
+private:
+	CLayer* Find_Layer(uint32_t iLevelIndex, const wstring_t& strLayerTag);
+
+public:
+	static unique_ptr<CObject_Manager> Create(uint32_t iNumLevels);
+};
+
+NS_END

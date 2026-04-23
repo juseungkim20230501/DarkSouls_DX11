@@ -1,0 +1,53 @@
+#pragma once
+
+#include "Engine_Defines.h"
+
+NS_BEGIN(Engine)
+
+class ENGINE_DLL CGameInstance final
+{
+	DECLARE_SINGLETON(CGameInstance)
+
+public:
+	CGameInstance();
+
+private:
+	~CGameInstance();
+
+public:
+	HRESULT Initialize_Engine(const ENGINE_DESC& EngineDesc, ComPtr<ID3D11Device>& pOutDevice, ComPtr<ID3D11DeviceContext>& pOutContext);
+	void Update_Engine(f32_t fTimeDelta);
+	HRESULT Render_Begin(const float4_t* pClearColor);
+	HRESULT Render();
+	HRESULT Render_End();
+	void Clear_Resources(uint32_t iClearLevelID);
+
+public: /* For.Graphic_Device */
+
+public: /* For. Timer_Manager */
+	f32_t Get_TimeDelta(const wstring_t& strTimerTag);
+	HRESULT Add_Timer(const wstring_t& strTimerTag);
+	void Update_TimeDelta(const wstring_t& strTimerTag);
+
+public: /* For. Level_Manager */
+	HRESULT Change_Level(uint32_t iCurrentLevelID, unique_ptr<class CLevel> pNewLevel);
+
+public: /* For. Prototype_Manager */
+	HRESULT Add_Prototype(uint32_t iLevelIndex, const wstring_t& strPrototypeTag, unique_ptr<class CPrototype> pPrototype);
+	shared_ptr<CPrototype> Clone_Prototype(uint32_t iLevelIndex, const wstring_t& strPrototypeTag, void* pArg = nullptr);
+
+public: /* For. Object_Mananger */
+	HRESULT Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg);
+
+private:
+	unique_ptr<class CTimer_Manager> m_pTimer_Manager = {};
+	unique_ptr<class CGraphic_Device> m_pGraphic_Device = {};
+	unique_ptr<class CLevel_Manager> m_pLevel_Manager = {};
+	unique_ptr<class CPrototype_Manager> m_pPrototype_Manager = {};
+	unique_ptr<class CObject_Manager> m_pObject_Manager = {};
+
+public:
+	void Release_Engine();
+};
+
+NS_END

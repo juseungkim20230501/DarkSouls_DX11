@@ -1,0 +1,150 @@
+#include "Loader.h"
+
+#include "GameInstance.h"
+#include "BackGround.h"
+
+CLoader::CLoader(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
+    : m_pDevice { pDevice }
+    , m_pContext { pContext }
+{
+}
+
+CLoader::~CLoader()
+{
+    Free();
+}
+
+uint32_t APIENTRY ThreadMain(void* pArg)
+{
+    auto pLoader = static_cast<CLoader*>(pArg);
+
+    if (FAILED(pLoader->Start_Loading()))
+        return 1;
+
+    return 0;
+}
+
+HRESULT CLoader::Initialize(LEVEL eNextLevelID)
+{
+    m_eNextLevelID = eNextLevelID;
+
+    InitializeCriticalSection(&m_CriticalSection);
+
+    m_hThread = (HANDLE)_beginthreadex(nullptr, 0, ThreadMain, this, 0, nullptr);
+
+    if (m_hThread == 0)
+        return E_FAIL;
+
+    return S_OK;
+}
+
+HRESULT CLoader::Start_Loading()
+{
+    EnterCriticalSection(&m_CriticalSection);
+
+    HRESULT hr = {};
+
+    switch (m_eNextLevelID)
+    {
+    case Client::LEVEL::LOGO:
+        hr = Ready_For_Level_Logo();
+        break;
+
+    case Client::LEVEL::GAMEPLAY:
+        hr = Ready_For_Level_GamePlay();
+        break;
+    }
+
+    LeaveCriticalSection(&m_CriticalSection);
+
+    if (FAILED(hr))
+        return E_FAIL;
+
+    return S_OK;
+}
+
+#ifdef _DEBUG
+void CLoader::Print_Text()
+{
+    SetWindowText(g_hWnd, m_szLoadingText);
+}
+#endif // _DEBUG
+
+HRESULT CLoader::Ready_For_Level_Logo()
+{
+    lstrcpy(m_szLoadingText, TEXT("텍스쳐를 로딩중입니다."));
+
+
+    lstrcpy(m_szLoadingText, TEXT("모델을 로딩중입니다."));
+
+
+    lstrcpy(m_szLoadingText, TEXT("셰이더를 로딩중입니다."));
+
+
+    lstrcpy(m_szLoadingText, TEXT("객체원형을 로딩중입니다."));
+    /* For. Prototype_GameObject_BackGround */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::LOGO), TEXT("Prototype_GameObject_BackGround"),
+        CBackGround::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    lstrcpy(m_szLoadingText, TEXT("로딩이 완료되었습니다."));
+
+    m_isFinished = true;
+
+    return S_OK;
+}
+
+HRESULT CLoader::Ready_For_Level_GamePlay()
+{
+    lstrcpy(m_szLoadingText, TEXT("텍스쳐를 로딩중입니다."));
+    for (size_t i = 0; i < 99999999; i++)
+    {
+        int a = 10;
+    }
+
+    lstrcpy(m_szLoadingText, TEXT("모델을 로딩중입니다."));
+    for (size_t i = 0; i < 99999999; i++)
+    {
+        int a = 10;
+    }
+
+    lstrcpy(m_szLoadingText, TEXT("셰이더를 로딩중입니다."));
+    for (size_t i = 0; i < 99999999; i++)
+    {
+        int a = 10;
+    }
+
+    lstrcpy(m_szLoadingText, TEXT("객체원형을 로딩중입니다."));
+    for (size_t i = 0; i < 99999999; i++)
+    {
+        int a = 10;
+    }
+
+    lstrcpy(m_szLoadingText, TEXT("로딩이 완료되었습니다."));
+
+    m_isFinished = true;
+
+    return S_OK;
+}
+
+unique_ptr<CLoader> CLoader::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, LEVEL eNextLevelID)
+{
+    auto pInstance = unique_ptr<CLoader>(new CLoader(pDevice, pContext));
+
+    if (FAILED(pInstance->Initialize(eNextLevelID)))
+    {
+        MSG_BOX("Failed to Created : CLoader");
+        return nullptr;
+    }
+
+    return pInstance;
+}
+
+void CLoader::Free()
+{
+    WaitForSingleObject(m_hThread, INFINITE);
+
+    CloseHandle(m_hThread);
+
+    DeleteCriticalSection(&m_CriticalSection);
+}
