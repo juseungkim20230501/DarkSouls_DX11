@@ -366,4 +366,4 @@ FodyWeavers.xsd
 Lib/
 lib/
 Libraries/
-External/
+External/EngineSDK/lib/
