@@ -85,17 +85,17 @@ HRESULT CGameInstance::Clear_Resources(uint32_t iClearLevelID)
 
 f32_t CGameInstance::Get_TimeDelta(const wstring_t& strTimerTag)
 {
-	return m_pTimer_Manager.get()->Get_TimeDelta(strTimerTag);
+	return m_pTimer_Manager->Get_TimeDelta(strTimerTag);
 }
 
 HRESULT CGameInstance::Add_Timer(const wstring_t& strTimerTag)
 {
-	return m_pTimer_Manager.get()->Add_Timer(strTimerTag);
+	return m_pTimer_Manager->Add_Timer(strTimerTag);
 }
 
 void CGameInstance::Update_TimeDelta(const wstring_t& strTimerTag)
 {
-	m_pTimer_Manager.get()->Update_TimeDelta(strTimerTag);
+	m_pTimer_Manager->Update_TimeDelta(strTimerTag);
 }
 
 HRESULT CGameInstance::Change_Level(uint32_t iCurrentLevelID, unique_ptr<class CLevel> pNewLevel)
