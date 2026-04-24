@@ -41,6 +41,10 @@ HRESULT CGameInstance::Initialize_Engine(const ENGINE_DESC& EngineDesc, ComPtr<I
 
 void CGameInstance::Update_Engine(f32_t fTimeDelta)
 {
+	m_pObject_Manager->Priority_Update(fTimeDelta);
+	m_pObject_Manager->Update(fTimeDelta);
+	m_pObject_Manager->Late_Update(fTimeDelta);
+
 	m_pLevel_Manager->Update(fTimeDelta);
 }
 
@@ -68,9 +72,15 @@ HRESULT CGameInstance::Render_End()
 	return m_pGraphic_Device->Present();
 }
 
-void CGameInstance::Clear_Resources(uint32_t iClearLevelID)
+HRESULT CGameInstance::Clear_Resources(uint32_t iClearLevelID)
 {
+	if (FAILED(m_pObject_Manager->Clear(iClearLevelID)))
+		return E_FAIL;
 
+	if (FAILED(m_pPrototype_Manager->Clear(iClearLevelID)))
+		return E_FAIL;
+
+	return S_OK;
 }
 
 f32_t CGameInstance::Get_TimeDelta(const wstring_t& strTimerTag)

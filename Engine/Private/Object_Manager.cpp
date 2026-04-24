@@ -49,6 +49,53 @@ HRESULT CObject_Manager::Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, 
 	return S_OK;
 }
 
+void CObject_Manager::Priority_Update(f32_t fTimeDelta)
+{
+	for (uint32_t i = 0; i < m_iNumLevels; ++i)
+	{
+		for (auto& Pair : m_pLayers[i])
+		{
+			if (Pair.second)
+				Pair.second->Priority_Update(fTimeDelta);
+		}
+	}
+}
+
+void CObject_Manager::Update(f32_t fTimeDelta)
+{
+	for (uint32_t i = 0; i < m_iNumLevels; ++i)
+	{
+		for (auto& Pair : m_pLayers[i])
+		{
+			if (Pair.second)
+				Pair.second->Update(fTimeDelta);
+		}
+	}
+}
+
+void CObject_Manager::Late_Update(f32_t fTimeDelta)
+{
+	for (uint32_t i = 0; i < m_iNumLevels; ++i)
+	{
+		for (auto& Pair : m_pLayers[i])
+		{
+			if (Pair.second)
+				Pair.second->Late_Update(fTimeDelta);
+		}
+	}
+}
+  
+HRESULT CObject_Manager::Clear(uint32_t iClearLevelID)
+{
+	if (!m_pLayers ||
+		iClearLevelID >= m_iNumLevels)
+		return E_FAIL;
+
+	m_pLayers[iClearLevelID].clear();
+
+	return S_OK;
+}
+
 CLayer* CObject_Manager::Find_Layer(uint32_t iLevelIndex, const wstring_t& strLayerTag)
 {
 	auto iter = m_pLayers[iLevelIndex].find(strLayerTag);

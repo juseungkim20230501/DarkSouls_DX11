@@ -46,6 +46,17 @@ shared_ptr<CPrototype> CPrototype_Manager::Clone_Prototype(uint32_t iLevelIndex,
     return pPrototype->Clone(pArg);
 }
 
+HRESULT CPrototype_Manager::Clear(uint32_t iClearLevelID)
+{
+    if (!m_pPrototypes ||
+        iClearLevelID >= m_iNumLevels)
+        return E_FAIL;
+
+    m_pPrototypes[iClearLevelID].clear();
+
+    return S_OK;
+}
+
 CPrototype* CPrototype_Manager::Find_Prototype(uint32_t iLevelIndex, const wstring_t& strPrototypeTag)
 {
     auto iter = m_pPrototypes[iLevelIndex].find(strPrototypeTag);
