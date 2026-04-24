@@ -20,7 +20,7 @@ public:
 	HRESULT Render_Begin(const float4_t* pClearColor);
 	HRESULT Render();
 	HRESULT Render_End();
-	void Clear_Resources(uint32_t iClearLevelID);
+	HRESULT Clear_Resources(uint32_t iClearLevelID);
 
 public: /* For.Graphic_Device */
 
@@ -37,7 +37,7 @@ public: /* For. Prototype_Manager */
 	shared_ptr<CPrototype> Clone_Prototype(uint32_t iLevelIndex, const wstring_t& strPrototypeTag, void* pArg = nullptr);
 
 public: /* For. Object_Mananger */
-	HRESULT Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg);
+	HRESULT Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg = nullptr);
 
 private:
 	unique_ptr<class CTimer_Manager> m_pTimer_Manager = {};

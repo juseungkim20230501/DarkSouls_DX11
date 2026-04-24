@@ -83,7 +83,7 @@ HRESULT CLoader::Ready_For_Level_Logo()
 
     lstrcpy(m_szLoadingText, TEXT("객체원형을 로딩중입니다."));
     /* For. Prototype_GameObject_BackGround */
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::LOGO), TEXT("Prototype_GameObject_BackGround"),
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::STATIC), TEXT("Prototype_GameObject_BackGround"),
         CBackGround::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
