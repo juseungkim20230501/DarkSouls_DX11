@@ -3,7 +3,7 @@
 #include "Client_Defines.h"
 #include "GameObject.h"
 
-NS_BEGIN(Engine)
+NS_BEGIN(Client)
 
 class CBackGround final : public CGameObject
 {

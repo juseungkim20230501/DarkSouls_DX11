@@ -5,6 +5,7 @@
 #include "Level_Manager.h"
 #include "Prototype_Manager.h"
 #include "Object_Manager.h"
+#include "Renderer.h"
 
 CGameInstance::CGameInstance()
 {
@@ -18,6 +19,10 @@ HRESULT CGameInstance::Initialize_Engine(const ENGINE_DESC& EngineDesc, ComPtr<I
 {
 	m_pGraphic_Device = CGraphic_Device::Create(EngineDesc.hWnd, EngineDesc.eWinMode, EngineDesc.iWinSizeX, EngineDesc.iWinSizeY, pOutDevice, pOutContext);
 	if (!m_pGraphic_Device)
+		return E_FAIL;
+
+	m_pRenderer = CRenderer::Create(pOutDevice, pOutContext);
+	if (!m_pRenderer)
 		return E_FAIL;
 
 	m_pTimer_Manager = CTimer_Manager::Create();
@@ -61,6 +66,9 @@ HRESULT CGameInstance::Render_Begin(const float4_t* pClearColor)
 
 HRESULT CGameInstance::Render()
 {
+	if (FAILED(m_pRenderer->Draw()))
+		return E_FAIL;
+
 	if (FAILED(m_pLevel_Manager->Render()))
 		return E_FAIL;
 
@@ -85,17 +93,17 @@ HRESULT CGameInstance::Clear_Resources(uint32_t iClearLevelID)
 
 f32_t CGameInstance::Get_TimeDelta(const wstring_t& strTimerTag)
 {
-	return m_pTimer_Manager.get()->Get_TimeDelta(strTimerTag);
+	return m_pTimer_Manager->Get_TimeDelta(strTimerTag);
 }
 
 HRESULT CGameInstance::Add_Timer(const wstring_t& strTimerTag)
 {
-	return m_pTimer_Manager.get()->Add_Timer(strTimerTag);
+	return m_pTimer_Manager->Add_Timer(strTimerTag);
 }
 
 void CGameInstance::Update_TimeDelta(const wstring_t& strTimerTag)
 {
-	m_pTimer_Manager.get()->Update_TimeDelta(strTimerTag);
+	m_pTimer_Manager->Update_TimeDelta(strTimerTag);
 }
 
 HRESULT CGameInstance::Change_Level(uint32_t iCurrentLevelID, unique_ptr<class CLevel> pNewLevel)
@@ -118,8 +126,19 @@ HRESULT CGameInstance::Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, co
 	return m_pObject_Manager->Add_GameObject_to_Layer(iPrototypeLevelIndex, strPrototypeTag, iLayerLevelIndex, strLayerTag, pArg);
 }
 
+HRESULT CGameInstance::Add_RenderObject(RENDERGROUP eRenderGroupID, shared_ptr<class CGameObject> pRenderObject)
+{
+	return m_pRenderer->Add_RenderObject(eRenderGroupID, pRenderObject);
+}
+
+HRESULT CGameInstance::Draw()
+{
+	return m_pRenderer->Draw();
+}
+
 void CGameInstance::Release_Engine()
 {
+	m_pRenderer.reset();
 	m_pObject_Manager.reset();
 	m_pPrototype_Manager.reset();
 	m_pLevel_Manager.reset();

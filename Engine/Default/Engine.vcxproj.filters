@@ -46,6 +46,9 @@
     <Filter Include="02. Utility\02. GameObject\Manager\Layer">
       <UniqueIdentifier>{7d1ae513-5c7a-4d96-8fc4-7c8d28aad5ef}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. Utility\03. Renderer">
+      <UniqueIdentifier>{e29e783d-274d-4300-99c3-e4d816a49597}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Public\Engine_Defines.h">
@@ -99,6 +102,9 @@
     <ClInclude Include="..\Public\Layer.h">
       <Filter>02. Utility\02. GameObject\Manager\Layer</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\Renderer.h">
+      <Filter>02. Utility\03. Renderer</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Private\GameInstance.cpp">
@@ -133,6 +139,9 @@
     </ClCompile>
     <ClCompile Include="..\Private\Layer.cpp">
       <Filter>02. Utility\02. GameObject\Manager\Layer</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Renderer.cpp">
+      <Filter>02. Utility\03. Renderer</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

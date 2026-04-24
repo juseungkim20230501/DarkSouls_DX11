@@ -1,5 +1,7 @@
 #include "BackGround.h"
 
+#include "GameInstance.h"
+
 CBackGround::CBackGround(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CGameObject { pDevice , pContext }
 {
@@ -29,6 +31,7 @@ void CBackGround::Update(f32_t fTimeDelta)
 
 void CBackGround::Late_Update(f32_t fTimeDelta)
 {
+	CGameInstance::Get().Add_RenderObject(RENDERGROUP::PRIORITY, static_pointer_cast<CGameObject>(shared_from_this()));
 }
 
 HRESULT CBackGround::Render()
@@ -48,7 +51,7 @@ unique_ptr<CBackGround> CBackGround::Create(ComPtr<ID3D11Device> pDevice, ComPtr
 
 shared_ptr<CPrototype> CBackGround::Clone(void* pArg)
 {
-	auto pInstance = unique_ptr<CBackGround>(new CBackGround(*this));
+	auto pInstance = shared_ptr<CBackGround>(new CBackGround(*this));
 
 	if (FAILED(pInstance->Initialize(pArg)))
 		MSG_BOX("Failed to Cloned : CBackGround");

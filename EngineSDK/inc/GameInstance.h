@@ -39,12 +39,17 @@ public: /* For. Prototype_Manager */
 public: /* For. Object_Mananger */
 	HRESULT Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg = nullptr);
 
+public: /* For. Renderer */
+	HRESULT Add_RenderObject(RENDERGROUP eRenderGroupID, shared_ptr<class CGameObject> pRenderObject);
+	HRESULT Draw();
+
 private:
-	unique_ptr<class CTimer_Manager> m_pTimer_Manager = {};
-	unique_ptr<class CGraphic_Device> m_pGraphic_Device = {};
-	unique_ptr<class CLevel_Manager> m_pLevel_Manager = {};
-	unique_ptr<class CPrototype_Manager> m_pPrototype_Manager = {};
-	unique_ptr<class CObject_Manager> m_pObject_Manager = {};
+	unique_ptr<class CTimer_Manager> m_pTimer_Manager = { nullptr };
+	unique_ptr<class CGraphic_Device> m_pGraphic_Device = { nullptr };
+	unique_ptr<class CLevel_Manager> m_pLevel_Manager = { nullptr };
+	unique_ptr<class CPrototype_Manager> m_pPrototype_Manager = { nullptr };
+	unique_ptr<class CObject_Manager> m_pObject_Manager = { nullptr };
+	unique_ptr<class CRenderer> m_pRenderer = { nullptr };
 
 public:
 	void Release_Engine();
