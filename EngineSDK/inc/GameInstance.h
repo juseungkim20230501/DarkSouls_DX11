@@ -41,7 +41,6 @@ public: /* For. Object_Mananger */
 
 public: /* For. Renderer */
 	HRESULT Add_RenderObject(RENDERGROUP eRenderGroupID, shared_ptr<class CGameObject> pRenderObject);
-	HRESULT Draw();
 
 private:
 	unique_ptr<class CTimer_Manager> m_pTimer_Manager = { nullptr };

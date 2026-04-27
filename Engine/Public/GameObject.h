@@ -1,11 +1,17 @@
 #pragma once
 
-#include "Prototype.h"
+#include "Transform.h"
 
 NS_BEGIN(Engine)
 
 class ENGINE_DLL CGameObject abstract : public CPrototype
 {
+public:
+	typedef struct tagGameObjectDesc : public CTransform::TRANSFORM_DESC
+	{
+
+	}GAMEOBJECT_DESC;
+
 protected:
 	CGameObject(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
 
@@ -19,6 +25,9 @@ public:
 	virtual void Update(f32_t fTimeDelta);
 	virtual void Late_Update(f32_t fTimeDelta);
 	virtual HRESULT Render();
+
+protected:
+	shared_ptr<CTransform> m_pTransformCom = { nullptr };
 
 public:
 	virtual shared_ptr<CPrototype> Clone(void* pArg) PURE;

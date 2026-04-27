@@ -18,6 +18,14 @@ HRESULT CBackGround::Initialize_Prototype()
 
 HRESULT CBackGround::Initialize(void* pArg)
 {
+	BACKGROUND_DESC Desc{};
+
+	Desc.fSpeedPerSec = 10.f;
+	Desc.fRotationPerSec = 90.f;
+
+	if (FAILED(__super::Initialize(&Desc)))
+		return E_FAIL;
+
 	return S_OK;
 }
 
