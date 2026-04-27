@@ -7,11 +7,17 @@ NS_BEGIN(Client)
 
 class CBackGround final : public CGameObject
 {
+public:
+	typedef struct tagBackGroundDesc : public CGameObject::GAMEOBJECT_DESC
+	{
+
+	} BACKGROUND_DESC;
+
 private:
 	CBackGround(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
 
 public:
-	~CBackGround();
+	virtual ~CBackGround();
 
 public:
 	virtual HRESULT Initialize_Prototype() override;

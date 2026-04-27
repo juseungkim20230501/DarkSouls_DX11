@@ -49,6 +49,12 @@
     <Filter Include="02. Utility\03. Renderer">
       <UniqueIdentifier>{e29e783d-274d-4300-99c3-e4d816a49597}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. Utility\04. Component">
+      <UniqueIdentifier>{41d18cec-3845-4027-85b8-edda8f76c967}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Transform">
+      <UniqueIdentifier>{5c4471ad-a124-4bb3-9dca-aa43d900875d}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Public\Engine_Defines.h">
@@ -105,6 +111,12 @@
     <ClInclude Include="..\Public\Renderer.h">
       <Filter>02. Utility\03. Renderer</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\Component.h">
+      <Filter>02. Utility\04. Component</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Transform.h">
+      <Filter>02. Utility\04. Component\Transform</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Private\GameInstance.cpp">
@@ -142,6 +154,12 @@
     </ClCompile>
     <ClCompile Include="..\Private\Renderer.cpp">
       <Filter>02. Utility\03. Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Component.cpp">
+      <Filter>02. Utility\04. Component</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Transform.cpp">
+      <Filter>02. Utility\04. Component\Transform</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

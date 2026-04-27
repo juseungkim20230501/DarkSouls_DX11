@@ -16,6 +16,19 @@ HRESULT CGameObject::Initialize_Prototype()
 
 HRESULT CGameObject::Initialize(void* pArg)
 {
+	if (pArg)
+	{
+		auto pDesc = static_cast<CGameObject::GAMEOBJECT_DESC*>(pArg);
+	}
+
+	m_pTransformCom = CTransform::Create(m_pDevice, m_pContext);
+
+	if (!m_pTransformCom)
+		return E_FAIL;
+
+	if (FAILED(m_pTransformCom->Initialize(pArg)))
+		return E_FAIL;
+
 	return S_OK;
 }
 
