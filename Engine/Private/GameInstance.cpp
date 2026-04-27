@@ -131,11 +131,6 @@ HRESULT CGameInstance::Add_RenderObject(RENDERGROUP eRenderGroupID, shared_ptr<c
 	return m_pRenderer->Add_RenderObject(eRenderGroupID, pRenderObject);
 }
 
-HRESULT CGameInstance::Draw()
-{
-	return m_pRenderer->Draw();
-}
-
 void CGameInstance::Release_Engine()
 {
 	m_pRenderer.reset();
