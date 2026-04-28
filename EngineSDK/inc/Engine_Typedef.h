@@ -19,6 +19,14 @@ namespace Engine
 	typedef	XMFLOAT4X4						float4x4_t;
 
 	// ¿¬»ê¿ë
+	typedef XMVECTOR						vector_t;
+	typedef FXMVECTOR						fvector_t;
+	typedef GXMVECTOR						gvector_t;
+	typedef HXMVECTOR						hvector_t;
+	typedef CXMVECTOR						cvector_t;
+
+	typedef XMMATRIX						matrix_t;
+	typedef FXMMATRIX						fmatrix_t;
 }
 
 #endif // Engine_Typedef_h__
