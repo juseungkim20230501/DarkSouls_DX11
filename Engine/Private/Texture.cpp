@@ -11,6 +11,34 @@ CTexture::~CTexture()
 
 HRESULT CTexture::Initialize_Prototype(const tchar_t* pTextureFilePath, uint32_t iNumTextures)
 {
+	m_iNumTextures = iNumTextures;
+
+	m_Textures.reserve(iNumTextures);
+
+	for (size_t i = 0; i < m_iNumTextures; i++)
+	{
+		ComPtr<ID3D11ShaderResourceView> pSRV = { nullptr };
+
+		tchar_t szTextureFilePath[MAX_PATH] = {};
+
+		wsprintf(szTextureFilePath, pTextureFilePath, i);
+
+		tchar_t szEXT[MAX_PATH] = {};
+
+		_wsplitpath_s(szTextureFilePath, nullptr, 0, nullptr, 0, nullptr, 0, szEXT, MAX_PATH);
+
+		HRESULT hr = {};
+
+		if (!lstrcmp(szEXT, TEXT(".dds")))
+			hr = CreateDDSTextureFromFile(m_pDevice.Get(), szTextureFilePath, nullptr, &pSRV);
+		else if (!lstrcmp(szEXT, TEXT(".tga")))
+			hr = E_FAIL;
+		else
+			hr = CreateWICTextureFromFile(m_pDevice.Get(), szTextureFilePath, nullptr, &pSRV);
+
+		m_Textures.push_back(move(pSRV));
+	}
+
 	return S_OK;
 }
 

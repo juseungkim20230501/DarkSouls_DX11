@@ -27,6 +27,9 @@ public:
 	virtual HRESULT Render();
 
 protected:
+	map<const wstring_t, shared_ptr<CComponent>> m_Components;
+
+protected:
 	shared_ptr<CTransform> m_pTransformCom = { nullptr };
 
 public:
