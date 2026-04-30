@@ -108,6 +108,41 @@ void CTransform::Rotation(fvector_t vAxis, f32_t fDegree)
 
 void CTransform::Turn(fvector_t vAxis, f32_t fTimeDelta)
 {
+	vector_t vRight = Get_State(STATE::RIGHT);
+	vector_t vUp = Get_State(STATE::UP);
+	vector_t vLook = Get_State(STATE::LOOK);
+
+	matrix_t RotationMatrix = XMMatrixRotationAxis(vAxis, XMConvertToRadians(m_fRotaionPerSec) * fTimeDelta);
+
+	Set_State(STATE::RIGHT, XMVector3TransformNormal(vRight, RotationMatrix));
+	Set_State(STATE::UP, XMVector3TransformNormal(vUp, RotationMatrix));
+	Set_State(STATE::LOOK, XMVector3TransformNormal(vLook, RotationMatrix));
+}
+
+void CTransform::LookAt(fvector_t vAt)
+{
+	vector_t vLook = vAt - Get_State(STATE::POSITION);
+	vector_t vRight = XMVector3Cross(XMVectorSet(0.f, 1.f, 0.f, 0.f), vLook);
+	vector_t vUp = XMVector3Cross(vLook, vRight);
+
+	float3_t vScale = Get_Scaled();
+
+	Set_State(STATE::RIGHT, XMVector3Normalize(vRight) * vScale.x);
+	Set_State(STATE::UP, XMVector3Normalize(vUp) * vScale.y);
+	Set_State(STATE::LOOK, XMVector3Normalize(vLook) * vScale.z);
+}
+
+void CTransform::Chase(fvector_t vGoal, f32_t fTimeDelta, f32_t fLimitDistance)
+{
+	vector_t vPosition = Get_State(STATE::POSITION);
+	vector_t vMoveDir = vGoal - vPosition;
+
+	f32_t fDistance = XMVectorGetX(XMVector3Length(vMoveDir));
+
+	if (fDistance >= fLimitDistance)
+		vPosition += XMVector3Normalize(vMoveDir) * m_fSpeedPerSec * fTimeDelta;
+
+	Set_State(STATE::POSITION, vPosition);
 }
 
 shared_ptr<CTransform> CTransform::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
