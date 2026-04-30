@@ -55,6 +55,9 @@
     <Filter Include="02. Utility\04. Component\Transform">
       <UniqueIdentifier>{5c4471ad-a124-4bb3-9dca-aa43d900875d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. Utility\04. Component\Texture">
+      <UniqueIdentifier>{d3f20e29-3cb2-4d6f-8e19-255c7e13bfdd}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Public\Engine_Defines.h">
@@ -117,6 +120,9 @@
     <ClInclude Include="..\Public\Transform.h">
       <Filter>02. Utility\04. Component\Transform</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\Texture.h">
+      <Filter>02. Utility\04. Component\Texture</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Private\GameInstance.cpp">
@@ -160,6 +166,9 @@
     </ClCompile>
     <ClCompile Include="..\Private\Transform.cpp">
       <Filter>02. Utility\04. Component\Transform</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Texture.cpp">
+      <Filter>02. Utility\04. Component\Texture</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>
