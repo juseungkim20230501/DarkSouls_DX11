@@ -52,12 +52,8 @@ HRESULT CBackGround::Render()
 
 HRESULT CBackGround::Ready_Components()
 {
-	m_pTextureCom = dynamic_pointer_cast<CTexture>(CGameInstance::Get().Clone_Prototype(ETOUI(LEVEL::LOGO), TEXT("Prototype_Component_Texture_BackGround")));
-
-	if (!m_pTextureCom)
+	if (FAILED(__super::Add_Component(ETOUI(LEVEL::LOGO), TEXT("Prototype_Component_Texture_BackGround"), TEXT("Com_Texture"), m_pTextureCom)))
 		return E_FAIL;
-
-	m_Components.emplace(TEXT("Com_Texture"), m_pTextureCom);
 
 	return S_OK;
 }
