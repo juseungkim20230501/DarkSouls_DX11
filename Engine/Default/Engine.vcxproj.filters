@@ -58,6 +58,18 @@
     <Filter Include="02. Utility\04. Component\Texture">
       <UniqueIdentifier>{d3f20e29-3cb2-4d6f-8e19-255c7e13bfdd}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. Utility\04. Component\VIBuffer">
+      <UniqueIdentifier>{ce981bbf-a019-4e6a-99c6-ad96d8bf2a42}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\VIBuffer\Cube">
+      <UniqueIdentifier>{1c574af8-e6db-4c69-b706-74948b618845}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\VIBuffer\Rect">
+      <UniqueIdentifier>{fe9270ce-2add-4faf-8a00-42ea7ef05988}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\VIBuffer\Terrain">
+      <UniqueIdentifier>{bac4a1fe-057e-4852-a8d1-7520ad7cf0df}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Public\Engine_Defines.h">
@@ -123,6 +135,12 @@
     <ClInclude Include="..\Public\Texture.h">
       <Filter>02. Utility\04. Component\Texture</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\VIBuffer.h">
+      <Filter>02. Utility\04. Component\VIBuffer</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\VIBuffer_Rect.h">
+      <Filter>02. Utility\04. Component\VIBuffer\Rect</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Private\GameInstance.cpp">
@@ -169,6 +187,12 @@
     </ClCompile>
     <ClCompile Include="..\Private\Texture.cpp">
       <Filter>02. Utility\04. Component\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\VIBuffer.cpp">
+      <Filter>02. Utility\04. Component\VIBuffer</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\VIBuffer_Rect.cpp">
+      <Filter>02. Utility\04. Component\VIBuffer\Rect</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

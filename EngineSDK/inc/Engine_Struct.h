@@ -12,6 +12,12 @@ namespace Engine
 		uint32_t iNumLevels = {};
 		uint32_t iWinSizeX{}, iWinSizeY{};
 	} ENGINE_DESC;
+
+	typedef struct tagVertexPositionTexCoord
+	{
+		XMFLOAT3 vPosition;
+		XMFLOAT2 vTexcoord;
+	} VTXTEX;
 }
 
 
