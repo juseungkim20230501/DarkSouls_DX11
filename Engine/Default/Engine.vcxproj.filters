@@ -70,6 +70,9 @@
     <Filter Include="02. Utility\04. Component\VIBuffer\Terrain">
       <UniqueIdentifier>{bac4a1fe-057e-4852-a8d1-7520ad7cf0df}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. Utility\04. Component\Shader">
+      <UniqueIdentifier>{916d40be-ea76-4806-9e44-c8b055ed49c4}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Public\Engine_Defines.h">
@@ -141,6 +144,9 @@
     <ClInclude Include="..\Public\VIBuffer_Rect.h">
       <Filter>02. Utility\04. Component\VIBuffer\Rect</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\Shader.h">
+      <Filter>02. Utility\04. Component\Shader</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Private\GameInstance.cpp">
@@ -193,6 +199,9 @@
     </ClCompile>
     <ClCompile Include="..\Private\VIBuffer_Rect.cpp">
       <Filter>02. Utility\04. Component\VIBuffer\Rect</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Shader.cpp">
+      <Filter>02. Utility\04. Component\Shader</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>
