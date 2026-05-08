@@ -8,7 +8,7 @@ class CRenderer final
 {
 private:
 	CRenderer(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
-	
+
 public:
 	~CRenderer();
 
@@ -22,11 +22,23 @@ private:
 	ComPtr<ID3D11DeviceContext> m_pContext = { nullptr };
 	list<shared_ptr<CGameObject>> m_RenderObjects[ETOUI(RENDERGROUP::END)];
 
+#ifdef _DEBUG
+	unique_ptr<SpriteBatch> m_pSpriteBatch = { nullptr };
+	unique_ptr<SpriteFont>  m_pSpriteFont = { nullptr };
+	LARGE_INTEGER m_LastTime = {};
+	LARGE_INTEGER m_CpuTick = {};
+#endif // _DEBUG
+
 private:
 	HRESULT Render_Priority();
 	HRESULT Render_NonBlend();
 	HRESULT Render_Blend();
 	HRESULT Render_UI();
+
+#ifdef _DEBUG
+	HRESULT Initialize_Debug();
+	void    Render_Debug();
+#endif // _DEBUG
 
 public:
 	static unique_ptr<CRenderer> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
