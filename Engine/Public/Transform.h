@@ -47,6 +47,9 @@ public:
 	void Rotation(fvector_t vAxis, f32_t fDegree);
 	void Turn(fvector_t vAxis, f32_t fTimeDelta);
 
+	void LookAt(fvector_t vAt);
+	void Chase(fvector_t vGoal, f32_t fTimeDelta, f32_t fLimitDistance = 0.1f);
+
 private:
 	float4x4_t m_WorldMatrix = {};
 	f32_t m_fSpeedPerSec = {};

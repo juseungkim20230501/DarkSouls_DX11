@@ -26,6 +26,9 @@ HRESULT CBackGround::Initialize(void* pArg)
 	if (FAILED(__super::Initialize(&Desc)))
 		return E_FAIL;
 
+	if (FAILED(Ready_Components()))
+		return E_FAIL;
+
 	return S_OK;
 }
 
@@ -44,6 +47,14 @@ void CBackGround::Late_Update(f32_t fTimeDelta)
 
 HRESULT CBackGround::Render()
 {
+	return S_OK;
+}
+
+HRESULT CBackGround::Ready_Components()
+{
+	if (FAILED(__super::Add_Component(ETOUI(LEVEL::LOGO), TEXT("Prototype_Component_Texture_BackGround"), TEXT("Com_Texture"), m_pTextureCom)))
+		return E_FAIL;
+
 	return S_OK;
 }
 

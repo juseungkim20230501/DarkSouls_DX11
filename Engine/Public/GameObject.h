@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Transform.h"
+#include "GameInstance.h"
 
 NS_BEGIN(Engine)
 
@@ -27,10 +27,35 @@ public:
 	virtual HRESULT Render();
 
 protected:
+	map<const wstring_t, shared_ptr<CComponent>> m_Components;
+
+protected:
 	shared_ptr<CTransform> m_pTransformCom = { nullptr };
+
+protected:
+	CComponent* Find_Component(const wstring_t& strComponentTag);
+
+	template<typename T>
+	HRESULT Add_Component(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, const wstring_t& strComponentTag, shared_ptr<T>& pOut, void* pArg = nullptr)
+	{
+		if (Find_Component(strComponentTag))
+			return E_FAIL;
+
+		auto pComponent = dynamic_pointer_cast<CComponent>(CGameInstance::Get().Clone_Prototype(iPrototypeLevelIndex, strPrototypeTag, pArg));
+
+		if (!pComponent)
+			return E_FAIL;
+
+		m_Components.emplace(strComponentTag, pComponent);
+
+		pOut = dynamic_pointer_cast<T>(pComponent);
+
+		return S_OK;
+	}
 
 public:
 	virtual shared_ptr<CPrototype> Clone(void* pArg) PURE;
+	void Free();
 };
 
 NS_END

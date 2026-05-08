@@ -3,6 +3,9 @@
 
 #include <d3d11.h>
 #include <DirectXMath.h>
+#include "DirectXTK/DDSTextureLoader.h"
+#include "DirectXTK/WICTextureLoader.h"
+#include "Fx11/d3dx11effect.h"
 
 using namespace DirectX;
 

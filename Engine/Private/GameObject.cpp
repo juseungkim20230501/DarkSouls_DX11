@@ -7,6 +7,7 @@ CGameObject::CGameObject(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContex
 
 CGameObject::~CGameObject()
 {
+	Free();
 }
 
 HRESULT CGameObject::Initialize_Prototype()
@@ -47,4 +48,19 @@ void CGameObject::Late_Update(f32_t fTimeDelta)
 HRESULT CGameObject::Render()
 {
 	return S_OK;
+}
+
+CComponent* CGameObject::Find_Component(const wstring_t& strComponentTag)
+{
+	auto iter = m_Components.find(strComponentTag);
+
+	if (iter == m_Components.end())
+		return nullptr;
+
+	return iter->second.get();
+}
+
+void CGameObject::Free()
+{
+	m_Components.clear();
 }

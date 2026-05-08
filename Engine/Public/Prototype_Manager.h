@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Prototype.h"
+#include "Texture.h"
+#include "Transform.h"
 
 NS_BEGIN(Engine)
 
