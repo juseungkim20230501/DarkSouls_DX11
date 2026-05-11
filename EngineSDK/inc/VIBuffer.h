@@ -15,6 +15,10 @@ public:
 public:
 	virtual HRESULT Initialize_Prototype() override;
 	virtual HRESULT Initialize(void* pArg) override;
+	virtual HRESULT Render();
+
+public:
+	HRESULT Bind_Resources();
 
 protected:
 	ComPtr<ID3D11Buffer> m_pVB = { nullptr };
@@ -25,6 +29,9 @@ protected:
 	uint32_t m_iVertexStride = {};
 	uint32_t m_iNumIndices = {};
 	uint32_t m_iIndexStride = {};
+	uint32_t m_iNumVertexBuffers = {};
+	DXGI_FORMAT m_eIndexFormat = {};
+	D3D11_PRIMITIVE_TOPOLOGY m_ePrimitiveTopology = {};
 
 public:
 	virtual shared_ptr<CPrototype> Clone(void* pArg) PURE;

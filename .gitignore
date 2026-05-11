@@ -367,3 +367,8 @@ Lib/
 lib/
 Libraries/
 External/EngineSDK/lib/
+
+# Claude Code (AI assistant — not part of the portfolio)
+CLAUDE.md
+.claude/
+MEMORY.md
