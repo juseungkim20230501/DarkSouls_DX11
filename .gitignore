@@ -367,3 +367,12 @@ Lib/
 lib/
 Libraries/
 External/EngineSDK/lib/
+<<<<<<< Updated upstream
+=======
+
+# Claude Code (AI assistant — not part of the portfolio)
+CLAUDE.md
+.claude/
+MEMORY.md
+EngineSDK/
+>>>>>>> Stashed changes

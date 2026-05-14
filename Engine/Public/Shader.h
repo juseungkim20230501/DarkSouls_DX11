@@ -13,14 +13,22 @@ public:
 	virtual ~CShader();
 
 public:
-	virtual HRESULT Initialize_Prototype(const tchar_t* pShaderFilePath);
+	virtual HRESULT Initialize_Prototype(const tchar_t* pShaderFilePath, const D3D11_INPUT_ELEMENT_DESC* pElements, uint32_t iNumElements);
 	virtual HRESULT Initialize(void* pArg) override;
+
+public:
+	HRESULT Bind_Matrix(const char_t* pConstantName, const float4x4_t* pMatrix);
+	HRESULT Begin(uint32_t iPassIndex);
 
 private:
 	ComPtr<ID3DX11Effect> m_pEffect = { nullptr };
+	vector<ComPtr<ID3D11InputLayout>> m_InputLayouts;
+
+private:
+	uint32_t m_iNumPasses = {};
 
 public:
-	static unique_ptr<CShader> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, const tchar_t* pShaderFilePath);
+	static unique_ptr<CShader> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, const tchar_t* pShaderFilePath, const D3D11_INPUT_ELEMENT_DESC* pElements, uint32_t iNumElements);
 	virtual shared_ptr<CPrototype> Clone(void* pArg) override;
 };
 
