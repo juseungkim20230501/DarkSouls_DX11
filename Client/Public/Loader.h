@@ -37,6 +37,7 @@ private:
 	bool_t m_isFinished = { false };
 
 private:
+	HRESULT Ready_For_Level_Static();
 	HRESULT Ready_For_Level_Logo();
 	HRESULT Ready_For_Level_GamePlay();
 
