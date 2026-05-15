@@ -99,8 +99,12 @@ HRESULT CLoader::Ready_For_Level_Logo()
     lstrcpy(m_szLoadingText, TEXT("텍스쳐를 로딩중입니다."));
     /* For. Prototype_Component_Texture_BackGround */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::LOGO), TEXT("Prototype_Component_Texture_BackGround"),
-        CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/Default%d.jpg"), 2))))
+        CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/Logo/clearscreen_bg.dds"), 1))))
         return E_FAIL;
+
+    //if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::LOGO), TEXT("Prototype_Component_Texture_BackGround"),
+    //    CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/UI/Menu08.dds"), 1))))
+    //    return E_FAIL;
 
     lstrcpy(m_szLoadingText, TEXT("모델을 로딩중입니다."));
 

@@ -75,6 +75,21 @@ HRESULT CShader::Bind_Matrix(const char_t* pConstantName, const float4x4_t* pMat
 	return pMatrixVariable->SetMatrix(reinterpret_cast<const float_t*>(pMatrix));
 }
 
+HRESULT CShader::Bind_Texture(const char_t* pConstantName, ComPtr<ID3D11ShaderResourceView> pSRV)
+{
+	ComPtr<ID3DX11EffectVariable> pVariable = m_pEffect->GetVariableByName(pConstantName);
+
+	if (!pVariable)
+		return E_FAIL;
+
+	ComPtr<ID3DX11EffectShaderResourceVariable> pSRVVariable = pVariable->AsShaderResource();
+
+	if (!pSRVVariable)
+		return E_FAIL;
+
+	return pSRVVariable->SetResource(pSRV.Get());
+}
+
 HRESULT CShader::Begin(uint32_t iPassIndex)
 {
 	if (iPassIndex >= m_iNumPasses)

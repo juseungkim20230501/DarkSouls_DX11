@@ -1,5 +1,7 @@
 #include "Texture.h"
 
+#include "GameInstance.h"
+
 CTexture::CTexture(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CComponent { pDevice, pContext }
 {
@@ -47,9 +49,12 @@ HRESULT CTexture::Initialize(void* pArg)
 	return S_OK;
 }
 
-HRESULT CTexture::Bind_ShaderResource(uint32_t iTextureIndex)
+HRESULT CTexture::Bind_ShaderResource(shared_ptr<class CShader> pShader, const char_t* pConstantName, uint32_t iTextureIndex)
 {
-	return S_OK;
+	if (iTextureIndex >= m_iNumTextures)
+		return E_FAIL;
+
+	return pShader->Bind_Texture(pConstantName, m_Textures[iTextureIndex]);
 }
 
 unique_ptr<CTexture> CTexture::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, const tchar_t* pTextureFilePath, uint32_t iNumTextures)

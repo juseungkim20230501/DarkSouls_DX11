@@ -3,7 +3,7 @@
 #include "GameInstance.h"
 
 CBackGround::CBackGround(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
-	: CGameObject { pDevice , pContext }
+	: CUIObject { pDevice , pContext }
 {
 }
 
@@ -19,7 +19,10 @@ HRESULT CBackGround::Initialize_Prototype()
 HRESULT CBackGround::Initialize(void* pArg)
 {
 	BACKGROUND_DESC Desc{};
-
+	Desc.fSizeX = 1280.f;
+	Desc.fSizeY = 720.f;
+	Desc.fX = 640.f;
+	Desc.fY = 360.f;
 	Desc.fSpeedPerSec = 10.f;
 	Desc.fRotationPerSec = 90.f;
 
@@ -81,14 +84,16 @@ HRESULT CBackGround::Ready_Components()
 
 HRESULT CBackGround::Bind_ShaderResources()
 {
-	float4x4_t IdentityMatrix = {};
-	XMStoreFloat4x4(&IdentityMatrix, XMMatrixIdentity());
+	if (FAILED(m_pTransformCom->Bind_ShaderResource(m_pShaderCom, "g_WorldMatrix")))
+		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->Bind_Matrix("g_WorldMatrix", &IdentityMatrix)))
+	if (FAILED(__super::Bind_ShaderResource(m_pShaderCom, "g_ViewMatrix", D3DTS::VIEW)))
 		return E_FAIL;
-	if (FAILED(m_pShaderCom->Bind_Matrix("g_ViewMatrix", &IdentityMatrix)))
+
+	if (FAILED(__super::Bind_ShaderResource(m_pShaderCom, "g_ProjMatrix", D3DTS::PROJ)))
 		return E_FAIL;
-	if (FAILED(m_pShaderCom->Bind_Matrix("g_ProjMatrix", &IdentityMatrix)))
+	
+	if (FAILED(m_pTextureCom->Bind_ShaderResource(m_pShaderCom, "g_Texture", 0)))
 		return E_FAIL;
 
 	return S_OK;

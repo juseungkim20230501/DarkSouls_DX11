@@ -73,6 +73,9 @@
     <Filter Include="02. Utility\04. Component\Shader">
       <UniqueIdentifier>{916d40be-ea76-4806-9e44-c8b055ed49c4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. Utility\02. GameObject\UIObject">
+      <UniqueIdentifier>{58bdbd69-0751-4614-a74f-939387c20d47}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Public\Engine_Defines.h">
@@ -147,6 +150,9 @@
     <ClInclude Include="..\Public\Shader.h">
       <Filter>02. Utility\04. Component\Shader</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\UIObject.h">
+      <Filter>02. Utility\02. GameObject\UIObject</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Private\GameInstance.cpp">
@@ -202,6 +208,9 @@
     </ClCompile>
     <ClCompile Include="..\Private\Shader.cpp">
       <Filter>02. Utility\04. Component\Shader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\UIObject.cpp">
+      <Filter>02. Utility\02. GameObject\UIObject</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>
