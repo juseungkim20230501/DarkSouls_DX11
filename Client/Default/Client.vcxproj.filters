@@ -37,6 +37,12 @@
     <Filter Include="02. GameObjects\Terrain">
       <UniqueIdentifier>{ae842877-3617-4889-8329-db9033dc9a07}</UniqueIdentifier>
     </Filter>
+    <Filter Include="01. Levels\Tool">
+      <UniqueIdentifier>{19da8192-acb9-4e0d-9b9a-7040d65ffabb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Cursor">
+      <UniqueIdentifier>{09aab2b3-ef62-4e8d-bedb-13e094ac15ed}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Client.cpp">
@@ -62,6 +68,12 @@
     </ClCompile>
     <ClCompile Include="..\Private\Terrain.cpp">
       <Filter>02. GameObjects\Terrain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Level_Tool.cpp">
+      <Filter>01. Levels\Tool</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Cursor.cpp">
+      <Filter>02. GameObjects\Cursor</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -103,6 +115,12 @@
     </ClInclude>
     <ClInclude Include="..\Public\Terrain.h">
       <Filter>02. GameObjects\Terrain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Level_Tool.h">
+      <Filter>01. Levels\Tool</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Cursor.h">
+      <Filter>02. GameObjects\Cursor</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

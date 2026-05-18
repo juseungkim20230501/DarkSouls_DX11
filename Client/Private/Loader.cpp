@@ -3,6 +3,7 @@
 #include "GameInstance.h"
 #include "BackGround.h"
 #include "Terrain.h"
+#include "Cursor.h"
 
 CLoader::CLoader(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
     : m_pDevice { pDevice }
@@ -92,6 +93,16 @@ HRESULT CLoader::Ready_For_Level_Static()
         CVIBuffer_Rect::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
+    /* For. Prototype_Component_Texture_Cursor */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::STATIC), TEXT("Prototype_Component_Texture_Cursor"),
+        CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/UI/Cursor.png"), 1))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_Cursor */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::STATIC), TEXT("Prototype_GameObject_Cursor"),
+        CCursor::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
     return S_OK;
 }
 
@@ -115,7 +126,7 @@ HRESULT CLoader::Ready_For_Level_Logo()
 
     lstrcpy(m_szLoadingText, TEXT("객체원형을 로딩중입니다."));
     /* For. Prototype_GameObject_BackGround */
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::STATIC), TEXT("Prototype_GameObject_BackGround"),
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::LOGO), TEXT("Prototype_GameObject_BackGround"),
         CBackGround::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
@@ -151,6 +162,27 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Terrain"),
         CTerrain::Create(m_pDevice, m_pContext))))
         return E_FAIL;
+
+    lstrcpy(m_szLoadingText, TEXT("로딩이 완료되었습니다."));
+
+    m_isFinished = true;
+
+    return S_OK;
+}
+
+HRESULT CLoader::Ready_For_Level_Tool()
+{
+    lstrcpy(m_szLoadingText, TEXT("텍스쳐를 로딩중입니다."));
+
+
+    lstrcpy(m_szLoadingText, TEXT("모델을 로딩중입니다."));
+
+
+    lstrcpy(m_szLoadingText, TEXT("셰이더를 로딩중입니다."));
+
+
+    lstrcpy(m_szLoadingText, TEXT("객체원형을 로딩중입니다."));
+
 
     lstrcpy(m_szLoadingText, TEXT("로딩이 완료되었습니다."));
 
