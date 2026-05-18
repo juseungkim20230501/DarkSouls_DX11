@@ -18,6 +18,8 @@ public:
 
 public:
 	HRESULT Bind_Matrix(const char_t* pConstantName, const float4x4_t* pMatrix);
+	HRESULT Bind_Texture(const char_t* pConstantName, ComPtr<ID3D11ShaderResourceView> pSRV);
+	HRESULT Bind_RawValue(const char_t* pConstantName, const void* pData, uint32_t iSize);
 	HRESULT Begin(uint32_t iPassIndex);
 
 private:

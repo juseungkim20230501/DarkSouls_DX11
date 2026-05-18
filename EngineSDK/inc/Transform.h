@@ -37,6 +37,9 @@ public:
 	virtual HRESULT Initialize(void* pArg) override;
 
 public:
+	HRESULT Bind_ShaderResource(shared_ptr<class CShader> pShader, const char_t* pConstantName);
+
+public:
 	void Scale(f32_t fScaleX = 1.f, f32_t fScaleY = 1.f, f32_t fScaleZ = 1.f);
 	void Scaling(f32_t fScaleX = 1.f, f32_t fScaleY = 1.f, f32_t fScaleZ = 1.f);
 	void Go_Straight(f32_t fTimeDelta);

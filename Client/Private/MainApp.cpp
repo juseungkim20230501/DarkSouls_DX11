@@ -18,8 +18,8 @@ HRESULT CMainApp::Initiailize()
     EngineDesc.hWnd = g_hWnd;
     EngineDesc.eWinMode = WINMODE::WIN;
     EngineDesc.iNumLevels = ETOUI(LEVEL::END);
-    EngineDesc.iWinSizeX = g_iWinsizeX;
-    EngineDesc.iWinSizeY = g_iWinsizeY;
+    EngineDesc.iWinSizeX = g_iWinSizeX;
+    EngineDesc.iWinSizeY = g_iWinSizeY;
 
     if (FAILED(CGameInstance::Get().Initialize_Engine(EngineDesc, m_pDevice, m_pContext)))
         return E_FAIL;
@@ -37,7 +37,7 @@ void CMainApp::Update(f32_t fTimeDelta)
 
 HRESULT CMainApp::Render()
 {
-    float4_t vClearColor = { 0.f, 0.f, 1.f, 1.f };
+    float4_t vClearColor = { 0.f, 0.f, 0.f, 1.f };
 
     if (FAILED(CGameInstance::Get().Render_Begin(&vClearColor)))
         return E_FAIL;

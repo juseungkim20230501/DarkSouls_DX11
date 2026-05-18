@@ -15,6 +15,9 @@ private:
 	~CGameInstance();
 
 public:
+	float2_t Get_ViewportSize() { return m_vViewportDesc; }
+
+public:
 	HRESULT Initialize_Engine(const ENGINE_DESC& EngineDesc, ComPtr<ID3D11Device>& pOutDevice, ComPtr<ID3D11DeviceContext>& pOutContext);
 	void Update_Engine(f32_t fTimeDelta);
 	HRESULT Render_Begin(const float4_t* pClearColor);
@@ -49,6 +52,9 @@ private:
 	unique_ptr<class CPrototype_Manager> m_pPrototype_Manager = { nullptr };
 	unique_ptr<class CObject_Manager> m_pObject_Manager = { nullptr };
 	unique_ptr<class CRenderer> m_pRenderer = { nullptr };
+
+private:
+	float2_t m_vViewportDesc = {};
 
 public:
 	void Release_Engine();

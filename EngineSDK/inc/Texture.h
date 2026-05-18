@@ -17,7 +17,7 @@ public:
 	virtual HRESULT Initialize(void* pArg) override;
 
 public:
-	HRESULT Bind_ShaderResource(uint32_t iTextureIndex);
+	HRESULT Bind_ShaderResource(shared_ptr<class CShader> pShader, const char_t* pConstantName, uint32_t iTextureIndex);
 
 private:
 	vector<ComPtr<ID3D11ShaderResourceView>> m_Textures;

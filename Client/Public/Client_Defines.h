@@ -10,8 +10,8 @@ extern HWND g_hWnd;
 
 namespace Client
 {
-	static const uint32_t g_iWinsizeX = { 1280 };
-	static const uint32_t g_iWinsizeY = { 720 };
+	static const uint32_t g_iWinSizeX = { 1280 };
+	static const uint32_t g_iWinSizeY = { 720 };
 }
 
 using namespace std;

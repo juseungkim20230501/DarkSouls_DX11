@@ -1,5 +1,7 @@
 #include "Transform.h"
 
+#include "GameInstance.h"
+
 CTransform::CTransform(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CComponent { pDevice, pContext }
 {
@@ -36,6 +38,11 @@ HRESULT CTransform::Initialize(void* pArg)
 	XMStoreFloat4x4(&m_WorldMatrix, XMMatrixIdentity());
 
 	return S_OK;
+}
+
+HRESULT CTransform::Bind_ShaderResource(shared_ptr<class CShader> pShader, const char_t* pConstantName)
+{
+	return pShader->Bind_Matrix(pConstantName, &m_WorldMatrix);
 }
 
 void CTransform::Scale(f32_t fScaleX, f32_t fScaleY, f32_t fScaleZ)

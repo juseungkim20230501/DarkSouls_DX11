@@ -20,6 +20,9 @@ HRESULT CLevel_Logo::Initialize()
 	if (FAILED(Ready_Layer_BackGround(TEXT("Layer_BackGround"))))
 		return E_FAIL;
 
+	if (FAILED(Ready_Layer_UI(TEXT("Layer_UI"))))
+		return E_FAIL;
+
 	return S_OK;
 }
 
@@ -53,8 +56,21 @@ HRESULT CLevel_Logo::Render()
 
 HRESULT CLevel_Logo::Ready_Layer_BackGround(const wstring_t& strLayerTag)
 {
-	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::STATIC), TEXT("Prototype_GameObject_BackGround"),
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::LOGO), TEXT("Prototype_GameObject_BackGround"),
 		ETOUI(LEVEL::LOGO), strLayerTag)))
+		return E_FAIL;
+
+	return S_OK;
+}
+
+HRESULT CLevel_Logo::Ready_Layer_UI(const wstring_t& strLayerTag)
+{
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::LOGO), TEXT("Prototype_GameObject_Button"),
+		ETOUI(LEVEL::LOGO), strLayerTag)))
+		return E_FAIL;
+
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::STATIC), TEXT("Prototype_GameObject_Cursor"),
+		ETOUI(LEVEL::STATIC), strLayerTag)))
 		return E_FAIL;
 
 	return S_OK;

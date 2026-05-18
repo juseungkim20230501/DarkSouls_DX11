@@ -34,6 +34,18 @@
     <Filter Include="97. ShaderFiles">
       <UniqueIdentifier>{89b7cd54-fb0a-4cca-8f22-804b704dad1a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. GameObjects\Terrain">
+      <UniqueIdentifier>{ae842877-3617-4889-8329-db9033dc9a07}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="01. Levels\Tool">
+      <UniqueIdentifier>{19da8192-acb9-4e0d-9b9a-7040d65ffabb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Cursor">
+      <UniqueIdentifier>{09aab2b3-ef62-4e8d-bedb-13e094ac15ed}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Button">
+      <UniqueIdentifier>{8e3e97f9-a4aa-4ee5-80f9-8cf51bfce10a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Client.cpp">
@@ -56,6 +68,18 @@
     </ClCompile>
     <ClCompile Include="..\Private\BackGround.cpp">
       <Filter>02. GameObjects\BackGround</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Terrain.cpp">
+      <Filter>02. GameObjects\Terrain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Level_Tool.cpp">
+      <Filter>01. Levels\Tool</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Cursor.cpp">
+      <Filter>02. GameObjects\Cursor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Button.cpp">
+      <Filter>02. GameObjects\Button</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -95,6 +119,18 @@
     <ClInclude Include="..\Public\BackGround.h">
       <Filter>02. GameObjects\BackGround</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\Terrain.h">
+      <Filter>02. GameObjects\Terrain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Level_Tool.h">
+      <Filter>01. Levels\Tool</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Cursor.h">
+      <Filter>02. GameObjects\Cursor</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Button.h">
+      <Filter>02. GameObjects\Button</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Image Include="Client.ico">
@@ -111,6 +147,9 @@
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxTex.hlsl">
+      <Filter>97. ShaderFiles</Filter>
+    </FxCompile>
+    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxNorTex.hlsl">
       <Filter>97. ShaderFiles</Filter>
     </FxCompile>
   </ItemGroup>

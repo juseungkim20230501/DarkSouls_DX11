@@ -4,6 +4,7 @@
 #include "Texture.h"
 #include "Transform.h"
 #include "VIBuffer_Rect.h"
+#include "VIBuffer_Terrain.h"
 
 NS_BEGIN(Engine)
 
