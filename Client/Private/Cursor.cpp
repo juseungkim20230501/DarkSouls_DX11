@@ -42,22 +42,12 @@ void CCursor::Priority_Update(f32_t fTimeDelta)
 
 void CCursor::Update(f32_t fTimeDelta)
 {
-	POINT ptMouse{};
-	GetCursorPos(&ptMouse);
-	ScreenToClient(g_hWnd, &ptMouse);
-
-	float2_t vViewport = CGameInstance::Get().Get_ViewportSize();
-
-	m_pTransformCom->Set_State(STATE::POSITION,
-		XMVectorSet(
-			ptMouse.x - vViewport.x * 0.5f + m_fSizeX * 0.5f,
-			-ptMouse.y + vViewport.y * 0.5f - m_fSizeY * 0.5f,
-			0.f, 1.f));
+	Update_Position();
 }
 
 void CCursor::Late_Update(f32_t fTimeDelta)
 {
-	CGameInstance::Get().Add_RenderObject(RENDERGROUP::UI, static_pointer_cast<CGameObject>(shared_from_this()));
+	CGameInstance::Get().Add_RenderObject(RENDERGROUP::CURSOR, static_pointer_cast<CGameObject>(shared_from_this()));
 }
 
 HRESULT CCursor::Render()
@@ -108,6 +98,21 @@ HRESULT CCursor::Bind_ShaderResources()
 		return E_FAIL;
 
 	return S_OK;
+}
+
+void CCursor::Update_Position()
+{
+	POINT ptMouse{};
+	GetCursorPos(&ptMouse);
+	ScreenToClient(g_hWnd, &ptMouse);
+
+	float2_t vViewport = CGameInstance::Get().Get_ViewportSize();
+
+	m_pTransformCom->Set_State(STATE::POSITION,
+		XMVectorSet(
+			ptMouse.x - vViewport.x * 0.5f + m_fSizeX * 0.5f - 4.f,
+			-ptMouse.y + vViewport.y * 0.5f - m_fSizeY * 0.5f + 13.f,
+			0.f, 1.f));
 }
 
 unique_ptr<CCursor> CCursor::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)

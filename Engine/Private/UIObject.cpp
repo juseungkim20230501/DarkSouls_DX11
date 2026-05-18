@@ -61,6 +61,11 @@ HRESULT CUIObject::Render()
 	return S_OK;
 }
 
+void CUIObject::Update_FadeIn(f32_t fTimeDelta, f32_t fSpeed)
+{
+	m_fAlpha = min(1.f, m_fAlpha + fTimeDelta * fSpeed);
+}
+
 HRESULT CUIObject::Bind_ShaderResource(shared_ptr<class CShader> pShader, const char_t* pConstantName, D3DTS eType)
 {
 	return pShader->Bind_Matrix(pConstantName, &m_TransformMatrices[ETOUI(eType)]);

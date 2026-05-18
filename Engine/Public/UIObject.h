@@ -30,8 +30,10 @@ public:
 protected:
 	f32_t m_fX{}, m_fY{}, m_fSizeX{}, m_fSizeY{};
 	float4x4_t m_TransformMatrices[ETOUI(D3DTS::END)] = {};
+	f32_t m_fAlpha = {};
 
 protected:
+	void Update_FadeIn(f32_t fTimeDelta, f32_t fSpeed = 0.25f);
 	HRESULT Bind_ShaderResource(shared_ptr<class CShader> pShader, const char_t* pConstantName, D3DTS eType);
 };
 

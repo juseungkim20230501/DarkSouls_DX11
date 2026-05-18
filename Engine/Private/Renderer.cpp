@@ -13,7 +13,7 @@ CRenderer::~CRenderer()
 HRESULT CRenderer::Initialize()
 {
 #ifdef _DEBUG
-	// µð¹ö±× ¿À¹ö·¹ÀÌ ÃÊ±âÈ­ ½ÇÆÐ´Â °ÔÀÓ ÁøÇà¿¡ ¿µÇâ ¾øÀ½
+	// ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ê±ï¿½È­ ï¿½ï¿½ï¿½Ð´ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½à¿¡ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
 	Initialize_Debug();
 #endif // _DEBUG
 
@@ -41,6 +41,8 @@ HRESULT CRenderer::Draw()
 	if (FAILED(Render_Blend()))
 		return E_FAIL;
 	if (FAILED(Render_UI()))
+		return E_FAIL;
+	if (FAILED(Render_Cursor()))
 		return E_FAIL;
 
 #ifdef _DEBUG
@@ -146,6 +148,19 @@ HRESULT CRenderer::Render_UI()
 	}
 
 	m_RenderObjects[ETOUI(RENDERGROUP::UI)].clear();
+
+	return S_OK;
+}
+
+HRESULT CRenderer::Render_Cursor()
+{
+	for (auto& pRenderObject : m_RenderObjects[ETOUI(RENDERGROUP::CURSOR)])
+	{
+		if (pRenderObject)
+			pRenderObject->Render();
+	}
+
+	m_RenderObjects[ETOUI(RENDERGROUP::CURSOR)].clear();
 
 	return S_OK;
 }

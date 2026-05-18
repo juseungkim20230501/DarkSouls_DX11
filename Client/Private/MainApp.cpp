@@ -37,7 +37,7 @@ void CMainApp::Update(f32_t fTimeDelta)
 
 HRESULT CMainApp::Render()
 {
-    float4_t vClearColor = { 0.f, 0.f, 1.f, 1.f };
+    float4_t vClearColor = { 0.f, 0.f, 0.f, 1.f };
 
     if (FAILED(CGameInstance::Get().Render_Begin(&vClearColor)))
         return E_FAIL;
