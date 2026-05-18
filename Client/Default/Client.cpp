@@ -141,7 +141,7 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 {
    hInst = hInstance; // 인스턴스 핸들을 전역 변수에 저장합니다.
 
-   RECT rcWindow = { 0, 0, g_iWinsizeX, g_iWinsizeY };
+   RECT rcWindow = { 0, 0, g_iWinSizeX, g_iWinSizeY };
 
    AdjustWindowRect(&rcWindow, WS_OVERLAPPEDWINDOW, true);
 
