@@ -6,6 +6,7 @@
 #include "Prototype_Manager.h"
 #include "Object_Manager.h"
 #include "Renderer.h"
+#include "PipeLine.h"
 
 CGameInstance::CGameInstance()
 {
@@ -43,12 +44,19 @@ HRESULT CGameInstance::Initialize_Engine(const ENGINE_DESC& EngineDesc, ComPtr<I
 	if (!m_pLevel_Manager)
 		return E_FAIL;
 
+	m_pPipeLine = CPipeLine::Create();
+	if (!m_pPipeLine)
+		return E_FAIL;
+
 	return S_OK;
 }
 
 void CGameInstance::Update_Engine(f32_t fTimeDelta)
 {
 	m_pObject_Manager->Priority_Update(fTimeDelta);
+
+	m_pPipeLine->Update();
+
 	m_pObject_Manager->Update(fTimeDelta);
 	m_pObject_Manager->Late_Update(fTimeDelta);
 
@@ -133,8 +141,44 @@ HRESULT CGameInstance::Add_RenderObject(RENDERGROUP eRenderGroupID, shared_ptr<c
 	return m_pRenderer->Add_RenderObject(eRenderGroupID, pRenderObject);
 }
 
+void CGameInstance::Set_Transform(D3DTS eType, fmatrix_t TransformMatrix)
+{
+	m_pPipeLine->Set_Transform(eType, TransformMatrix);
+}
+
+const float4_t* CGameInstance::Get_CamPosition()
+{
+	return m_pPipeLine->Get_CamPosition();
+}
+
+const float4x4_t* CGameInstance::Get_Transform(D3DTS eType)
+{
+	return m_pPipeLine->Get_Transform(eType);
+}
+
+const float4x4_t* CGameInstance::Get_InverseTransform(D3DTS eType)
+{
+	return m_pPipeLine->Get_InverseTransform(eType);
+}
+
+HRESULT CGameInstance::Bind_CamPosition(shared_ptr<class CShader> pShader, const char_t* pConstantName)
+{
+	return m_pPipeLine->Bind_CamPosition(pShader, pConstantName);
+}
+
+HRESULT CGameInstance::Bind_Transform(shared_ptr<class CShader> pShader, const char_t* pConstantName, D3DTS eType)
+{
+	return m_pPipeLine->Bind_Transform(pShader, pConstantName, eType);
+}
+
+HRESULT CGameInstance::Bind_InverseTransform(shared_ptr<class CShader> pShader, const char_t* pConstantName, D3DTS eType)
+{
+	return m_pPipeLine->Bind_InverseTransform(pShader, pConstantName, eType);
+}
+
 void CGameInstance::Release_Engine()
 {
+	m_pPipeLine.reset();
 	m_pRenderer.reset();
 	m_pObject_Manager.reset();
 	m_pPrototype_Manager.reset();

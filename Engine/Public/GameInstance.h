@@ -45,6 +45,15 @@ public: /* For. Object_Mananger */
 public: /* For. Renderer */
 	HRESULT Add_RenderObject(RENDERGROUP eRenderGroupID, shared_ptr<class CGameObject> pRenderObject);
 
+public: /* For. PipeLine */
+	void Set_Transform(D3DTS eType, fmatrix_t TransformMatrix);
+	const float4_t* Get_CamPosition();
+	const float4x4_t* Get_Transform(D3DTS eType);
+	const float4x4_t* Get_InverseTransform(D3DTS eType);
+	HRESULT Bind_CamPosition(shared_ptr<class CShader> pShader, const char_t* pConstantName);
+	HRESULT Bind_Transform(shared_ptr<class CShader> pShader, const char_t* pConstantName, D3DTS eType);
+	HRESULT Bind_InverseTransform(shared_ptr<class CShader> pShader, const char_t* pConstantName, D3DTS eType);
+
 private:
 	unique_ptr<class CTimer_Manager> m_pTimer_Manager = { nullptr };
 	unique_ptr<class CGraphic_Device> m_pGraphic_Device = { nullptr };
@@ -52,6 +61,7 @@ private:
 	unique_ptr<class CPrototype_Manager> m_pPrototype_Manager = { nullptr };
 	unique_ptr<class CObject_Manager> m_pObject_Manager = { nullptr };
 	unique_ptr<class CRenderer> m_pRenderer = { nullptr };
+	unique_ptr<class CPipeLine> m_pPipeLine = { nullptr };
 
 private:
 	float2_t m_vViewportDesc = {};

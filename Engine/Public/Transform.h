@@ -25,6 +25,11 @@ public:
 		return XMLoadFloat4x4(&m_WorldMatrix).r[ETOUI(eState)];
 	}
 
+	const float4x4_t* Get_WorldMatrixPtr()
+	{
+		return &m_WorldMatrix;
+	}
+
 	const float3_t Get_Scaled();
 
 	void Set_State(STATE eState, fvector_t vState)
