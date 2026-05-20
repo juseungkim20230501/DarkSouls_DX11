@@ -30,6 +30,13 @@
     <ClCompile Include="..\Private\Loader.cpp" />
     <ClCompile Include="..\Private\MainApp.cpp" />
     <ClCompile Include="..\Private\Terrain.cpp" />
+    <ClCompile Include="..\ThirdPartyLib\ImGui\imgui.cpp" />
+    <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_demo.cpp" />
+    <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_draw.cpp" />
+    <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_impl_dx11.cpp" />
+    <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_impl_win32.cpp" />
+    <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_tables.cpp" />
+    <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_widgets.cpp" />
     <ClCompile Include="Client.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -46,6 +53,14 @@
     <ClInclude Include="..\Public\Loader.h" />
     <ClInclude Include="..\Public\MainApp.h" />
     <ClInclude Include="..\Public\Terrain.h" />
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imconfig.h" />
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imgui.h" />
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imgui_impl_dx11.h" />
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imgui_impl_win32.h" />
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imgui_internal.h" />
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imstb_rectpack.h" />
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imstb_textedit.h" />
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imstb_truetype.h" />
     <ClInclude Include="Client.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="Resource.h" />
@@ -152,7 +167,8 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>../Public/;../../EngineSDK/inc/</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>../Public/;../../EngineSDK/inc/;../ThirdPartyLib/ImGui/</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -175,7 +191,8 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>../Public/;../../EngineSDK/inc/</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>../Public/;../../EngineSDK/inc/;../ThirdPartyLib/ImGui/</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>

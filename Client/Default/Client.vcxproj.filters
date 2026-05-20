@@ -52,6 +52,12 @@
     <Filter Include="02. GameObjects\Camera\Free">
       <UniqueIdentifier>{d86a8170-48ae-452f-bd4e-c63525a9dd34}</UniqueIdentifier>
     </Filter>
+    <Filter Include="96. ThirdPartyLib">
+      <UniqueIdentifier>{e5c982b1-a054-40a2-a23e-2c3e787e63b1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="96. ThirdPartyLib\ImGui">
+      <UniqueIdentifier>{8a2e7e63-3a5e-4fb4-a723-1ea39e9bf2bd}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Client.cpp">
@@ -89,6 +95,27 @@
     </ClCompile>
     <ClCompile Include="..\Private\Camera_Free.cpp">
       <Filter>02. GameObjects\Camera\Free</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdPartyLib\ImGui\imgui.cpp">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_draw.cpp">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_impl_dx11.cpp">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_impl_win32.cpp">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_tables.cpp">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_widgets.cpp">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_demo.cpp">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -142,6 +169,30 @@
     </ClInclude>
     <ClInclude Include="..\Public\Camera_Free.h">
       <Filter>02. GameObjects\Camera\Free</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imconfig.h">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imgui.h">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imgui_impl_dx11.h">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imgui_impl_win32.h">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imgui_internal.h">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imstb_rectpack.h">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imstb_textedit.h">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imstb_truetype.h">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

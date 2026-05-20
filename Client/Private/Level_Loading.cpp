@@ -1,6 +1,7 @@
 #include "Level_Loading.h"
 #include "Loader.h"
 
+#include "Level_Tool.h"
 #include "Level_Logo.h"
 #include "Level_GamePlay.h"
 #include "GameInstance.h"
@@ -46,6 +47,10 @@ void CLevel_Loading::Update(f32_t fTimeDelta)
 
 		case Client::LEVEL::GAMEPLAY:
 			pNewLevel = CLevel_GamePlay::Create(m_pDevice, m_pContext);
+			break;
+
+		case Client::LEVEL::TOOL:
+			pNewLevel = CLevel_Tool::Create(m_pDevice, m_pContext);
 			break;
 		}
 

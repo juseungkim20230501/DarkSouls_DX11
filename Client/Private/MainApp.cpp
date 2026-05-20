@@ -24,7 +24,7 @@ HRESULT CMainApp::Initiailize()
     if (FAILED(CGameInstance::Get().Initialize_Engine(EngineDesc, m_pDevice, m_pContext)))
         return E_FAIL;
 
-    if (FAILED(Start_Level(LEVEL::LOGO)))
+    if (FAILED(Start_Level(LEVEL::TOOL)))
         return E_FAIL;
 
     return S_OK;
