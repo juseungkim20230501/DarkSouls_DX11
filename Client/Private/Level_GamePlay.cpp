@@ -52,8 +52,8 @@ HRESULT CLevel_GamePlay::Ready_Layer_Camera(const wstring_t& strLayerTag)
 	CameraDesc.fNear = 0.1f;
 	CameraDesc.fFar = 1000.f;
 	CameraDesc.fSpeedPerSec = 20.f;
-	CameraDesc.fRotationPerSec = 180.f;
-	CameraDesc.fMouseSensor = 1.f;
+	CameraDesc.fRotationPerSec = 90.f;
+	CameraDesc.fMouseSensor = 0.1f;
 
 	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Camera_Free"),
 		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &CameraDesc)))

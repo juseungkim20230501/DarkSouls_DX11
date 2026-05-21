@@ -1,6 +1,7 @@
 #include "GameInstance.h"
 
 #include "Graphic_Device.h"
+#include "Input_Device.h"
 #include "Timer_Manager.h"
 #include "Level_Manager.h"
 #include "Prototype_Manager.h"
@@ -22,6 +23,10 @@ HRESULT CGameInstance::Initialize_Engine(const ENGINE_DESC& EngineDesc, ComPtr<I
 
 	m_pGraphic_Device = CGraphic_Device::Create(EngineDesc.hWnd, EngineDesc.eWinMode, EngineDesc.iWinSizeX, EngineDesc.iWinSizeY, pOutDevice, pOutContext);
 	if (!m_pGraphic_Device)
+		return E_FAIL;
+
+	m_pInput_Device = CInput_Device::Create(EngineDesc.hInst, EngineDesc.hWnd);
+	if (!m_pInput_Device)
 		return E_FAIL;
 
 	m_pRenderer = CRenderer::Create(pOutDevice, pOutContext);
@@ -53,6 +58,8 @@ HRESULT CGameInstance::Initialize_Engine(const ENGINE_DESC& EngineDesc, ComPtr<I
 
 void CGameInstance::Update_Engine(f32_t fTimeDelta)
 {
+	m_pInput_Device->Update();
+
 	m_pObject_Manager->Priority_Update(fTimeDelta);
 
 	m_pPipeLine->Update();
@@ -101,6 +108,21 @@ HRESULT CGameInstance::Clear_Resources(uint32_t iClearLevelID)
 	return S_OK;
 }
 
+int8_t CGameInstance::Get_DIKeyState(uint8_t byKeyID)
+{
+	return m_pInput_Device->Get_DIKeyState(byKeyID);
+}
+
+int8_t CGameInstance::Get_DIMouseState(DIM eMouse)
+{
+	return m_pInput_Device->Get_DIMouseState(eMouse);
+}
+
+int32_t CGameInstance::Get_DIMouseMove(DIMM eMouseState)
+{
+	return m_pInput_Device->Get_DIMouseMove(eMouseState);
+}
+
 f32_t CGameInstance::Get_TimeDelta(const wstring_t& strTimerTag)
 {
 	return m_pTimer_Manager->Get_TimeDelta(strTimerTag);
@@ -129,6 +151,11 @@ HRESULT CGameInstance::Add_Prototype(uint32_t iLevelIndex, const wstring_t& strP
 shared_ptr<CPrototype> CGameInstance::Clone_Prototype(uint32_t iLevelIndex, const wstring_t& strPrototypeTag, void* pArg)
 {
 	return m_pPrototype_Manager->Clone_Prototype(iLevelIndex, strPrototypeTag, pArg);
+}
+
+vector<wstring_t> CGameInstance::Get_PrototypeTags(uint32_t iLevelIndex) const
+{
+	return m_pPrototype_Manager->Get_PrototypeTags(iLevelIndex);
 }
 
 HRESULT CGameInstance::Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg)

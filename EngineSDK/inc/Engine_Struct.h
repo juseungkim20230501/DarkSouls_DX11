@@ -7,6 +7,7 @@ namespace Engine
 {
 	typedef struct tagEngineDesc
 	{
+		HINSTANCE hInst = {};
 		HWND hWnd = {};
 		WINMODE eWinMode = { WINMODE::END };
 		uint32_t iNumLevels = {};

@@ -15,6 +15,7 @@ Client::CMainApp::~CMainApp()
 HRESULT CMainApp::Initiailize()
 {
     ENGINE_DESC EngineDesc{};
+    EngineDesc.hInst = g_hInst;
     EngineDesc.hWnd = g_hWnd;
     EngineDesc.eWinMode = WINMODE::WIN;
     EngineDesc.iNumLevels = ETOUI(LEVEL::END);
@@ -24,7 +25,7 @@ HRESULT CMainApp::Initiailize()
     if (FAILED(CGameInstance::Get().Initialize_Engine(EngineDesc, m_pDevice, m_pContext)))
         return E_FAIL;
 
-    if (FAILED(Start_Level(LEVEL::TOOL)))
+    if (FAILED(Start_Level(LEVEL::LOGO)))
         return E_FAIL;
 
     return S_OK;

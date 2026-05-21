@@ -21,6 +21,7 @@ public:
 	HRESULT Add_Prototype(uint32_t iLevelIndex, const wstring_t& strPrototypeTag, unique_ptr<CPrototype> pPrototype);
 	shared_ptr<CPrototype> Clone_Prototype(uint32_t iLevelIndex, const wstring_t& strPrototypeTag, void* pArg);
 	HRESULT Clear(uint32_t iClearLevelID);
+	vector<wstring_t> Get_PrototypeTags(uint32_t iLevelIndex) const;
 
 private:
 	uint32_t m_iNumLevels = {};

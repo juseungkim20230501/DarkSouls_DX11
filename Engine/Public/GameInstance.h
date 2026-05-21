@@ -27,6 +27,11 @@ public:
 
 public: /* For.Graphic_Device */
 
+public: /* For.Input_Device */
+	int8_t Get_DIKeyState(uint8_t byKeyID);
+	int8_t Get_DIMouseState(DIM eMouse);
+	int32_t Get_DIMouseMove(DIMM eMouseState);
+
 public: /* For. Timer_Manager */
 	f32_t Get_TimeDelta(const wstring_t& strTimerTag);
 	HRESULT Add_Timer(const wstring_t& strTimerTag);
@@ -38,6 +43,7 @@ public: /* For. Level_Manager */
 public: /* For. Prototype_Manager */
 	HRESULT Add_Prototype(uint32_t iLevelIndex, const wstring_t& strPrototypeTag, unique_ptr<class CPrototype> pPrototype);
 	shared_ptr<CPrototype> Clone_Prototype(uint32_t iLevelIndex, const wstring_t& strPrototypeTag, void* pArg = nullptr);
+	vector<wstring_t> Get_PrototypeTags(uint32_t iLevelIndex) const;
 
 public: /* For. Object_Mananger */
 	HRESULT Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg = nullptr);
@@ -57,6 +63,7 @@ public: /* For. PipeLine */
 private:
 	unique_ptr<class CTimer_Manager> m_pTimer_Manager = { nullptr };
 	unique_ptr<class CGraphic_Device> m_pGraphic_Device = { nullptr };
+	unique_ptr<class CInput_Device> m_pInput_Device = { nullptr };
 	unique_ptr<class CLevel_Manager> m_pLevel_Manager = { nullptr };
 	unique_ptr<class CPrototype_Manager> m_pPrototype_Manager = { nullptr };
 	unique_ptr<class CObject_Manager> m_pObject_Manager = { nullptr };

@@ -4,6 +4,8 @@
 #include <d3d11.h>
 #include <DirectXMath.h>
 #include <d3dcompiler.h>
+#define DIRECTINPUT_VERSION	0x0800
+#include <dinput.h>
 
 #include "DirectXTK/DDSTextureLoader.h"
 #include "DirectXTK/WICTextureLoader.h"
@@ -32,9 +34,6 @@ using namespace Microsoft::WRL;
 #include "Engine_Struct.h"
 #include "Engine_Typedef.h"
 #include "Engine_Function.h"
-
-#define DIRECTINPUT_VERSION	0x0800
-#include <dinput.h>
 
 #pragma warning(disable : 4251)
 

@@ -6,6 +6,7 @@
 
 #include "Client_Enum.h"
 
+extern HINSTANCE g_hInst;
 extern HWND g_hWnd;
 
 namespace Client

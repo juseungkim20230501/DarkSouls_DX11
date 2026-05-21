@@ -19,6 +19,13 @@ public:
 	virtual HRESULT Render() override;
 
 private:
+	vector<wstring_t> m_SpawnableTags;
+	int32_t           m_iSelectedTag = {};
+
+private:
+	void Render_Panel_Spawn();
+
+private:
 	HRESULT Ready_Layer_Camera(const wstring_t& strLayerTag);
 	HRESULT Ready_Layer_BackGround(const wstring_t& strLayerTag);
 	HRESULT Ready_Layer_Object(const wstring_t& strLayerTag);

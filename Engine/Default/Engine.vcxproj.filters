@@ -82,6 +82,9 @@
     <Filter Include="02. Utility\05. PipeLine">
       <UniqueIdentifier>{08bf81b4-3f17-4092-bf2e-a6a36a441268}</UniqueIdentifier>
     </Filter>
+    <Filter Include="01. System\01. Device\Input">
+      <UniqueIdentifier>{378213e4-5aad-4644-9075-40b130357db8}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Public\Engine_Defines.h">
@@ -168,6 +171,9 @@
     <ClInclude Include="..\Public\PipeLine.h">
       <Filter>02. Utility\05. PipeLine</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\Input_Device.h">
+      <Filter>01. System\01. Device\Input</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Private\GameInstance.cpp">
@@ -235,6 +241,9 @@
     </ClCompile>
     <ClCompile Include="..\Private\PipeLine.cpp">
       <Filter>02. Utility\05. PipeLine</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Input_Device.cpp">
+      <Filter>01. System\01. Device\Input</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>
