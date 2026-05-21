@@ -58,6 +58,12 @@
     <Filter Include="96. ThirdPartyLib\ImGui">
       <UniqueIdentifier>{8a2e7e63-3a5e-4fb4-a723-1ea39e9bf2bd}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. GameObjects\Sequence">
+      <UniqueIdentifier>{bc1912e6-6259-4326-80d0-3fc5c45135e3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Sequence\Loading">
+      <UniqueIdentifier>{ac8a2f15-980c-40ff-b889-467f509188a5}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Client.cpp">
@@ -116,6 +122,9 @@
     </ClCompile>
     <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_demo.cpp">
       <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Sequence_Loading.cpp">
+      <Filter>02. GameObjects\Sequence\Loading</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -193,6 +202,9 @@
     </ClInclude>
     <ClInclude Include="..\ThirdPartyLib\ImGui\imstb_truetype.h">
       <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Sequence_Loading.h">
+      <Filter>02. GameObjects\Sequence\Loading</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -29,6 +29,7 @@
     <ClCompile Include="..\Private\Level_Tool.cpp" />
     <ClCompile Include="..\Private\Loader.cpp" />
     <ClCompile Include="..\Private\MainApp.cpp" />
+    <ClCompile Include="..\Private\Sequence_Loading.cpp" />
     <ClCompile Include="..\Private\Terrain.cpp" />
     <ClCompile Include="..\ThirdPartyLib\ImGui\imgui.cpp" />
     <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_demo.cpp" />
@@ -52,6 +53,7 @@
     <ClInclude Include="..\Public\Level_Tool.h" />
     <ClInclude Include="..\Public\Loader.h" />
     <ClInclude Include="..\Public\MainApp.h" />
+    <ClInclude Include="..\Public\Sequence_Loading.h" />
     <ClInclude Include="..\Public\Terrain.h" />
     <ClInclude Include="..\ThirdPartyLib\ImGui\imconfig.h" />
     <ClInclude Include="..\ThirdPartyLib\ImGui\imgui.h" />

@@ -14,6 +14,19 @@ namespace Engine
 		uint32_t iWinSizeX{}, iWinSizeY{};
 	} ENGINE_DESC;
 
+	typedef struct tagLightDesc
+	{
+		LIGHT eType;
+		XMFLOAT4 vDirection;
+
+		XMFLOAT4 vDiffuse, vAmbient, vSpecular;
+	} LIGHT_DESC;
+
+	typedef struct tagMaterialDesc
+	{
+		XMFLOAT4 vDiffuse, vAmbient, vSpecular, vEmissive;
+	} MATERIAL_DESC;
+
 	typedef struct tagVertexPositionTexCoord
 	{
 		XMFLOAT3 vPosition;

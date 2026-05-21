@@ -28,9 +28,9 @@ HRESULT CLevel_Logo::Initialize()
 
 void CLevel_Logo::Update(f32_t fTimeDelta)
 {
-	if (GetAsyncKeyState(VK_SPACE) & 0x8000)
+	if (CGameInstance::Get().Get_DIKeyState(DIK_SPACE) & 0x80)
 	{
-		if (FAILED(CGameInstance::Get().Change_Level(ETOUI(LEVEL::LOGO), CLevel_Loading::Create(m_pDevice, m_pContext, LEVEL::GAMEPLAY))))
+		if (FAILED(CGameInstance::Get().Change_Level(ETOUI(LEVEL::LOADING), CLevel_Loading::Create(m_pDevice, m_pContext, LEVEL::GAMEPLAY))))
 		{
 			MSG_BOX("Failed to Change Level");
 			return;

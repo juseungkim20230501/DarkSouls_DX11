@@ -3,7 +3,6 @@
 #include "GameInstance.h"
 #include "BackGround.h"
 #include "Terrain.h"
-#include "Cursor.h"
 #include "Button.h"
 #include "Camera_Free.h"
 
@@ -59,7 +58,6 @@ HRESULT CLoader::Start_Loading()
     switch (m_eNextLevelID)
     {
     case Client::LEVEL::LOGO:
-        hr = Ready_For_Level_Static();
         hr = Ready_For_Level_Logo();
         break;
 
@@ -86,31 +84,6 @@ void CLoader::Print_Text()
     SetWindowText(g_hWnd, m_szLoadingText);
 }
 #endif // _DEBUG
-
-HRESULT CLoader::Ready_For_Level_Static()
-{
-    /* For. Prototype_Component_Shader_VtxTex */
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::STATIC), TEXT("Prototype_Component_Shader_VtxTex"),
-        CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxTex.hlsl"), VTXTEX::Elements, VTXTEX::iNumElements))))
-        return E_FAIL;
-
-    /* For. Prototype_Component_VIBuffer_Rect */
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::STATIC), TEXT("Prototype_Component_VIBuffer_Rect"),
-        CVIBuffer_Rect::Create(m_pDevice, m_pContext))))
-        return E_FAIL;
-
-    /* For. Prototype_Component_Texture_Cursor */
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::STATIC), TEXT("Prototype_Component_Texture_Cursor"),
-        CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/UI/Cursor.png"), 1))))
-        return E_FAIL;
-
-    /* For. Prototype_GameObject_Cursor */
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::STATIC), TEXT("Prototype_GameObject_Cursor"),
-        CCursor::Create(m_pDevice, m_pContext))))
-        return E_FAIL;
-
-    return S_OK;
-}
 
 HRESULT CLoader::Ready_For_Level_Logo()
 {

@@ -2,6 +2,7 @@
 #include "GameInstance.h"
 
 #include "Level_Loading.h"
+#include "Cursor.h"
 
 Client::CMainApp::CMainApp()
 {
@@ -23,6 +24,9 @@ HRESULT CMainApp::Initiailize()
     EngineDesc.iWinSizeY = g_iWinSizeY;
 
     if (FAILED(CGameInstance::Get().Initialize_Engine(EngineDesc, m_pDevice, m_pContext)))
+        return E_FAIL;
+
+    if (FAILED(Ready_Prototype_For_Static()))
         return E_FAIL;
 
     if (FAILED(Start_Level(LEVEL::LOGO)))
@@ -47,6 +51,31 @@ HRESULT CMainApp::Render()
         return E_FAIL;
 
     if (FAILED(CGameInstance::Get().Render_End()))
+        return E_FAIL;
+
+    return S_OK;
+}
+
+HRESULT CMainApp::Ready_Prototype_For_Static()
+{
+    /* For. Prototype_Component_Shader_VtxTex */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::STATIC), TEXT("Prototype_Component_Shader_VtxTex"),
+        CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxTex.hlsl"), VTXTEX::Elements, VTXTEX::iNumElements))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_VIBuffer_Rect */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::STATIC), TEXT("Prototype_Component_VIBuffer_Rect"),
+        CVIBuffer_Rect::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_Texture_Cursor */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::STATIC), TEXT("Prototype_Component_Texture_Cursor"),
+        CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/UI/Cursor.png"), 1))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_Cursor */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::STATIC), TEXT("Prototype_GameObject_Cursor"),
+        CCursor::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     return S_OK;
