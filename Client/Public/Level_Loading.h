@@ -22,6 +22,10 @@ private:
 	LEVEL m_eNextLevelID = { LEVEL::END };
 	unique_ptr<class CLoader> m_pLoader = { nullptr };
 
+private:
+	HRESULT Ready_For_Level_Loading();
+	HRESULT Ready_Layer_UI(const wstring_t& strLayerTag);
+
 public:
 	static unique_ptr<CLevel_Loading> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, LEVEL eNextLevelID);
 };

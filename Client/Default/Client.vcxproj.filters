@@ -46,6 +46,24 @@
     <Filter Include="02. GameObjects\Button">
       <UniqueIdentifier>{8e3e97f9-a4aa-4ee5-80f9-8cf51bfce10a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. GameObjects\Camera">
+      <UniqueIdentifier>{b83ebd56-761d-4261-8069-f69511a3e3a0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Camera\Free">
+      <UniqueIdentifier>{d86a8170-48ae-452f-bd4e-c63525a9dd34}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="96. ThirdPartyLib">
+      <UniqueIdentifier>{e5c982b1-a054-40a2-a23e-2c3e787e63b1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="96. ThirdPartyLib\ImGui">
+      <UniqueIdentifier>{8a2e7e63-3a5e-4fb4-a723-1ea39e9bf2bd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Sequence">
+      <UniqueIdentifier>{bc1912e6-6259-4326-80d0-3fc5c45135e3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Sequence\Loading">
+      <UniqueIdentifier>{ac8a2f15-980c-40ff-b889-467f509188a5}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Client.cpp">
@@ -80,6 +98,33 @@
     </ClCompile>
     <ClCompile Include="..\Private\Button.cpp">
       <Filter>02. GameObjects\Button</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Camera_Free.cpp">
+      <Filter>02. GameObjects\Camera\Free</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdPartyLib\ImGui\imgui.cpp">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_draw.cpp">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_impl_dx11.cpp">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_impl_win32.cpp">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_tables.cpp">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_widgets.cpp">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_demo.cpp">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Sequence_Loading.cpp">
+      <Filter>02. GameObjects\Sequence\Loading</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -130,6 +175,36 @@
     </ClInclude>
     <ClInclude Include="..\Public\Button.h">
       <Filter>02. GameObjects\Button</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Camera_Free.h">
+      <Filter>02. GameObjects\Camera\Free</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imconfig.h">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imgui.h">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imgui_impl_dx11.h">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imgui_impl_win32.h">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imgui_internal.h">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imstb_rectpack.h">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imstb_textedit.h">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdPartyLib\ImGui\imstb_truetype.h">
+      <Filter>96. ThirdPartyLib\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Sequence_Loading.h">
+      <Filter>02. GameObjects\Sequence\Loading</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

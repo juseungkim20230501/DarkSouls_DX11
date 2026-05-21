@@ -1,11 +1,13 @@
 #include "GameInstance.h"
 
 #include "Graphic_Device.h"
+#include "Input_Device.h"
 #include "Timer_Manager.h"
 #include "Level_Manager.h"
 #include "Prototype_Manager.h"
 #include "Object_Manager.h"
 #include "Renderer.h"
+#include "PipeLine.h"
 
 CGameInstance::CGameInstance()
 {
@@ -21,6 +23,10 @@ HRESULT CGameInstance::Initialize_Engine(const ENGINE_DESC& EngineDesc, ComPtr<I
 
 	m_pGraphic_Device = CGraphic_Device::Create(EngineDesc.hWnd, EngineDesc.eWinMode, EngineDesc.iWinSizeX, EngineDesc.iWinSizeY, pOutDevice, pOutContext);
 	if (!m_pGraphic_Device)
+		return E_FAIL;
+
+	m_pInput_Device = CInput_Device::Create(EngineDesc.hInst, EngineDesc.hWnd);
+	if (!m_pInput_Device)
 		return E_FAIL;
 
 	m_pRenderer = CRenderer::Create(pOutDevice, pOutContext);
@@ -43,12 +49,21 @@ HRESULT CGameInstance::Initialize_Engine(const ENGINE_DESC& EngineDesc, ComPtr<I
 	if (!m_pLevel_Manager)
 		return E_FAIL;
 
+	m_pPipeLine = CPipeLine::Create();
+	if (!m_pPipeLine)
+		return E_FAIL;
+
 	return S_OK;
 }
 
 void CGameInstance::Update_Engine(f32_t fTimeDelta)
 {
+	m_pInput_Device->Update();
+
 	m_pObject_Manager->Priority_Update(fTimeDelta);
+
+	m_pPipeLine->Update();
+
 	m_pObject_Manager->Update(fTimeDelta);
 	m_pObject_Manager->Late_Update(fTimeDelta);
 
@@ -93,6 +108,21 @@ HRESULT CGameInstance::Clear_Resources(uint32_t iClearLevelID)
 	return S_OK;
 }
 
+int8_t CGameInstance::Get_DIKeyState(uint8_t byKeyID)
+{
+	return m_pInput_Device->Get_DIKeyState(byKeyID);
+}
+
+int8_t CGameInstance::Get_DIMouseState(DIM eMouse)
+{
+	return m_pInput_Device->Get_DIMouseState(eMouse);
+}
+
+int32_t CGameInstance::Get_DIMouseMove(DIMM eMouseState)
+{
+	return m_pInput_Device->Get_DIMouseMove(eMouseState);
+}
+
 f32_t CGameInstance::Get_TimeDelta(const wstring_t& strTimerTag)
 {
 	return m_pTimer_Manager->Get_TimeDelta(strTimerTag);
@@ -123,6 +153,11 @@ shared_ptr<CPrototype> CGameInstance::Clone_Prototype(uint32_t iLevelIndex, cons
 	return m_pPrototype_Manager->Clone_Prototype(iLevelIndex, strPrototypeTag, pArg);
 }
 
+vector<wstring_t> CGameInstance::Get_PrototypeTags(uint32_t iLevelIndex) const
+{
+	return m_pPrototype_Manager->Get_PrototypeTags(iLevelIndex);
+}
+
 HRESULT CGameInstance::Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg)
 {
 	return m_pObject_Manager->Add_GameObject_to_Layer(iPrototypeLevelIndex, strPrototypeTag, iLayerLevelIndex, strLayerTag, pArg);
@@ -133,8 +168,44 @@ HRESULT CGameInstance::Add_RenderObject(RENDERGROUP eRenderGroupID, shared_ptr<c
 	return m_pRenderer->Add_RenderObject(eRenderGroupID, pRenderObject);
 }
 
+void CGameInstance::Set_Transform(D3DTS eType, fmatrix_t TransformMatrix)
+{
+	m_pPipeLine->Set_Transform(eType, TransformMatrix);
+}
+
+const float4_t* CGameInstance::Get_CamPosition()
+{
+	return m_pPipeLine->Get_CamPosition();
+}
+
+const float4x4_t* CGameInstance::Get_Transform(D3DTS eType)
+{
+	return m_pPipeLine->Get_Transform(eType);
+}
+
+const float4x4_t* CGameInstance::Get_InverseTransform(D3DTS eType)
+{
+	return m_pPipeLine->Get_InverseTransform(eType);
+}
+
+HRESULT CGameInstance::Bind_CamPosition(shared_ptr<class CShader> pShader, const char_t* pConstantName)
+{
+	return m_pPipeLine->Bind_CamPosition(pShader, pConstantName);
+}
+
+HRESULT CGameInstance::Bind_Transform(shared_ptr<class CShader> pShader, const char_t* pConstantName, D3DTS eType)
+{
+	return m_pPipeLine->Bind_Transform(pShader, pConstantName, eType);
+}
+
+HRESULT CGameInstance::Bind_InverseTransform(shared_ptr<class CShader> pShader, const char_t* pConstantName, D3DTS eType)
+{
+	return m_pPipeLine->Bind_InverseTransform(pShader, pConstantName, eType);
+}
+
 void CGameInstance::Release_Engine()
 {
+	m_pPipeLine.reset();
 	m_pRenderer.reset();
 	m_pObject_Manager.reset();
 	m_pPrototype_Manager.reset();

@@ -128,7 +128,7 @@ void CTransform::Turn(fvector_t vAxis, f32_t fTimeDelta)
 
 void CTransform::LookAt(fvector_t vAt)
 {
-	vector_t vLook = vAt - Get_State(STATE::POSITION);
+	vector_t vLook = XMVectorSetW(vAt, 1.f) - Get_State(STATE::POSITION);
 	vector_t vRight = XMVector3Cross(XMVectorSet(0.f, 1.f, 0.f, 0.f), vLook);
 	vector_t vUp = XMVector3Cross(vLook, vRight);
 
