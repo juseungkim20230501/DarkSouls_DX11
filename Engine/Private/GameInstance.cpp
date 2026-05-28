@@ -153,11 +153,6 @@ shared_ptr<CPrototype> CGameInstance::Clone_Prototype(uint32_t iLevelIndex, cons
 	return m_pPrototype_Manager->Clone_Prototype(iLevelIndex, strPrototypeTag, pArg);
 }
 
-vector<wstring_t> CGameInstance::Get_PrototypeTags(uint32_t iLevelIndex) const
-{
-	return m_pPrototype_Manager->Get_PrototypeTags(iLevelIndex);
-}
-
 HRESULT CGameInstance::Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg)
 {
 	return m_pObject_Manager->Add_GameObject_to_Layer(iPrototypeLevelIndex, strPrototypeTag, iLayerLevelIndex, strLayerTag, pArg);

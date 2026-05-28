@@ -85,6 +85,12 @@
     <Filter Include="01. System\01. Device\Input">
       <UniqueIdentifier>{378213e4-5aad-4644-9075-40b130357db8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. Utility\04. Component\Model">
+      <UniqueIdentifier>{0d4c51ff-f6e7-4acb-a949-c490abf61f12}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Model\Mesh">
+      <UniqueIdentifier>{f60f0cbc-19e7-48d6-9812-dfed6e7c3d01}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Public\Engine_Defines.h">
@@ -174,6 +180,12 @@
     <ClInclude Include="..\Public\Input_Device.h">
       <Filter>01. System\01. Device\Input</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\Model.h">
+      <Filter>02. Utility\04. Component\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Mesh.h">
+      <Filter>02. Utility\04. Component\Model\Mesh</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Private\GameInstance.cpp">
@@ -244,6 +256,12 @@
     </ClCompile>
     <ClCompile Include="..\Private\Input_Device.cpp">
       <Filter>01. System\01. Device\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Model.cpp">
+      <Filter>02. Utility\04. Component\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Mesh.cpp">
+      <Filter>02. Utility\04. Component\Model\Mesh</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

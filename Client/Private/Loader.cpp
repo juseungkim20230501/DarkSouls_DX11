@@ -1,10 +1,11 @@
 #include "Loader.h"
 
-#include "GameInstance.h"
-#include "BackGround.h"
-#include "Terrain.h"
+#include "Map.h"
 #include "Button.h"
+#include "Terrain.h"
+#include "BackGround.h"
 #include "Camera_Free.h"
+#include "GameInstance.h"
 
 CLoader::CLoader(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
     : m_pDevice { pDevice }
@@ -87,7 +88,7 @@ void CLoader::Print_Text()
 
 HRESULT CLoader::Ready_For_Level_Logo()
 {
-    lstrcpy(m_szLoadingText, TEXT("텍스쳐를 로딩중입니다."));
+    lstrcpy(m_szLoadingText, TEXT("Texture Loading..."));
     /* For. Prototype_Component_Texture_BackGround */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::LOGO), TEXT("Prototype_Component_Texture_BackGround"),
         CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/Logo/clearscreen_bg.dds"), 1))))
@@ -98,13 +99,11 @@ HRESULT CLoader::Ready_For_Level_Logo()
         CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/Logo/clearscreen_button%d.dds"), 2))))
         return E_FAIL;
 
-    lstrcpy(m_szLoadingText, TEXT("모델을 로딩중입니다."));
+    lstrcpy(m_szLoadingText, TEXT("Model Loading..."));
 
+    lstrcpy(m_szLoadingText, TEXT("Shader Loading..."));
 
-    lstrcpy(m_szLoadingText, TEXT("셰이더를 로딩중입니다."));
-
-
-    lstrcpy(m_szLoadingText, TEXT("객체원형을 로딩중입니다."));
+    lstrcpy(m_szLoadingText, TEXT("Prototype Loading..."));
     /* For. Prototype_GameObject_BackGround */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::LOGO), TEXT("Prototype_GameObject_BackGround"),
         CBackGround::Create(m_pDevice, m_pContext))))
@@ -115,7 +114,7 @@ HRESULT CLoader::Ready_For_Level_Logo()
         CButton::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
-    lstrcpy(m_szLoadingText, TEXT("로딩이 완료되었습니다."));
+    lstrcpy(m_szLoadingText, TEXT("Loading Complete"));
 
     m_isFinished = true;
 
@@ -124,28 +123,49 @@ HRESULT CLoader::Ready_For_Level_Logo()
 
 HRESULT CLoader::Ready_For_Level_GamePlay()
 {
-    lstrcpy(m_szLoadingText, TEXT("텍스쳐를 로딩중입니다."));
-    /* For. Prototype_Component_Texture_Terrain */
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Texture_Terrain"),
-        CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/Terrain/Tile%d.dds"), 2))))
+    lstrcpy(m_szLoadingText, TEXT("Texture Loading..."));
+
+
+
+    lstrcpy(m_szLoadingText, TEXT("Model Loading..."));
+    
+    matrix_t PreTransformMatrix = XMMatrixScaling(0.01f, 0.01f, 0.01f) * XMMatrixRotationY(XMConvertToRadians(180.f));
+
+    /* For. Prototype_Component_Model_m0000B1A18 */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0000B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0000B1A18.bin", PreTransformMatrix))))
         return E_FAIL;
 
-    lstrcpy(m_szLoadingText, TEXT("모델을 로딩중입니다."));
-    /* For. Prototype_Component_VIBuffer_Terrain */
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VIBuffer_Terrain"),
-        CVIBuffer_Terrain::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/Terrain/Height.bmp")))))
+    /* For. Prototype_Component_Model_m0001B1A18 */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0001B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0001B1A18.bin", PreTransformMatrix))))
         return E_FAIL;
 
-    lstrcpy(m_szLoadingText, TEXT("셰이더를 로딩중입니다."));
-    /* For. Prototype_Component_Shader_VtxNorTex */
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Shader_VtxNorTex"),
-        CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxNorTex.hlsl"), VTXNORTEX::Elements, VTXNORTEX::iNumElements))))
+    /* For. Prototype_Component_Model_m0005B1A18 */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0005B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0005B1A18.bin", PreTransformMatrix))))
         return E_FAIL;
 
-    lstrcpy(m_szLoadingText, TEXT("객체원형을 로딩중입니다."));
-    /* For. Prototype_GameObject_Terrain */
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Terrain"),
-        CTerrain::Create(m_pDevice, m_pContext))))
+    /* For. Prototype_Component_Model_m0010B1A18 */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0010B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0010B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+
+
+
+    lstrcpy(m_szLoadingText, TEXT("Shader Loading..."));
+
+    /* For. Prototype_Component_Shader_VtxMesh */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Shader_VtxMesh"),
+        CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxMesh.hlsl"), VTXMESH::Elements, VTXMESH::iNumElements))))
+        return E_FAIL;
+
+
+
+    lstrcpy(m_szLoadingText, TEXT("Prototype Loading..."));
+    /* For. Prototype_GameObject_Map */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+        CMap::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     /* For. Prototype_GameObject_Camera_Free */
@@ -153,7 +173,9 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
         CCamera_Free::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
-    lstrcpy(m_szLoadingText, TEXT("로딩이 완료되었습니다."));
+
+
+    lstrcpy(m_szLoadingText, TEXT("Loading Complete"));
 
     m_isFinished = true;
 
@@ -162,7 +184,7 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
 
 HRESULT CLoader::Ready_For_Level_Tool()
 {
-    lstrcpy(m_szLoadingText, TEXT("텍스쳐를 로딩중입니다."));
+    lstrcpy(m_szLoadingText, TEXT("Texture Loading..."));
     /* For. Prototype_Component_Texture_BackGround */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::TOOL), TEXT("Prototype_Component_Texture_BackGround"),
         CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/Logo/clearscreen_bg.dds"), 1))))
@@ -174,19 +196,19 @@ HRESULT CLoader::Ready_For_Level_Tool()
         return E_FAIL;
 
 
-    lstrcpy(m_szLoadingText, TEXT("모델을 로딩중입니다."));
+    lstrcpy(m_szLoadingText, TEXT("Model Loading..."));
     /* For. Prototype_Component_VIBuffer_Rect */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::TOOL), TEXT("Prototype_Component_VIBuffer_Rect"),
         CVIBuffer_Rect::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
-    lstrcpy(m_szLoadingText, TEXT("셰이더를 로딩중입니다."));
+    lstrcpy(m_szLoadingText, TEXT("Shader Loading..."));
     /* For. Prototype_Component_Shader_VtxTex */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::TOOL), TEXT("Prototype_Component_Shader_VtxTex"),
         CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxTex.hlsl"), VTXTEX::Elements, VTXTEX::iNumElements))))
         return E_FAIL;
 
-    lstrcpy(m_szLoadingText, TEXT("객체원형을 로딩중입니다."));
+    lstrcpy(m_szLoadingText, TEXT("Prototype Loading..."));
     /* For. Prototype_GameObject_Camera_Free */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::TOOL), TEXT("Prototype_GameObject_Camera_Free"),
         CCamera_Free::Create(m_pDevice, m_pContext))))
@@ -202,7 +224,7 @@ HRESULT CLoader::Ready_For_Level_Tool()
         CButton::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
-    lstrcpy(m_szLoadingText, TEXT("로딩이 완료되었습니다."));
+    lstrcpy(m_szLoadingText, TEXT("Loading Complete"));
 
     m_isFinished = true;
 

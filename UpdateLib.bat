@@ -1,5 +1,5 @@
-// ¸í·É¾î			¿É¼Ç				¿øº» ÆÄÀÏÀÇ À§Ä¡			»çº» ÆÄÀÏÀ» ÀúÀåÇÒ À§Ä¡
+// ï¿½ï¿½ï¿½É¾ï¿½			ï¿½É¼ï¿½				ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ä¡			ï¿½çº» ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½Ä¡
 
-xcopy			/y/s				.\Engine\Public\*.h			.\EngineSDK\inc
+xcopy			/y/s				.\Engine\Public\*.*			.\EngineSDK\inc
 xcopy			/y				.\Engine\Bin\*.lib			.\EngineSDK\lib
 xcopy			/y				.\Engine\Bin\*.dll			.\Client\Bin
