@@ -67,19 +67,6 @@ CPrototype* CPrototype_Manager::Find_Prototype(uint32_t iLevelIndex, const wstri
     return iter->second.get();
 }
 
-vector<wstring_t> CPrototype_Manager::Get_PrototypeTags(uint32_t iLevelIndex) const
-{
-	vector<wstring_t> tags;
-
-	if (!m_pPrototypes || iLevelIndex >= m_iNumLevels)
-		return tags;
-
-	for (const auto& pair : m_pPrototypes[iLevelIndex])
-		tags.push_back(pair.first);
-
-	return tags;
-}
-
 unique_ptr<CPrototype_Manager> CPrototype_Manager::Create(uint32_t iNumLevels)
 {
     auto pInstance = unique_ptr<CPrototype_Manager>(new CPrototype_Manager());

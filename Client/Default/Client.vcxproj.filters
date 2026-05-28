@@ -64,6 +64,9 @@
     <Filter Include="02. GameObjects\Sequence\Loading">
       <UniqueIdentifier>{ac8a2f15-980c-40ff-b889-467f509188a5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. GameObjects\Map">
+      <UniqueIdentifier>{9c3651d6-2a75-439f-894b-34d408bc58d3}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Client.cpp">
@@ -125,6 +128,9 @@
     </ClCompile>
     <ClCompile Include="..\Private\Sequence_Loading.cpp">
       <Filter>02. GameObjects\Sequence\Loading</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Map.cpp">
+      <Filter>02. GameObjects\Map</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -206,6 +212,9 @@
     <ClInclude Include="..\Public\Sequence_Loading.h">
       <Filter>02. GameObjects\Sequence\Loading</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\Map.h">
+      <Filter>02. GameObjects\Map</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Image Include="Client.ico">
@@ -225,6 +234,9 @@
       <Filter>97. ShaderFiles</Filter>
     </FxCompile>
     <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxNorTex.hlsl">
+      <Filter>97. ShaderFiles</Filter>
+    </FxCompile>
+    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxMesh.hlsl">
       <Filter>97. ShaderFiles</Filter>
     </FxCompile>
   </ItemGroup>

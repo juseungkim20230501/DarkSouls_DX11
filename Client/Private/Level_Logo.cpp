@@ -48,7 +48,7 @@ HRESULT CLevel_Logo::Render()
 		return E_FAIL;
 
 #ifdef _DEBUG
-	SetWindowText(g_hWnd, TEXT("로고레벨입니다."));
+	SetWindowText(g_hWnd, TEXT("Level Logo"));
 #endif
 
 	return S_OK;

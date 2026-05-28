@@ -65,7 +65,7 @@ HRESULT CLevel_Tool::Render()
 		return E_FAIL;
 
 #ifdef _DEBUG
-	SetWindowText(g_hWnd, TEXT("�������Դϴ�."));
+	SetWindowText(g_hWnd, TEXT("Level Tool"));
 #endif
 
 	ImGui_ImplDX11_NewFrame();

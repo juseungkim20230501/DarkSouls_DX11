@@ -22,11 +22,6 @@ namespace Engine
 		XMFLOAT4 vDiffuse, vAmbient, vSpecular;
 	} LIGHT_DESC;
 
-	typedef struct tagMaterialDesc
-	{
-		XMFLOAT4 vDiffuse, vAmbient, vSpecular, vEmissive;
-	} MATERIAL_DESC;
-
 	typedef struct tagVertexPositionTexCoord
 	{
 		XMFLOAT3 vPosition;
@@ -37,7 +32,6 @@ namespace Engine
 			{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 			{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		};
-
 	} VTXTEX;
 
 	typedef struct tagVertexPositionNormalTexCoord
@@ -52,9 +46,48 @@ namespace Engine
 			{ "NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 			{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 24, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		};
-
 	} VTXNORTEX;
-}
 
+	typedef struct tagVertexMesh
+	{
+		XMFLOAT3 vPosition;
+		XMFLOAT3 vNormal;
+		XMFLOAT3 vTangent;
+		XMFLOAT3 vBinormal;
+		XMFLOAT2 vTexcoord;
+
+		static constexpr uint32_t iNumElements = { 5 };
+		static constexpr D3D11_INPUT_ELEMENT_DESC Elements[] = {
+			{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+			{ "NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+			{ "TANGENT", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 24, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+			{ "BINORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 36, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+			{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 48, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		};
+	} VTXMESH;
+
+
+
+
+
+
+
+
+
+
+	/* For. Binary I/O */
+
+	typedef struct tagMeshHeader
+	{
+		uint32_t iNumVertices;
+		uint32_t iNumIndices;
+	} MESH_HEADER;
+
+	typedef struct tagModelHeader
+	{
+		uint32_t iNumMeshes;
+		MODEL eType;
+	} MODEL_HEADER;
+}
 
 #endif // Engine_Struct_h__
