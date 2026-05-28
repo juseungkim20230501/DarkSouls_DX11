@@ -367,6 +367,8 @@ Lib/
 lib/
 Libraries/
 External/EngineSDK/lib/
+Engine/Public/Assimp/
+Engine/ThirdPartyLib/
 
 # Claude Code (AI assistant — not part of the portfolio)
 CLAUDE.md
