@@ -12,6 +12,9 @@
 #include "Assimp/scene.h"
 #include "Assimp/postprocess.h"
 
+#include "json.hpp"
+using json = nlohmann::json;
+
 using namespace DirectX;
 using namespace std;
 

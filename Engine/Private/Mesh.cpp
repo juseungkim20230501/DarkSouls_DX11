@@ -16,6 +16,7 @@ HRESULT CMesh::Initialize_Prototype(ifstream& file, fmatrix_t PreTransformMatrix
 	file.read(reinterpret_cast<char*>(&MeshHeader), sizeof(MESH_HEADER));
 
 	m_iVertexStride = sizeof(VTXMESH);
+	m_iMaterialIndex = MeshHeader.iMaterialIndex;
 	m_iNumVertices = MeshHeader.iNumVertices;
 	m_iIndexStride = sizeof(uint32_t);
 	m_iNumIndices = MeshHeader.iNumIndices;

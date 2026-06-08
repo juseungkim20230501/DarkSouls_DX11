@@ -15,6 +15,7 @@ public:
 
 private:
 	bool Ready_Meshes(std::ofstream& file);
+	bool Ready_Materials(std::ofstream& file, const char* pFBXPath);
 
 private:
 	const aiScene* m_pAIScene = { nullptr };

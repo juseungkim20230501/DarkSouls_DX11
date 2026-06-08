@@ -144,6 +144,7 @@
     <ClInclude Include="..\Public\Converter_Defines.h" />
     <ClInclude Include="..\Public\Converter_Enum.h" />
     <ClInclude Include="..\Public\Converter_Struct.h" />
+    <ClInclude Include="..\Public\json.hpp" />
     <ClInclude Include="..\Public\ModelConverter.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

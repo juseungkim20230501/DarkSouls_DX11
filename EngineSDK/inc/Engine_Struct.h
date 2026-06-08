@@ -77,17 +77,24 @@ namespace Engine
 
 	/* For. Binary I/O */
 
+	typedef struct tagModelHeader
+	{
+		uint32_t iNumMeshes;
+		uint32_t iNumMaterials;
+		MODEL eType;
+	} MODEL_HEADER;
+
 	typedef struct tagMeshHeader
 	{
 		uint32_t iNumVertices;
 		uint32_t iNumIndices;
+		uint32_t iMaterialIndex;
 	} MESH_HEADER;
 
-	typedef struct tagModelHeader
+	typedef struct tagMaterialHeader
 	{
-		uint32_t iNumMeshes;
-		MODEL eType;
-	} MODEL_HEADER;
+		char szTexturePaths[ETOUI(TEXTURE::END)][MAX_PATH];
+	} MATERIAL_HEADER;
 }
 
 #endif // Engine_Struct_h__

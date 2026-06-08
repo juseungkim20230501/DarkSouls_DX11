@@ -91,6 +91,9 @@
     <Filter Include="02. Utility\04. Component\Model\Mesh">
       <UniqueIdentifier>{f60f0cbc-19e7-48d6-9812-dfed6e7c3d01}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. Utility\04. Component\Model\Material">
+      <UniqueIdentifier>{668b850e-7775-4846-a046-a5a1c8c4f1b4}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Public\Engine_Defines.h">
@@ -186,6 +189,9 @@
     <ClInclude Include="..\Public\Mesh.h">
       <Filter>02. Utility\04. Component\Model\Mesh</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\Material.h">
+      <Filter>02. Utility\04. Component\Model\Material</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Private\GameInstance.cpp">
@@ -262,6 +268,9 @@
     </ClCompile>
     <ClCompile Include="..\Private\Mesh.cpp">
       <Filter>02. Utility\04. Component\Model\Mesh</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Material.cpp">
+      <Filter>02. Utility\04. Component\Model\Material</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

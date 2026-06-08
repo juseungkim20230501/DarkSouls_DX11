@@ -88,6 +88,201 @@ HRESULT CLevel_GamePlay::Ready_Layer_BackGround(const wstring_t& strLayerTag)
 		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
 		return E_FAIL;
 
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0015B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0020B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0030B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0035B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0040B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0041B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0045B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0046B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0050B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0060B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0061B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0062B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0070B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0080B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0090B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0100B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0110B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0120B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0130B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0140B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0150B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0160B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0200B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0201B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0210B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0300B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0301B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0310B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m0320B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m5000B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m5001B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m5010B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m5100B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m5101B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m5200B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m5201B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m9000B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m9100B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
+	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m9999B1A18");
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
+		return E_FAIL;
+
 	return S_OK;
 }
 
