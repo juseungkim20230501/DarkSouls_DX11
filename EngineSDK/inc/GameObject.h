@@ -54,6 +54,9 @@ protected:
 	}
 
 public:
+	shared_ptr<CTransform> Get_Transform() const { return m_pTransformCom; }
+
+public:
 	virtual shared_ptr<CPrototype> Clone(void* pArg) PURE;
 	void Free();
 };

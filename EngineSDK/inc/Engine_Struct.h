@@ -66,7 +66,27 @@ namespace Engine
 		};
 	} VTXMESH;
 
+	typedef struct tagVertexAnimationMesh
+	{
+		XMFLOAT3			vPosition;
+		XMFLOAT3			vNormal;
+		XMFLOAT3			vTangent;
+		XMFLOAT3			vBinormal;
+		XMFLOAT2			vTexcoord;
+		XMUINT4				vBlendIndices;
+		XMFLOAT4			vBlendWeights;
 
+		static constexpr uint32_t		iNumElements = { 7 };
+		static constexpr D3D11_INPUT_ELEMENT_DESC		Elements[] = {
+			{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+			{ "NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+			{ "TANGENT", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 24, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+			{ "BINORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 36, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+			{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 48, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+			{ "BLENDINDEX", 0, DXGI_FORMAT_R32G32B32A32_UINT, 0, 56, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+			{ "BLENDWEIGHT", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 72, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		};
+	}VTXANIMMESH;
 
 
 
@@ -81,20 +101,53 @@ namespace Engine
 	{
 		uint32_t iNumMeshes;
 		uint32_t iNumMaterials;
-		MODEL eType;
+		uint32_t iNumBones;
+		uint32_t iNumAnimations;
+		MODEL    eType;
 	} MODEL_HEADER;
 
 	typedef struct tagMeshHeader
 	{
+		char     szName[MAX_PATH];
 		uint32_t iNumVertices;
 		uint32_t iNumIndices;
 		uint32_t iMaterialIndex;
+		uint32_t iNumBones;
 	} MESH_HEADER;
 
 	typedef struct tagMaterialHeader
 	{
 		char szTexturePaths[ETOUI(TEXTURE::END)][MAX_PATH];
 	} MATERIAL_HEADER;
+
+	typedef struct tagBoneHeader
+	{
+		char szName[MAX_PATH];
+		int32_t  iParentBoneIndex;
+		float4x4_t TransformationMatrix;
+	} BONE_HEADER;
+
+	typedef struct tagKeyFrame
+	{
+		float fTrackPosition;
+		float3_t vScale;
+		float4_t vRotation;
+		float3_t vTranslation;
+	} KEYFRAME;
+
+	typedef struct tagChannelHeader
+	{
+		char szName[MAX_PATH];
+		uint32_t iNumKeyFrames;
+	} CHANNEL_HEADER;
+
+	typedef struct tagAnimationHeader
+	{
+		char szName[MAX_PATH];
+		float fDuration;
+		float fTickPerSecond;
+		uint32_t iNumChannels;
+	} ANIMATION_HEADER;
 }
 
 #endif // Engine_Struct_h__

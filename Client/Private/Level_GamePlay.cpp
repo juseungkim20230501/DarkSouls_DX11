@@ -2,6 +2,7 @@
 
 #include "Map.h"
 #include "Camera_Free.h"
+#include "Hollow.h"
 
 #include "GameInstance.h"
 
@@ -23,6 +24,9 @@ HRESULT CLevel_GamePlay::Initialize()
 		return E_FAIL;
 
 	if (FAILED(Ready_Layer_BackGround(TEXT("Layer_Map"))))
+		return E_FAIL;
+
+	if (FAILED(Ready_Layer_Monster(TEXT("Layer_Monster"))))
 		return E_FAIL;
 
 	return S_OK;
@@ -48,8 +52,8 @@ HRESULT CLevel_GamePlay::Render()
 HRESULT CLevel_GamePlay::Ready_Layer_Camera(const wstring_t& strLayerTag)
 {
 	CCamera_Free::CAMERA_FREE_DESC CameraDesc{};
-	CameraDesc.vEye = float3_t(-13.74f, -8.f, -2.f);
-	CameraDesc.vAt = float3_t(-13.74f, -12.14f, -27.64f);
+	CameraDesc.vEye = float3_t(0.f, 3.f, -5.f);
+	CameraDesc.vAt = float3_t(0.f, 1.f, 0.f);
 	CameraDesc.fFovY = 60.f;
 	CameraDesc.fNear = 0.1f;
 	CameraDesc.fFar = 1000.f;
@@ -283,6 +287,33 @@ HRESULT CLevel_GamePlay::Ready_Layer_BackGround(const wstring_t& strLayerTag)
 		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
 		return E_FAIL;
 
+	return S_OK;
+}
+
+HRESULT CLevel_GamePlay::Ready_Layer_Monster(const wstring_t& strLayerTag)
+{
+	FILE* fp = nullptr;
+	fopen_s(&fp, "../Bin/Data/Hollow_Placements.dat", "rb");
+	if (!fp)
+		return S_OK;
+
+	uint32_t iCount = 0;
+	fread(&iCount, sizeof(uint32_t), 1, fp);
+
+	for (uint32_t i = 0; i < iCount; ++i)
+	{
+		CHollow::HOLLOW_DESC desc{};
+		fread(&desc, sizeof(CHollow::HOLLOW_DESC), 1, fp);
+
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Hollow"),
+			ETOUI(LEVEL::GAMEPLAY), strLayerTag, &desc)))
+		{
+			fclose(fp);
+			return E_FAIL;
+		}
+	}
+
+	fclose(fp);
 	return S_OK;
 }
 

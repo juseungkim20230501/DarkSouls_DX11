@@ -29,6 +29,7 @@
     <ClCompile Include="..\Private\Level_Tool.cpp" />
     <ClCompile Include="..\Private\Loader.cpp" />
     <ClCompile Include="..\Private\MainApp.cpp" />
+    <ClCompile Include="..\Private\Hollow.cpp" />
     <ClCompile Include="..\Private\Sequence_Loading.cpp" />
     <ClCompile Include="..\Private\Map.cpp" />
     <ClCompile Include="..\Private\Terrain.cpp" />
@@ -54,6 +55,7 @@
     <ClInclude Include="..\Public\Level_Tool.h" />
     <ClInclude Include="..\Public\Loader.h" />
     <ClInclude Include="..\Public\MainApp.h" />
+    <ClInclude Include="..\Public\Hollow.h" />
     <ClInclude Include="..\Public\Sequence_Loading.h" />
     <ClInclude Include="..\Public\Map.h" />
     <ClInclude Include="..\Public\Terrain.h" />

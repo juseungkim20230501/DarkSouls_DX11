@@ -47,15 +47,20 @@ void CCamera_Free::Priority_Update(f32_t fTimeDelta)
 		m_pTransformCom->Go_Right(fTimeDelta);
 	}
 
-	int32_t iMouseMove = {};
+	bool bTabNow = (CGameInstance::Get().Get_DIKeyState(DIK_TAB) & 0x80) != 0;
+	if (bTabNow && !m_bTabPrev)
+		m_bMouseLock = !m_bMouseLock;
+	m_bTabPrev = bTabNow;
 
-	if (iMouseMove = CGameInstance::Get().Get_DIMouseMove(DIMM::X))
+	if (!m_bMouseLock)
 	{
-		m_pTransformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), m_fMouseSensor * iMouseMove * fTimeDelta);
-	}
-	if (iMouseMove = CGameInstance::Get().Get_DIMouseMove(DIMM::Y))
-	{
-		m_pTransformCom->Turn(m_pTransformCom->Get_State(STATE::RIGHT), m_fMouseSensor * iMouseMove * fTimeDelta);
+		int32_t iMouseMove = {};
+
+		if (iMouseMove = CGameInstance::Get().Get_DIMouseMove(DIMM::X))
+			m_pTransformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), m_fMouseSensor * iMouseMove * fTimeDelta);
+
+		if (iMouseMove = CGameInstance::Get().Get_DIMouseMove(DIMM::Y))
+			m_pTransformCom->Turn(m_pTransformCom->Get_State(STATE::RIGHT), m_fMouseSensor * iMouseMove * fTimeDelta);
 	}
 
 	__super::Update_PipeLine();

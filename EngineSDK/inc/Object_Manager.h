@@ -14,7 +14,7 @@ public:
 
 public:
 	HRESULT Initialize(uint32_t iNumLevels);
-	HRESULT Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg);
+	HRESULT Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg, shared_ptr<CGameObject>* ppOut = nullptr);
 	void Priority_Update(f32_t fTimeDelta);
 	void Update(f32_t fTimeDelta);
 	void Late_Update(f32_t fTimeDelta);

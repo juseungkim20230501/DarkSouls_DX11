@@ -1,7 +1,9 @@
 #include "Model.h"
 
+#include "Bone.h"
 #include "Mesh.h"
 #include "Material.h"
+#include "Animation.h"
 
 CModel::CModel(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CComponent { pDevice, pContext }
@@ -9,14 +11,24 @@ CModel::CModel(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContex
 }
 
 CModel::CModel(const CModel& Prototype)
-	: CComponent { Prototype }
-	, m_eType { Prototype.m_eType }
-	, m_iNumMeshes { Prototype.m_iNumMeshes }
-	, m_Meshes { Prototype.m_Meshes }
-	, m_PreTransformMatrix { Prototype.m_PreTransformMatrix }
-	, m_iNumMaterials { Prototype.m_iNumMaterials }
-	, m_Materials { Prototype.m_Materials }
+	: CComponent             { Prototype }
+	, m_eType                { Prototype.m_eType }
+	, m_iNumMeshes           { Prototype.m_iNumMeshes }
+	, m_Meshes               { Prototype.m_Meshes }
+	, m_PreTransformMatrix   { Prototype.m_PreTransformMatrix }
+	, m_iNumMaterials        { Prototype.m_iNumMaterials }
+	, m_Materials            { Prototype.m_Materials }
+	, m_iNumBones            { Prototype.m_iNumBones }
+	, m_iNumAnimations       { Prototype.m_iNumAnimations }
+	, m_iCurrentAnimIndex    { Prototype.m_iCurrentAnimIndex }
+	, m_isAnimLoop           { Prototype.m_isAnimLoop }
+	, m_iRootBoneIndex       { Prototype.m_iRootBoneIndex }
 {
+	for (auto& pBone : Prototype.m_Bones)
+		m_Bones.push_back(pBone->Clone());
+
+	for (auto& pAnim : Prototype.m_Animations)
+		m_Animations.push_back(pAnim->Clone());
 }
 
 CModel::~CModel()
@@ -32,16 +44,24 @@ HRESULT CModel::Initialize_Prototype(const char_t* pModelFilePath, fmatrix_t Pre
 	MODEL_HEADER ModelHeader{};
 	file.read(reinterpret_cast<char*>(&ModelHeader), sizeof(MODEL_HEADER));
 
-	m_iNumMeshes = ModelHeader.iNumMeshes;
-	m_iNumMaterials = ModelHeader.iNumMaterials;
-	m_eType = ModelHeader.eType;
+	m_iNumMeshes      = ModelHeader.iNumMeshes;
+	m_iNumMaterials   = ModelHeader.iNumMaterials;
+	m_iNumBones       = ModelHeader.iNumBones;
+	m_iNumAnimations  = ModelHeader.iNumAnimations;
+	m_eType           = ModelHeader.eType;
 
 	XMStoreFloat4x4(&m_PreTransformMatrix, PreTransformMatrix);
+
+	if (FAILED(Ready_Bones(file)))
+		return E_FAIL;
 
 	if (FAILED(Ready_Meshes(file)))
 		return E_FAIL;
 
 	if (FAILED(Ready_Materials(file, pModelFilePath)))
+		return E_FAIL;
+
+	if (FAILED(Ready_Animations(file)))
 		return E_FAIL;
 
 	return S_OK;
@@ -50,6 +70,19 @@ HRESULT CModel::Initialize_Prototype(const char_t* pModelFilePath, fmatrix_t Pre
 HRESULT CModel::Initialize(void* pArg)
 {
 	return S_OK;
+}
+
+void CModel::Set_RootMotionBone(const char_t* pBoneName)
+{
+	for (uint32_t i = 0; i < static_cast<uint32_t>(m_Bones.size()); ++i)
+	{
+		if (m_Bones[i]->Compare_Name(pBoneName))
+		{
+			m_iRootBoneIndex       = i;
+			m_vPrevRootTranslation = {};
+			return;
+		}
+	}
 }
 
 HRESULT CModel::Render(uint32_t iMeshIndex)
@@ -63,6 +96,37 @@ HRESULT CModel::Render(uint32_t iMeshIndex)
 	return S_OK;
 }
 
+bool_t CModel::Play_Animation(f32_t fTimeDelta, vector_t* pRootMotionDelta)
+{
+	if (m_Animations.empty())
+		return false;
+
+	bool_t bFinished = m_Animations[m_iCurrentAnimIndex]->Update_TransformationMatrix(fTimeDelta, m_Bones, m_isAnimLoop);
+
+	if (pRootMotionDelta)
+	{
+		vector_t vCurTranslation = m_Bones[m_iRootBoneIndex]->Get_Translation();
+
+		if (!bFinished)
+		{
+			vector_t vDelta = vCurTranslation - XMLoadFloat4(&m_vPrevRootTranslation);
+			*pRootMotionDelta = XMVector3TransformNormal(vDelta, XMLoadFloat4x4(&m_PreTransformMatrix));
+		}
+		else
+		{
+			*pRootMotionDelta = XMVectorZero();
+		}
+
+		XMStoreFloat4(&m_vPrevRootTranslation, vCurTranslation);
+		m_Bones[m_iRootBoneIndex]->Clear_Translation();
+	}
+
+	for (auto& pBone : m_Bones)
+		pBone->Update_CombinedTransformationMatrix(m_Bones, XMLoadFloat4x4(&m_PreTransformMatrix));
+
+	return bFinished;
+}
+
 HRESULT CModel::Bind_Material(shared_ptr<class CShader> pShader, const char_t* pConstantName, uint32_t iMeshIndex, TEXTURE eType, uint32_t iTextureIndex)
 {
 	uint32_t iMaterialIndex = m_Meshes[iMeshIndex]->Get_MaterialIndex();
@@ -73,11 +137,60 @@ HRESULT CModel::Bind_Material(shared_ptr<class CShader> pShader, const char_t* p
 	return m_Materials[iMaterialIndex]->Bind_Material(pShader, pConstantName, eType, iTextureIndex);
 }
 
+HRESULT CModel::Bind_BoneMatrices(shared_ptr<CShader> pShader, const char_t* pConstantName, uint32_t iMeshIndex)
+{
+	return m_Meshes[iMeshIndex]->Bind_BoneMatrices(pShader, pConstantName, m_Bones);
+}
+
+matrix_t CModel::Get_BoneMatrix(const char_t* pBoneName)
+{
+	auto iter = find_if(m_Bones.begin(), m_Bones.end(), [&](shared_ptr<CBone> pBone)->bool_t {
+		return pBone->Compare_Name(pBoneName);
+	});
+
+	if (iter == m_Bones.end())
+		return XMMatrixIdentity();
+
+	return (*iter)->Get_CombinedTransformationMatrix();
+}
+
+HRESULT CModel::Ready_Animations(ifstream& file)
+{
+	for (uint32_t i = 0; i < m_iNumAnimations; ++i)
+	{
+		auto pAnimation = CAnimation::Create(file, m_Bones);
+		if (!pAnimation)
+			return E_FAIL;
+
+		m_Animations.push_back(pAnimation);
+	}
+
+	return S_OK;
+}
+
+HRESULT CModel::Ready_Bones(ifstream& file)
+{
+	for (uint32_t i = 0; i < m_iNumBones; ++i)
+	{
+		auto pBone = CBone::Create(file);
+
+		if (!pBone)
+			return E_FAIL;
+
+		if (pBone->Is_Root())
+			m_iRootBoneIndex = i;
+
+		m_Bones.push_back(pBone);
+	}
+
+	return S_OK;
+}
+
 HRESULT CModel::Ready_Meshes(ifstream& file)
 {
 	for (uint32_t i = 0; i < m_iNumMeshes; ++i)
 	{
-		auto pMesh = CMesh::Create(m_pDevice, m_pContext, file, XMLoadFloat4x4(&m_PreTransformMatrix));
+		auto pMesh = CMesh::Create(m_pDevice, m_pContext, m_eType, file, XMLoadFloat4x4(&m_PreTransformMatrix));
 
 		if (!pMesh)
 			return E_FAIL;

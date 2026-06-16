@@ -22,12 +22,15 @@ HRESULT CObject_Manager::Initialize(uint32_t iNumLevels)
 	return S_OK;
 }
 
-HRESULT CObject_Manager::Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg)
+HRESULT CObject_Manager::Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg, shared_ptr<CGameObject>* ppOut)
 {
 	auto pGameObject = dynamic_pointer_cast<CGameObject>(CGameInstance::Get().Clone_Prototype(iPrototypeLevelIndex, strPrototypeTag, pArg));
 
 	if (!pGameObject)
 		return E_FAIL;
+
+	if (ppOut)
+		*ppOut = pGameObject;
 
 	auto pLayer = Find_Layer(iLayerLevelIndex, strLayerTag);
 

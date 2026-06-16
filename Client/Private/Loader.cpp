@@ -5,6 +5,7 @@
 #include "Terrain.h"
 #include "BackGround.h"
 #include "Camera_Free.h"
+#include "Hollow.h"
 #include "GameInstance.h"
 
 CLoader::CLoader(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
@@ -128,8 +129,13 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
 
 
     lstrcpy(m_szLoadingText, TEXT("Model Loading..."));
-    
+
     matrix_t PreTransformMatrix = XMMatrixScaling(0.01f, 0.01f, 0.01f) * XMMatrixRotationY(XMConvertToRadians(180.f));
+
+    /* For. Prototype_Component_Model_Hollow */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Hollow"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Hollow/Hollow.bin", PreTransformMatrix))))
+        return E_FAIL;
 
     /* For. Prototype_Component_Model_m0000B1A18 */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0000B1A18"),
@@ -354,6 +360,11 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
         CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxMesh.hlsl"), VTXMESH::Elements, VTXMESH::iNumElements))))
         return E_FAIL;
 
+    /* For. Prototype_Component_Shader_VtxAnimMesh */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Shader_VtxAnimMesh"),
+        CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxAnimMesh.hlsl"), VTXANIMMESH::Elements, VTXANIMMESH::iNumElements))))
+        return E_FAIL;
+
 
 
     lstrcpy(m_szLoadingText, TEXT("Prototype Loading..."));
@@ -367,7 +378,10 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
         CCamera_Free::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
-
+    /* For. Prototype_GameObject_Hollow */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Hollow"),
+        CHollow::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
 
     lstrcpy(m_szLoadingText, TEXT("Loading Complete"));
 
@@ -391,6 +405,139 @@ HRESULT CLoader::Ready_For_Level_Tool()
 
 
     lstrcpy(m_szLoadingText, TEXT("Model Loading..."));
+
+    matrix_t PreTransformMatrix = XMMatrixScaling(0.01f, 0.01f, 0.01f) * XMMatrixRotationY(XMConvertToRadians(180.f));
+
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0000B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0000B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0001B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0001B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0005B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0005B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0010B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0010B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0015B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0015B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0020B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0020B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0030B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0030B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0035B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0035B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0040B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0040B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0041B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0041B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0045B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0045B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0046B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0046B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0050B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0050B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0060B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0060B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0061B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0061B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0062B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0062B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0070B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0070B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0080B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0080B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0090B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0090B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0100B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0100B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0110B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0110B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0120B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0120B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0130B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0130B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0140B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0140B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0150B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0150B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0160B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0160B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0200B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0200B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0201B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0201B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0210B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0210B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0300B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0300B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0301B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0301B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0310B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0310B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m0320B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m0320B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m5000B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m5000B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m5001B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m5001B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m5010B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m5010B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m5100B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m5100B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m5101B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m5101B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m5200B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m5200B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m5201B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m5201B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m9000B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m9000B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m9100B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m9100B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_m9999B1A18"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m9999B1A18.bin", PreTransformMatrix))))
+        return E_FAIL;
+
     /* For. Prototype_Component_VIBuffer_Rect */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::TOOL), TEXT("Prototype_Component_VIBuffer_Rect"),
         CVIBuffer_Rect::Create(m_pDevice, m_pContext))))
@@ -400,6 +547,21 @@ HRESULT CLoader::Ready_For_Level_Tool()
     /* For. Prototype_Component_Shader_VtxTex */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::TOOL), TEXT("Prototype_Component_Shader_VtxTex"),
         CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxTex.hlsl"), VTXTEX::Elements, VTXTEX::iNumElements))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_Shader_VtxMesh */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Shader_VtxMesh"),
+        CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxMesh.hlsl"), VTXMESH::Elements, VTXMESH::iNumElements))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_Shader_VtxAnimMesh */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Shader_VtxAnimMesh"),
+        CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxAnimMesh.hlsl"), VTXANIMMESH::Elements, VTXANIMMESH::iNumElements))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_Model_Hollow */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Hollow"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Hollow/Hollow.bin", PreTransformMatrix))))
         return E_FAIL;
 
     lstrcpy(m_szLoadingText, TEXT("Prototype Loading..."));
@@ -416,6 +578,16 @@ HRESULT CLoader::Ready_For_Level_Tool()
     /* For. Prototype_GameObject_Button */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::TOOL), TEXT("Prototype_GameObject_Button"),
         CButton::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_Map */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
+        CMap::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_Hollow */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Hollow"),
+        CHollow::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     lstrcpy(m_szLoadingText, TEXT("Loading Complete"));

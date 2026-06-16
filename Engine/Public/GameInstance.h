@@ -17,6 +17,11 @@ private:
 public:
 	float2_t Get_ViewportSize() { return m_vViewportDesc; }
 
+	f32_t Random(f32_t fMin = 0.f, f32_t fMax = 1.f)
+	{
+		return fMin + (static_cast<f32_t>(rand()) / RAND_MAX) * (fMax - fMin);
+	}
+
 public:
 	HRESULT Initialize_Engine(const ENGINE_DESC& EngineDesc, ComPtr<ID3D11Device>& pOutDevice, ComPtr<ID3D11DeviceContext>& pOutContext);
 	void Update_Engine(f32_t fTimeDelta);
@@ -45,7 +50,7 @@ public: /* For. Prototype_Manager */
 	shared_ptr<CPrototype> Clone_Prototype(uint32_t iLevelIndex, const wstring_t& strPrototypeTag, void* pArg = nullptr);
 
 public: /* For. Object_Mananger */
-	HRESULT Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg = nullptr);
+	HRESULT Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg = nullptr, shared_ptr<class CGameObject>* ppOut = nullptr);
 
 public: /* For. Renderer */
 	HRESULT Add_RenderObject(RENDERGROUP eRenderGroupID, shared_ptr<class CGameObject> pRenderObject);

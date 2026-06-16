@@ -9,12 +9,22 @@ class ENGINE_DLL CModel final : public CComponent
 private:
 	CModel(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
 	CModel(const CModel& Prototype);
-
 public:
 	virtual ~CModel();
 
 public:
 	uint32_t Get_NumMeshes() const { return m_iNumMeshes; }
+	matrix_t Get_BoneMatrix(const char_t* pBoneName);
+
+	void Set_Animation(uint32_t iAnimIndex, bool_t isLoop = false) {
+		if (iAnimIndex >= m_iNumAnimations)
+			return;
+		m_isAnimLoop           = isLoop;
+		m_iCurrentAnimIndex    = iAnimIndex;
+		m_vPrevRootTranslation = {};
+	}
+
+	void Set_RootMotionBone(const char_t* pBoneName);
 
 public:
 	virtual HRESULT Initialize_Prototype(const char_t* pModelFilePath, fmatrix_t PreTransformMatrix);
@@ -22,20 +32,34 @@ public:
 
 public:
 	HRESULT Render(uint32_t iMeshIndex);
+	bool_t  Play_Animation(f32_t fTimeDelta, vector_t* pRootMotionDelta = nullptr);
+	HRESULT Bind_BoneMatrices(shared_ptr<class CShader> pShader, const char_t* pConstantName, uint32_t iMeshIndex);
 	HRESULT Bind_Material(shared_ptr<class CShader> pShader, const char_t* pConstantName, uint32_t iMeshIndex, TEXTURE eType, uint32_t iTextureIndex = 0);
 
 private:
-	MODEL m_eType = { MODEL::END };
-	uint32_t m_iNumMeshes = {};
-	vector<shared_ptr<class CMesh>> m_Meshes = {};
+	MODEL      m_eType           = { MODEL::END };
+	uint32_t   m_iNumMeshes      = {};
+	vector<shared_ptr<class CMesh>>     m_Meshes;
 	float4x4_t m_PreTransformMatrix = {};
 
-	uint32_t m_iNumMaterials = {};
+	uint32_t   m_iNumMaterials   = {};
 	vector<shared_ptr<class CMaterial>> m_Materials;
 
+	uint32_t   m_iNumBones       = {};
+	vector<shared_ptr<class CBone>>     m_Bones;
+
+	uint32_t   m_iCurrentAnimIndex = {};
+	uint32_t   m_iNumAnimations    = {};
+	vector<shared_ptr<class CAnimation>> m_Animations;
+	bool_t     m_isAnimLoop        = { false };
+	uint32_t   m_iRootBoneIndex    = { 0 };
+	float4_t   m_vPrevRootTranslation = {};
+
 private:
+	HRESULT Ready_Bones(ifstream& file);
 	HRESULT Ready_Meshes(ifstream& file);
 	HRESULT Ready_Materials(ifstream& file, const char_t* pModelFilePath);
+	HRESULT Ready_Animations(ifstream& file);
 
 public:
 	static unique_ptr<CModel> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, const char_t* pModelFilePath, fmatrix_t PreTransformMatrix);

@@ -2,6 +2,7 @@
 
 #include "Client_Defines.h"
 #include "Level.h"
+#include "Hollow.h"
 
 NS_BEGIN(Client)
 
@@ -19,14 +20,22 @@ public:
 	virtual HRESULT Render() override;
 
 private:
-	vector<wstring_t> m_SpawnableTags;
-	int32_t           m_iSelectedTag = {};
+	vector<wstring_t>              m_SpawnableTags;
+	int32_t                        m_iSelectedTag    = {};
+
+	/* For. Monster_Hollow */
+	vector<CHollow::HOLLOW_DESC>    m_PlacedHollows;
+	vector<shared_ptr<CHollow>>     m_PlacedHollowObjects;
+	int32_t                         m_iSelectedHollow = { -1 };
+	CHollow::HOLLOW_DESC            m_InputDesc       = {};
 
 private:
 	void Render_Panel_Spawn();
+	void Apply_Transform(shared_ptr<CHollow> pHollow, const CHollow::HOLLOW_DESC& desc);
 
 private:
 	HRESULT Ready_Layer_Camera(const wstring_t& strLayerTag);
+	HRESULT Ready_Layer_Map(const wstring_t& strLayerTag);
 	HRESULT Ready_Layer_BackGround(const wstring_t& strLayerTag);
 	HRESULT Ready_Layer_Object(const wstring_t& strLayerTag);
 	HRESULT Ready_Layer_Monster(const wstring_t& strLayerTag);

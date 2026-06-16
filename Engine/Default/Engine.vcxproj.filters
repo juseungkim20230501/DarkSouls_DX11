@@ -94,6 +94,15 @@
     <Filter Include="02. Utility\04. Component\Model\Material">
       <UniqueIdentifier>{668b850e-7775-4846-a046-a5a1c8c4f1b4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. Utility\04. Component\Model\Bone">
+      <UniqueIdentifier>{fe964d07-f802-4de9-a80c-c0923daefe92}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Model\Animation">
+      <UniqueIdentifier>{f03ef738-5e46-4725-acec-375aee2e19b3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Model\Animation\Channel">
+      <UniqueIdentifier>{9732638c-da96-45b9-a970-b5ec6ea1a9df}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Public\Engine_Defines.h">
@@ -192,6 +201,15 @@
     <ClInclude Include="..\Public\Material.h">
       <Filter>02. Utility\04. Component\Model\Material</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\Bone.h">
+      <Filter>02. Utility\04. Component\Model\Bone</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Animation.h">
+      <Filter>02. Utility\04. Component\Model\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Channel.h">
+      <Filter>02. Utility\04. Component\Model\Animation\Channel</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Private\GameInstance.cpp">
@@ -271,6 +289,15 @@
     </ClCompile>
     <ClCompile Include="..\Private\Material.cpp">
       <Filter>02. Utility\04. Component\Model\Material</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Bone.cpp">
+      <Filter>02. Utility\04. Component\Model\Bone</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Animation.cpp">
+      <Filter>02. Utility\04. Component\Model\Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Channel.cpp">
+      <Filter>02. Utility\04. Component\Model\Animation\Channel</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

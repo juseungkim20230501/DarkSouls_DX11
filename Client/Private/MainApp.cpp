@@ -29,7 +29,7 @@ HRESULT CMainApp::Initiailize()
     if (FAILED(Ready_Prototype_For_Static()))
         return E_FAIL;
 
-    if (FAILED(Start_Level(LEVEL::LOGO)))
+    if (FAILED(Start_Level(LEVEL::TOOL)))
         return E_FAIL;
 
     return S_OK;

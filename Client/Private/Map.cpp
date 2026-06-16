@@ -50,7 +50,9 @@ HRESULT CMap::Render()
 
 	for (uint32_t i = 0; i < iNumMeshes; ++i)
 	{
-		m_pModelCom->Bind_Material(m_pShaderCom, "g_DiffuseTexture", i, TEXTURE::DIFFUSE, 0);
+		m_pModelCom->Bind_Material(m_pShaderCom, "g_DiffuseTexture",   i, TEXTURE::DIFFUSE,   0);
+		m_pModelCom->Bind_Material(m_pShaderCom, "g_NormalTexture",    i, TEXTURE::NORMAL,    0);
+		m_pModelCom->Bind_Material(m_pShaderCom, "g_SpecularTexture",  i, TEXTURE::SPECULAR,  0);
 
 		if (FAILED(m_pShaderCom->Begin(0)))
 			return E_FAIL;
