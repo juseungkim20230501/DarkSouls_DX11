@@ -260,6 +260,31 @@ void CLevel_Tool::Render_Panel_Spawn()
 
 		if (bDirty && pHollow)
 			Apply_Transform(pHollow, desc);
+
+		if (pHollow)
+		{
+			ImGui::Separator();
+			ImGui::Text("== Animation ==");
+
+			uint32_t iNumAnims = pHollow->Get_NumAnimations();
+			int32_t  iCurAnim  = static_cast<int32_t>(pHollow->Get_CurrentAnimIndex());
+
+			if (ImGui::BeginCombo("Animation##edit",
+				iNumAnims > 0 ? pHollow->Get_AnimationName(iCurAnim) : "None"))
+			{
+				for (uint32_t i = 0; i < iNumAnims; ++i)
+				{
+					bool bSelected = (iCurAnim == static_cast<int32_t>(i));
+					if (ImGui::Selectable(pHollow->Get_AnimationName(i), bSelected))
+						pHollow->Set_AnimationIndex(i);
+
+					if (bSelected)
+						ImGui::SetItemDefaultFocus();
+				}
+
+				ImGui::EndCombo();
+			}
+		}
 	}
 
 	ImGui::Separator();

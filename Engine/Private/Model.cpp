@@ -72,6 +72,38 @@ HRESULT CModel::Initialize(void* pArg)
 	return S_OK;
 }
 
+void CModel::Set_Animation(uint32_t iAnimIndex, bool_t isLoop)
+{
+	if (iAnimIndex >= m_iNumAnimations)
+		return;
+
+	if (m_iCurrentAnimIndex != iAnimIndex)
+	{
+		m_BlendFromMatrices.clear();
+
+		for (auto& pBone : m_Bones)
+		{
+			float4x4_t Matrix{};
+			XMStoreFloat4x4(&Matrix, pBone->Get_TransformationMatrix());
+			m_BlendFromMatrices.push_back(Matrix);
+		}
+
+		m_isBlending    = true;
+		m_fBlendElapsed = 0.f;
+
+		m_vPrevRootTranslation = {};
+		m_Animations[iAnimIndex]->Reset();
+	}
+
+	m_isAnimLoop        = isLoop;
+	m_iCurrentAnimIndex = iAnimIndex;
+}
+
+const char_t* CModel::Get_AnimationName(uint32_t iAnimIndex) const
+{
+	return m_Animations[iAnimIndex]->Get_Name();
+}
+
 void CModel::Set_RootMotionBone(const char_t* pBoneName)
 {
 	for (uint32_t i = 0; i < static_cast<uint32_t>(m_Bones.size()); ++i)
@@ -102,6 +134,22 @@ bool_t CModel::Play_Animation(f32_t fTimeDelta, vector_t* pRootMotionDelta)
 		return false;
 
 	bool_t bFinished = m_Animations[m_iCurrentAnimIndex]->Update_TransformationMatrix(fTimeDelta, m_Bones, m_isAnimLoop);
+
+	if (m_isBlending)
+	{
+		m_fBlendElapsed += fTimeDelta;
+
+		f32_t fWeight = m_fBlendElapsed / m_fBlendDuration;
+
+		if (fWeight >= 1.f)
+		{
+			fWeight      = 1.f;
+			m_isBlending = false;
+		}
+
+		for (uint32_t i = 0; i < static_cast<uint32_t>(m_Bones.size()); ++i)
+			m_Bones[i]->Blend_TransformationMatrix(XMLoadFloat4x4(&m_BlendFromMatrices[i]), fWeight);
+	}
 
 	if (pRootMotionDelta)
 	{

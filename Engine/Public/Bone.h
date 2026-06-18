@@ -19,6 +19,9 @@ public:
 	matrix_t Get_CombinedTransformationMatrix() const {
 		return XMLoadFloat4x4(&m_CombinedTransformationMatrix);
 	}
+	matrix_t Get_TransformationMatrix() const {
+		return XMLoadFloat4x4(&m_TransformationMatrix);
+	}
 	bool_t   Is_Root()         const { return m_iParentBoneIndex == -1; }
 	vector_t Get_Translation() const {
 		return XMVectorSet(m_TransformationMatrix._41, m_TransformationMatrix._42, m_TransformationMatrix._43, 0.f);
@@ -32,6 +35,7 @@ public:
 public:
 	HRESULT Initialize(ifstream& file);
 	void    Update_TransformationMatrix(fmatrix_t TransformationMatrix);
+	void    Blend_TransformationMatrix(fmatrix_t FromMatrix, f32_t fWeight);
 	void    Update_CombinedTransformationMatrix(const vector<shared_ptr<CBone>>& Bones, fmatrix_t PreTransformMatrix);
 
 public:

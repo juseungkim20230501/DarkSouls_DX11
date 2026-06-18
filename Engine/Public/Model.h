@@ -16,13 +16,11 @@ public:
 	uint32_t Get_NumMeshes() const { return m_iNumMeshes; }
 	matrix_t Get_BoneMatrix(const char_t* pBoneName);
 
-	void Set_Animation(uint32_t iAnimIndex, bool_t isLoop = false) {
-		if (iAnimIndex >= m_iNumAnimations)
-			return;
-		m_isAnimLoop           = isLoop;
-		m_iCurrentAnimIndex    = iAnimIndex;
-		m_vPrevRootTranslation = {};
-	}
+	void Set_Animation(uint32_t iAnimIndex, bool_t isLoop = false);
+
+	uint32_t      Get_NumAnimations() const { return m_iNumAnimations; }
+	uint32_t      Get_CurrentAnimIndex() const { return m_iCurrentAnimIndex; }
+	const char_t* Get_AnimationName(uint32_t iAnimIndex) const;
 
 	void Set_RootMotionBone(const char_t* pBoneName);
 
@@ -54,6 +52,11 @@ private:
 	bool_t     m_isAnimLoop        = { false };
 	uint32_t   m_iRootBoneIndex    = { 0 };
 	float4_t   m_vPrevRootTranslation = {};
+
+	bool_t     m_isBlending        = { false };
+	f32_t      m_fBlendElapsed     = {};
+	f32_t      m_fBlendDuration    = { 0.2f };
+	vector<float4x4_t> m_BlendFromMatrices;
 
 private:
 	HRESULT Ready_Bones(ifstream& file);

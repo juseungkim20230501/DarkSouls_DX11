@@ -29,6 +29,12 @@ public:
 	virtual ~CHollow();
 
 public:
+	uint32_t      Get_NumAnimations() const;
+	uint32_t      Get_CurrentAnimIndex() const;
+	const char_t* Get_AnimationName(uint32_t iAnimIndex) const;
+	void          Set_AnimationIndex(uint32_t iAnimIndex);
+
+public:
 	virtual HRESULT Initialize_Prototype() override;
 	virtual HRESULT Initialize(void* pArg) override;
 	virtual void Priority_Update(f32_t fTimeDelta) override;

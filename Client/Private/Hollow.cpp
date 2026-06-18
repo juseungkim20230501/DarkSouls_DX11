@@ -10,6 +10,26 @@ CHollow::~CHollow()
 {
 }
 
+uint32_t CHollow::Get_NumAnimations() const
+{
+	return m_pModelCom->Get_NumAnimations();
+}
+
+uint32_t CHollow::Get_CurrentAnimIndex() const
+{
+	return m_pModelCom->Get_CurrentAnimIndex();
+}
+
+const char_t* CHollow::Get_AnimationName(uint32_t iAnimIndex) const
+{
+	return m_pModelCom->Get_AnimationName(iAnimIndex);
+}
+
+void CHollow::Set_AnimationIndex(uint32_t iAnimIndex)
+{
+	m_pModelCom->Set_Animation(iAnimIndex, true);
+}
+
 HRESULT CHollow::Initialize_Prototype()
 {
 	return S_OK;

@@ -17,7 +17,7 @@ HRESULT CAnimation::Initialize(ifstream& file, const vector<shared_ptr<class CBo
 
 	strcpy_s(m_szName, header.szName);
 	m_fDuration      = header.fDuration;
-	m_fTickPerSecond = header.fTickPerSecond;
+	m_fTickPerSecond = header.fTickPerSecond * 2.f;
 	m_iNumChannels   = header.iNumChannels;
 
 	for (uint32_t i = 0; i < m_iNumChannels; ++i)

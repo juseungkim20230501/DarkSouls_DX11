@@ -12,8 +12,16 @@ public:
     ~CAnimation();
 
 public:
+    const char_t* Get_Name() const { return m_szName; }
+
+public:
     HRESULT Initialize(ifstream& file, const vector<shared_ptr<class CBone>>& Bones);
     bool_t  Update_TransformationMatrix(f32_t fTimeDelta, const vector<shared_ptr<class CBone>>& Bones, bool_t isLoop);
+    void    Reset() {
+        m_fCurrentTrackPosition = 0.f;
+        for (auto& iLeftKeyFrameIndex : m_iLeftKeyFrameIndices)
+            iLeftKeyFrameIndex = 0;
+    }
 
 private:
     char_t   m_szName[MAX_PATH]       = {};
