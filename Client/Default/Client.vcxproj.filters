@@ -70,6 +70,21 @@
     <Filter Include="02. GameObjects\Monster">
       <UniqueIdentifier>{26e64000-8e22-471f-84c0-ca7a861423f9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. GameObjects\Player">
+      <UniqueIdentifier>{87535d12-4f00-4674-a7b4-fe5fa5ec0aed}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Player\Body">
+      <UniqueIdentifier>{305a787c-86b4-446e-bd62-41701c57b596}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Player\Head">
+      <UniqueIdentifier>{7b5fd023-be1a-48b6-a94d-bb5e82cd1dd0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Player\Arm">
+      <UniqueIdentifier>{8f024bd2-ff39-4c5c-9e2c-a4ccb6d6c997}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Player\Leg">
+      <UniqueIdentifier>{e96ca72b-3d56-44dd-97c9-9b7a5130bdcb}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Client.cpp">
@@ -137,6 +152,21 @@
     </ClCompile>
     <ClCompile Include="..\Private\Hollow.cpp">
       <Filter>02. GameObjects\Monster</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Player.cpp">
+      <Filter>02. GameObjects\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Body_Player.cpp">
+      <Filter>02. GameObjects\Player\Body</Filter>
+    </ClCompile>
+    <ClCompile Include="..\private\Head_Player.cpp">
+      <Filter>02. GameObjects\Player\Head</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Arm_Player.cpp">
+      <Filter>02. GameObjects\Player\Arm</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Leg_Player.cpp">
+      <Filter>02. GameObjects\Player\Leg</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -223,6 +253,21 @@
     </ClInclude>
     <ClInclude Include="..\Public\Hollow.h">
       <Filter>02. GameObjects\Monster</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Player.h">
+      <Filter>02. GameObjects\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Body_Player.h">
+      <Filter>02. GameObjects\Player\Body</Filter>
+    </ClInclude>
+    <ClInclude Include="..\public\Head_Player.h">
+      <Filter>02. GameObjects\Player\Head</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Arm_Player.h">
+      <Filter>02. GameObjects\Player\Arm</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Leg_Player.h">
+      <Filter>02. GameObjects\Player\Leg</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

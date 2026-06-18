@@ -21,6 +21,7 @@ public:
 private:
 	HRESULT Ready_Layer_Camera(const wstring_t& strLayerTag);
 	HRESULT Ready_Layer_BackGround(const wstring_t& strLayerTag);
+	HRESULT Ready_Layer_Player(const wstring_t& strLayerTag);
 	HRESULT Ready_Layer_Monster(const wstring_t& strLayerTag);
 
 public:

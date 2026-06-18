@@ -103,6 +103,12 @@
     <Filter Include="02. Utility\04. Component\Model\Animation\Channel">
       <UniqueIdentifier>{9732638c-da96-45b9-a970-b5ec6ea1a9df}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. Utility\02. GameObject\PartObject">
+      <UniqueIdentifier>{98b61f8a-dc9d-4408-bb6d-a2c572b360b8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\02. GameObject\ContainerObject">
+      <UniqueIdentifier>{b614f4b8-7b1f-4cea-8f1d-86e68f4389e9}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Public\Engine_Defines.h">
@@ -210,6 +216,12 @@
     <ClInclude Include="..\Public\Channel.h">
       <Filter>02. Utility\04. Component\Model\Animation\Channel</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\PartObject.h">
+      <Filter>02. Utility\02. GameObject\PartObject</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\ContainerObject.h">
+      <Filter>02. Utility\02. GameObject\ContainerObject</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Private\GameInstance.cpp">
@@ -298,6 +310,12 @@
     </ClCompile>
     <ClCompile Include="..\Private\Channel.cpp">
       <Filter>02. Utility\04. Component\Model\Animation\Channel</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\PartObject.cpp">
+      <Filter>02. Utility\02. GameObject\PartObject</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\ContainerObject.cpp">
+      <Filter>02. Utility\02. GameObject\ContainerObject</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>
