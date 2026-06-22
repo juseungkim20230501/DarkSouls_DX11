@@ -68,21 +68,21 @@ HRESULT CButton::Render()
 
 void CButton::Update_Hover()
 {
-    POINT ptMouse{};
-    GetCursorPos(&ptMouse);
-    ScreenToClient(g_hWnd, &ptMouse);
+    //POINT ptMouse{};
+    //GetCursorPos(&ptMouse);
+    //ScreenToClient(g_hWnd, &ptMouse);
 
-    if (ptMouse.x >= m_fX - m_fSizeX * 0.5f &&
-        ptMouse.x <= m_fX + m_fSizeX * 0.5f &&
-        ptMouse.y >= m_fY - m_fSizeY * 0.5f &&
-        ptMouse.y <= m_fY + m_fSizeY * 0.5f)
-    {
-        m_iTextureIndex = 1;
-    }
-    else
-    {
-        m_iTextureIndex = 0;
-    }
+    //if (ptMouse.x >= m_fX - m_fSizeX * 0.5f &&
+    //    ptMouse.x <= m_fX + m_fSizeX * 0.5f &&
+    //    ptMouse.y >= m_fY - m_fSizeY * 0.5f &&
+    //    ptMouse.y <= m_fY + m_fSizeY * 0.5f)
+    //{
+    //    m_iTextureIndex = 1;
+    //}
+    //else
+    //{
+    //    m_iTextureIndex = 0;
+    //}
 }
 
 HRESULT CButton::Ready_Components()

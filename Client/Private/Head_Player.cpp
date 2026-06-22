@@ -32,7 +32,6 @@ HRESULT CHead_Player::Initialize(void* pArg)
 		XMVectorSet(CGameInstance::Get().Random(1.f, 10), 1.f, CGameInstance::Get().Random(1.f, 10), 1.f));*/
 
 	m_pModelCom->Set_RootMotionBone("HD_A_9500 Armature");
-	m_pTransformCom->Set_State(STATE::POSITION, XMVectorSet(-9.f, 0.f, -10.f, 1.f));
 
 	m_pModelCom->Set_Animation(0, true);
 

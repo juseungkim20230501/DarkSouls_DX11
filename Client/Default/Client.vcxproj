@@ -27,7 +27,6 @@
     <ClCompile Include="..\Private\Button.cpp" />
     <ClCompile Include="..\Private\Camera_Free.cpp" />
     <ClCompile Include="..\Private\Camera_Player.cpp" />
-    <ClCompile Include="..\Private\Cursor.cpp" />
     <ClCompile Include="..\private\Head_Player.cpp" />
     <ClCompile Include="..\Private\Leg_Player.cpp" />
     <ClCompile Include="..\Private\Level_GamePlay.cpp" />
@@ -62,7 +61,6 @@
     <ClInclude Include="..\Public\Camera_Player.h" />
     <ClInclude Include="..\Public\Client_Defines.h" />
     <ClInclude Include="..\Public\Client_Enum.h" />
-    <ClInclude Include="..\Public\Cursor.h" />
     <ClInclude Include="..\public\Head_Player.h" />
     <ClInclude Include="..\Public\Leg_Player.h" />
     <ClInclude Include="..\Public\Level_GamePlay.h" />

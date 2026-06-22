@@ -62,8 +62,6 @@ HRESULT CHollow::Initialize(void* pArg)
 	}
 
 	m_pModelCom->Set_RootMotionBone("c2500 Armature <Hollow>");
-
-	//m_pModelCom->Set_Animation(rand() % 15, true);
 	m_pModelCom->Set_Animation(0, true);
 
 	return S_OK;
