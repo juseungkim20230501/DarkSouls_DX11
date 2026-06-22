@@ -14,6 +14,7 @@ public:
 
 public:
 	HRESULT Add_GameObject(shared_ptr<CGameObject> pGameObject);
+	HRESULT Remove_GameObject(const shared_ptr<CGameObject>& pGameObject);
 	void Priority_Update(f32_t fTimeDelta);
 	void Update(f32_t fTimeDelta);
 	void Late_Update(f32_t fTimeDelta);

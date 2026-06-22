@@ -2,7 +2,9 @@
 
 #include "Client_Defines.h"
 #include "Level.h"
+
 #include "Hollow.h"
+#include "Asylum_Demon.h"
 
 NS_BEGIN(Client)
 
@@ -27,11 +29,18 @@ private:
 	vector<CHollow::HOLLOW_DESC>    m_PlacedHollows;
 	vector<shared_ptr<CHollow>>     m_PlacedHollowObjects;
 	int32_t                         m_iSelectedHollow = { -1 };
-	CHollow::HOLLOW_DESC            m_InputDesc       = {};
+	CHollow::HOLLOW_DESC            m_InputHollowDesc = {};
+
+	/* For. Boss_AsylumDemon */
+	vector<CAsylum_Demon::ASYLUMDEMON_DESC>    m_PlacedAsylumDemons;
+	vector<shared_ptr<CAsylum_Demon>>     m_PlacedAsylumDemonObjects;
+	int32_t                         m_iSelectedAsylumDemon = { -1 };
+	CAsylum_Demon::ASYLUMDEMON_DESC            m_InputAsylumDemonDesc = {};
 
 private:
 	void Render_Panel_Spawn();
 	void Apply_Transform(shared_ptr<CHollow> pHollow, const CHollow::HOLLOW_DESC& desc);
+	void Apply_Transform(shared_ptr<CAsylum_Demon> pAsylumDemon, const CAsylum_Demon::ASYLUMDEMON_DESC& desc);
 
 private:
 	HRESULT Ready_Layer_Camera(const wstring_t& strLayerTag);

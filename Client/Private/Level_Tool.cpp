@@ -175,6 +175,33 @@ HRESULT CLevel_Tool::Ready_Layer_Monster(const wstring_t& strLayerTag)
 
 HRESULT CLevel_Tool::Ready_Layer_Boss(const wstring_t& strLayerTag)
 {
+	FILE* fp = nullptr;
+	fopen_s(&fp, "../Bin/Data/Asylum_Demon_Placements.dat", "rb");
+	if (!fp)
+		return S_OK;
+
+	uint32_t iCount = 0;
+	fread(&iCount, sizeof(uint32_t), 1, fp);
+
+	for (uint32_t i = 0; i < iCount; ++i)
+	{
+		CAsylum_Demon::ASYLUMDEMON_DESC desc{};
+		fread(&desc, sizeof(CAsylum_Demon::ASYLUMDEMON_DESC), 1, fp);
+
+		shared_ptr<CGameObject> pObj;
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(
+			ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Asylum_Demon"),
+			ETOUI(LEVEL::TOOL), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp);
+			return E_FAIL;
+		}
+
+		m_PlacedAsylumDemons.push_back(desc);
+		m_PlacedAsylumDemonObjects.push_back(dynamic_pointer_cast<CAsylum_Demon>(pObj));
+	}
+
+	fclose(fp);
 	return S_OK;
 }
 
@@ -204,103 +231,229 @@ void CLevel_Tool::Render_Panel_Spawn()
 {
 	ImGui::Begin("Spawn");
 
-	ImGui::Text("== Hollow ==");
-
-	ImGui::DragFloat3("Position##new", &m_InputDesc.vPosition.x, 0.1f);
-	ImGui::SliderFloat("Rotation##new", &m_InputDesc.fRotation, 0.f, 359.f);
-	ImGui::DragFloat3("Scale##new",    &m_InputDesc.vScale.x,    0.01f, 0.01f, 100.f);
-
-	const char* variantNames[] = { "KNIFE", "CLUB", "BOW" };
-	int32_t iVariant = static_cast<int32_t>(m_InputDesc.eVariant);
-	if (ImGui::Combo("Variant##new", &iVariant, variantNames, 3))
-		m_InputDesc.eVariant = static_cast<CHollow::VARIANT>(iVariant);
-
-	if (ImGui::Button("Add"))
+	if (ImGui::BeginTabBar("SpawnTabs"))
 	{
-		shared_ptr<CGameObject> pObj;
-		CGameInstance::Get().Add_GameObject_to_Layer(
-			ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Hollow"),
-			ETOUI(LEVEL::TOOL), TEXT("Layer_Monster"), &m_InputDesc, &pObj);
-
-		if (pObj)
+		if (ImGui::BeginTabItem("Hollow"))
 		{
-			m_PlacedHollows.push_back(m_InputDesc);
-			m_PlacedHollowObjects.push_back(dynamic_pointer_cast<CHollow>(pObj));
-			m_iSelectedHollow = static_cast<int32_t>(m_PlacedHollows.size()) - 1;
-		}
-	}
+			ImGui::DragFloat3("Position##new", &m_InputHollowDesc.vPosition.x, 0.1f);
+			ImGui::SliderFloat("Rotation##new", &m_InputHollowDesc.fRotation, 0.f, 359.f);
+			ImGui::DragFloat3("Scale##new",    &m_InputHollowDesc.vScale.x,    0.01f, 0.01f, 100.f);
 
-	ImGui::Separator();
-	ImGui::Text("Placed : %d", static_cast<int32_t>(m_PlacedHollows.size()));
+			const char* variantNames[] = { "KNIFE", "CLUB", "BOW" };
+			int32_t iVariant = static_cast<int32_t>(m_InputHollowDesc.eVariant);
+			if (ImGui::Combo("Variant##new", &iVariant, variantNames, 3))
+				m_InputHollowDesc.eVariant = static_cast<CHollow::VARIANT>(iVariant);
 
-	for (int32_t i = 0; i < static_cast<int32_t>(m_PlacedHollows.size()); ++i)
-	{
-		const auto& p = m_PlacedHollows[i];
-		char label[64];
-		sprintf_s(label, "[%d] %s (%.1f, %.1f, %.1f)", i,
-			variantNames[static_cast<int32_t>(p.eVariant)],
-			p.vPosition.x, p.vPosition.y, p.vPosition.z);
-
-		if (ImGui::Selectable(label, m_iSelectedHollow == i))
-			m_iSelectedHollow = i;
-	}
-
-	if (m_iSelectedHollow >= 0 && m_iSelectedHollow < static_cast<int32_t>(m_PlacedHollows.size()))
-	{
-		ImGui::Separator();
-		ImGui::Text("== Transform ==");
-
-		auto& desc    = m_PlacedHollows[m_iSelectedHollow];
-		auto  pHollow = m_PlacedHollowObjects[m_iSelectedHollow];
-		bool  bDirty  = false;
-
-		bDirty |= ImGui::DragFloat3("Position##edit", &desc.vPosition.x, 0.1f);
-		bDirty |= ImGui::SliderFloat("Rotation##edit", &desc.fRotation, 0.f, 359.f);
-		bDirty |= ImGui::DragFloat3("Scale##edit",    &desc.vScale.x,    0.01f, 0.01f, 100.f);
-
-		if (bDirty && pHollow)
-			Apply_Transform(pHollow, desc);
-
-		if (pHollow)
-		{
-			ImGui::Separator();
-			ImGui::Text("== Animation ==");
-
-			uint32_t iNumAnims = pHollow->Get_NumAnimations();
-			int32_t  iCurAnim  = static_cast<int32_t>(pHollow->Get_CurrentAnimIndex());
-
-			if (ImGui::BeginCombo("Animation##edit",
-				iNumAnims > 0 ? pHollow->Get_AnimationName(iCurAnim) : "None"))
+			if (ImGui::Button("Add"))
 			{
-				for (uint32_t i = 0; i < iNumAnims; ++i)
-				{
-					bool bSelected = (iCurAnim == static_cast<int32_t>(i));
-					if (ImGui::Selectable(pHollow->Get_AnimationName(i), bSelected))
-						pHollow->Set_AnimationIndex(i);
+				shared_ptr<CGameObject> pObj;
+				CGameInstance::Get().Add_GameObject_to_Layer(
+					ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Hollow"),
+					ETOUI(LEVEL::TOOL), TEXT("Layer_Monster"), &m_InputHollowDesc, &pObj);
 
-					if (bSelected)
-						ImGui::SetItemDefaultFocus();
+				if (pObj)
+				{
+					m_PlacedHollows.push_back(m_InputHollowDesc);
+					m_PlacedHollowObjects.push_back(dynamic_pointer_cast<CHollow>(pObj));
+					m_iSelectedHollow = static_cast<int32_t>(m_PlacedHollows.size()) - 1;
+				}
+			}
+
+			ImGui::Separator();
+			ImGui::Text("Placed : %d", static_cast<int32_t>(m_PlacedHollows.size()));
+
+			for (int32_t i = 0; i < static_cast<int32_t>(m_PlacedHollows.size()); ++i)
+			{
+				const auto& p = m_PlacedHollows[i];
+				char label[64];
+				sprintf_s(label, "[%d] %s (%.1f, %.1f, %.1f)", i,
+					variantNames[static_cast<int32_t>(p.eVariant)],
+					p.vPosition.x, p.vPosition.y, p.vPosition.z);
+
+				if (ImGui::Selectable(label, m_iSelectedHollow == i))
+					m_iSelectedHollow = i;
+			}
+
+			if (m_iSelectedHollow >= 0 && m_iSelectedHollow < static_cast<int32_t>(m_PlacedHollows.size()))
+			{
+				ImGui::Separator();
+				ImGui::Text("== Transform ==");
+
+				auto& desc    = m_PlacedHollows[m_iSelectedHollow];
+				auto  pHollow = m_PlacedHollowObjects[m_iSelectedHollow];
+				bool  bDirty  = false;
+
+				bDirty |= ImGui::DragFloat3("Position##edit", &desc.vPosition.x, 0.1f);
+				bDirty |= ImGui::SliderFloat("Rotation##edit", &desc.fRotation, 0.f, 359.f);
+				bDirty |= ImGui::DragFloat3("Scale##edit",    &desc.vScale.x,    0.01f, 0.01f, 100.f);
+
+				if (bDirty && pHollow)
+					Apply_Transform(pHollow, desc);
+
+				if (pHollow)
+				{
+					ImGui::Separator();
+					ImGui::Text("== Animation ==");
+
+					uint32_t iNumAnims = pHollow->Get_NumAnimations();
+					int32_t  iCurAnim  = static_cast<int32_t>(pHollow->Get_CurrentAnimIndex());
+
+					if (ImGui::BeginCombo("Animation##edit",
+						iNumAnims > 0 ? pHollow->Get_AnimationName(iCurAnim) : "None"))
+					{
+						for (uint32_t i = 0; i < iNumAnims; ++i)
+						{
+							bool bSelected = (iCurAnim == static_cast<int32_t>(i));
+							if (ImGui::Selectable(pHollow->Get_AnimationName(i), bSelected))
+								pHollow->Set_AnimationIndex(i);
+
+							if (bSelected)
+								ImGui::SetItemDefaultFocus();
+						}
+
+						ImGui::EndCombo();
+					}
 				}
 
-				ImGui::EndCombo();
+				ImGui::Separator();
+				if (ImGui::Button("Delete##Hollow"))
+				{
+					if (pHollow)
+						CGameInstance::Get().Remove_GameObject_from_Layer(ETOUI(LEVEL::TOOL), TEXT("Layer_Monster"), pHollow);
+
+					m_PlacedHollows.erase(m_PlacedHollows.begin() + m_iSelectedHollow);
+					m_PlacedHollowObjects.erase(m_PlacedHollowObjects.begin() + m_iSelectedHollow);
+					m_iSelectedHollow = -1;
+				}
 			}
+
+			ImGui::Separator();
+			if (ImGui::Button("Save##Hollow"))
+			{
+				CreateDirectoryA("../Bin/Data", nullptr);
+
+				FILE* fp = nullptr;
+				fopen_s(&fp, "../Bin/Data/Hollow_Placements.dat", "wb");
+				if (fp)
+				{
+					uint32_t iCount = static_cast<uint32_t>(m_PlacedHollows.size());
+					fwrite(&iCount, sizeof(uint32_t), 1, fp);
+					fwrite(m_PlacedHollows.data(), sizeof(CHollow::HOLLOW_DESC), iCount, fp);
+					fclose(fp);
+				}
+			}
+
+			ImGui::EndTabItem();
 		}
-	}
 
-	ImGui::Separator();
-	if (ImGui::Button("Save"))
-	{
-		CreateDirectoryA("../Bin/Data", nullptr);
-
-		FILE* fp = nullptr;
-		fopen_s(&fp, "../Bin/Data/Hollow_Placements.dat", "wb");
-		if (fp)
+		if (ImGui::BeginTabItem("Asylum Demon"))
 		{
-			uint32_t iCount = static_cast<uint32_t>(m_PlacedHollows.size());
-			fwrite(&iCount, sizeof(uint32_t), 1, fp);
-			fwrite(m_PlacedHollows.data(), sizeof(CHollow::HOLLOW_DESC), iCount, fp);
-			fclose(fp);
+			ImGui::DragFloat3("Position##new", &m_InputAsylumDemonDesc.vPosition.x, 0.1f);
+			ImGui::SliderFloat("Rotation##new", &m_InputAsylumDemonDesc.fRotation, 0.f, 359.f);
+			ImGui::DragFloat3("Scale##new",    &m_InputAsylumDemonDesc.vScale.x,    0.01f, 0.01f, 100.f);
+
+			if (ImGui::Button("Add"))
+			{
+				shared_ptr<CGameObject> pObj;
+				CGameInstance::Get().Add_GameObject_to_Layer(
+					ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Asylum_Demon"),
+					ETOUI(LEVEL::TOOL), TEXT("Layer_Boss"), &m_InputAsylumDemonDesc, &pObj);
+
+				if (pObj)
+				{
+					m_PlacedAsylumDemons.push_back(m_InputAsylumDemonDesc);
+					m_PlacedAsylumDemonObjects.push_back(dynamic_pointer_cast<CAsylum_Demon>(pObj));
+					m_iSelectedAsylumDemon = static_cast<int32_t>(m_PlacedAsylumDemons.size()) - 1;
+				}
+			}
+
+			ImGui::Separator();
+			ImGui::Text("Placed : %d", static_cast<int32_t>(m_PlacedAsylumDemons.size()));
+
+			for (int32_t i = 0; i < static_cast<int32_t>(m_PlacedAsylumDemons.size()); ++i)
+			{
+				const auto& p = m_PlacedAsylumDemons[i];
+				char label[64];
+				sprintf_s(label, "[%d] (%.1f, %.1f, %.1f)", i,
+					p.vPosition.x, p.vPosition.y, p.vPosition.z);
+
+				if (ImGui::Selectable(label, m_iSelectedAsylumDemon == i))
+					m_iSelectedAsylumDemon = i;
+			}
+
+			if (m_iSelectedAsylumDemon >= 0 && m_iSelectedAsylumDemon < static_cast<int32_t>(m_PlacedAsylumDemons.size()))
+			{
+				ImGui::Separator();
+				ImGui::Text("== Transform ==");
+
+				auto& desc         = m_PlacedAsylumDemons[m_iSelectedAsylumDemon];
+				auto  pAsylumDemon  = m_PlacedAsylumDemonObjects[m_iSelectedAsylumDemon];
+				bool  bDirty       = false;
+
+				bDirty |= ImGui::DragFloat3("Position##edit", &desc.vPosition.x, 0.1f);
+				bDirty |= ImGui::SliderFloat("Rotation##edit", &desc.fRotation, 0.f, 359.f);
+				bDirty |= ImGui::DragFloat3("Scale##edit",    &desc.vScale.x,    0.01f, 0.01f, 100.f);
+
+				if (bDirty && pAsylumDemon)
+					Apply_Transform(pAsylumDemon, desc);
+
+				if (pAsylumDemon)
+				{
+					ImGui::Separator();
+					ImGui::Text("== Animation ==");
+
+					uint32_t iNumAnims = pAsylumDemon->Get_NumAnimations();
+					int32_t  iCurAnim  = static_cast<int32_t>(pAsylumDemon->Get_CurrentAnimIndex());
+
+					if (ImGui::BeginCombo("Animation##edit",
+						iNumAnims > 0 ? pAsylumDemon->Get_AnimationName(iCurAnim) : "None"))
+					{
+						for (uint32_t i = 0; i < iNumAnims; ++i)
+						{
+							bool bSelected = (iCurAnim == static_cast<int32_t>(i));
+							if (ImGui::Selectable(pAsylumDemon->Get_AnimationName(i), bSelected))
+								pAsylumDemon->Set_AnimationIndex(i);
+
+							if (bSelected)
+								ImGui::SetItemDefaultFocus();
+						}
+
+						ImGui::EndCombo();
+					}
+				}
+
+				ImGui::Separator();
+				if (ImGui::Button("Delete##AsylumDemon"))
+				{
+					if (pAsylumDemon)
+						CGameInstance::Get().Remove_GameObject_from_Layer(ETOUI(LEVEL::TOOL), TEXT("Layer_Boss"), pAsylumDemon);
+
+					m_PlacedAsylumDemons.erase(m_PlacedAsylumDemons.begin() + m_iSelectedAsylumDemon);
+					m_PlacedAsylumDemonObjects.erase(m_PlacedAsylumDemonObjects.begin() + m_iSelectedAsylumDemon);
+					m_iSelectedAsylumDemon = -1;
+				}
+			}
+
+			ImGui::Separator();
+			if (ImGui::Button("Save##AsylumDemon"))
+			{
+				CreateDirectoryA("../Bin/Data", nullptr);
+
+				FILE* fp = nullptr;
+				fopen_s(&fp, "../Bin/Data/Asylum_Demon_Placements.dat", "wb");
+				if (fp)
+				{
+					uint32_t iCount = static_cast<uint32_t>(m_PlacedAsylumDemons.size());
+					fwrite(&iCount, sizeof(uint32_t), 1, fp);
+					fwrite(m_PlacedAsylumDemons.data(), sizeof(CAsylum_Demon::ASYLUMDEMON_DESC), iCount, fp);
+					fclose(fp);
+				}
+			}
+
+			ImGui::EndTabItem();
 		}
+
+		ImGui::EndTabBar();
 	}
 
 	ImGui::End();
@@ -309,6 +462,15 @@ void CLevel_Tool::Render_Panel_Spawn()
 void CLevel_Tool::Apply_Transform(shared_ptr<CHollow> pHollow, const CHollow::HOLLOW_DESC& desc)
 {
 	auto pTransform = pHollow->Get_Transform();
+	pTransform->Scale(desc.vScale.x, desc.vScale.y, desc.vScale.z);
+	pTransform->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), desc.fRotation);
+	pTransform->Set_State(STATE::POSITION,
+		XMVectorSet(desc.vPosition.x, desc.vPosition.y, desc.vPosition.z, 1.f));
+}
+
+void CLevel_Tool::Apply_Transform(shared_ptr<CAsylum_Demon> pAsylumDemon, const CAsylum_Demon::ASYLUMDEMON_DESC& desc)
+{
+	auto pTransform = pAsylumDemon->Get_Transform();
 	pTransform->Scale(desc.vScale.x, desc.vScale.y, desc.vScale.z);
 	pTransform->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), desc.fRotation);
 	pTransform->Set_State(STATE::POSITION,

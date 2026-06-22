@@ -14,7 +14,9 @@
 
 #include "Weapon.h"
 
+#include "Asylum_Demon.h"
 #include "Hollow.h"
+
 #include "GameInstance.h"
 
 CLoader::CLoader(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
@@ -164,6 +166,11 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
     /* For. Prototype_Component_Model_Weapon_Straight_Sword_Hilt */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Weapon_Straight_Sword_Hilt"),
         CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Weapon/WP_A_0272.bin", PreTransformMatrix))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_Model_Asylum_Demon */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Asylum_Demon"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Asylum Demon/c2232.bin", PreTransformMatrix))))
         return E_FAIL;
 
     /* For. Prototype_Component_Model_Hollow */
@@ -416,6 +423,11 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
         CCamera_Free::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
+    /* For. Prototype_GameObject_Asylum_Demon */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Asylum_Demon"),
+        CAsylum_Demon::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
     /* For. Prototype_GameObject_Hollow */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Hollow"),
         CHollow::Create(m_pDevice, m_pContext))))
@@ -632,6 +644,11 @@ HRESULT CLoader::Ready_For_Level_Tool()
         CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Hollow/Hollow.bin", PreTransformMatrix))))
         return E_FAIL;
 
+    /* For. Prototype_Component_Model_Asylum_Demon */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Asylum_Demon"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Asylum Demon/c2232.bin", PreTransformMatrix))))
+        return E_FAIL;
+
     lstrcpy(m_szLoadingText, TEXT("Prototype Loading..."));
     /* For. Prototype_GameObject_Camera_Free */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::TOOL), TEXT("Prototype_GameObject_Camera_Free"),
@@ -656,6 +673,11 @@ HRESULT CLoader::Ready_For_Level_Tool()
     /* For. Prototype_GameObject_Hollow */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Hollow"),
         CHollow::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_Asylum_Demon */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Asylum_Demon"),
+        CAsylum_Demon::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     lstrcpy(m_szLoadingText, TEXT("Loading Complete"));

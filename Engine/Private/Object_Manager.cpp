@@ -52,6 +52,16 @@ HRESULT CObject_Manager::Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, 
 	return S_OK;
 }
 
+HRESULT CObject_Manager::Remove_GameObject_from_Layer(uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, const shared_ptr<CGameObject>& pGameObject)
+{
+	auto pLayer = Find_Layer(iLayerLevelIndex, strLayerTag);
+
+	if (!pLayer)
+		return E_FAIL;
+
+	return pLayer->Remove_GameObject(pGameObject);
+}
+
 void CObject_Manager::Priority_Update(f32_t fTimeDelta)
 {
 	for (uint32_t i = 0; i < m_iNumLevels; ++i)

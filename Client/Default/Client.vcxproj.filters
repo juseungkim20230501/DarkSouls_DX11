@@ -88,6 +88,9 @@
     <Filter Include="02. GameObjects\Player\Weapon">
       <UniqueIdentifier>{85860319-fbf1-44c4-bee1-4345ac8ffe85}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. GameObjects\Boss">
+      <UniqueIdentifier>{fec6940f-33bf-4033-9abe-0ab81f840013}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Client.cpp">
@@ -173,6 +176,9 @@
     </ClCompile>
     <ClCompile Include="..\Private\Weapon.cpp">
       <Filter>02. GameObjects\Player\Weapon</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Asylum_Demon.cpp">
+      <Filter>02. GameObjects\Boss</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -277,6 +283,9 @@
     </ClInclude>
     <ClInclude Include="..\Public\Weapon.h">
       <Filter>02. GameObjects\Player\Weapon</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Asylum_Demon.h">
+      <Filter>02. GameObjects\Boss</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

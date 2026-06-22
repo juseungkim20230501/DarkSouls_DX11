@@ -158,6 +158,11 @@ HRESULT CGameInstance::Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, co
 	return m_pObject_Manager->Add_GameObject_to_Layer(iPrototypeLevelIndex, strPrototypeTag, iLayerLevelIndex, strLayerTag, pArg, ppOut);
 }
 
+HRESULT CGameInstance::Remove_GameObject_from_Layer(uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, const shared_ptr<CGameObject>& pGameObject)
+{
+	return m_pObject_Manager->Remove_GameObject_from_Layer(iLayerLevelIndex, strLayerTag, pGameObject);
+}
+
 HRESULT CGameInstance::Add_RenderObject(RENDERGROUP eRenderGroupID, shared_ptr<class CGameObject> pRenderObject)
 {
 	return m_pRenderer->Add_RenderObject(eRenderGroupID, pRenderObject);
