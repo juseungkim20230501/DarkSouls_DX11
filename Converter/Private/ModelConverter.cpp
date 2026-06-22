@@ -279,6 +279,7 @@ bool CModelConverter::Ready_Meshes(std::ofstream& file, MODEL eType, const std::
 					memcpy(&vertices[v].vTexcoord, &pAIMesh->mTextureCoords[0][v], sizeof(XMFLOAT2));
 			}
 
+			uint32_t iBadVId = 0;
 			for (uint32_t b = 0; b < pAIMesh->mNumBones; ++b)
 			{
 				const aiBone* pAIBone = pAIMesh->mBones[b];
@@ -287,12 +288,21 @@ bool CModelConverter::Ready_Meshes(std::ofstream& file, MODEL eType, const std::
 					uint32_t vId = pAIBone->mWeights[w].mVertexId;
 					float    wt  = pAIBone->mWeights[w].mWeight;
 
+					if (vId >= pAIMesh->mNumVertices)
+					{
+						++iBadVId;
+						continue;
+					}
+
 					if      (0.f == vertices[vId].vBlendWeights.x) { vertices[vId].vBlendIndices.x = b; vertices[vId].vBlendWeights.x = wt; }
 					else if (0.f == vertices[vId].vBlendWeights.y) { vertices[vId].vBlendIndices.y = b; vertices[vId].vBlendWeights.y = wt; }
 					else if (0.f == vertices[vId].vBlendWeights.z) { vertices[vId].vBlendIndices.z = b; vertices[vId].vBlendWeights.z = wt; }
 					else if (0.f == vertices[vId].vBlendWeights.w) { vertices[vId].vBlendIndices.w = b; vertices[vId].vBlendWeights.w = wt; }
 				}
 			}
+			if (iBadVId > 0)
+				std::cout << "[Converter] Mesh " << i << " (" << pAIMesh->mName.C_Str()
+					<< "): skipped " << iBadVId << " bone weights with out-of-range vertex id" << std::endl;
 
 			file.write(reinterpret_cast<const char*>(vertices.data()), sizeof(VTXANIMMESH) * pAIMesh->mNumVertices);
 		}
