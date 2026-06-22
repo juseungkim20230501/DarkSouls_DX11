@@ -12,6 +12,8 @@
 #include "Arm_Player.h"
 #include "Leg_Player.h"
 
+#include "Weapon.h"
+
 #include "Hollow.h"
 #include "GameInstance.h"
 
@@ -157,6 +159,11 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
     /* For. Prototype_Component_Model_Leg_Player */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Leg_Player"),
         CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Player/LG_M_9500.bin", PreTransformMatrix))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_Model_Weapon_Straight_Sword_Hilt */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Weapon_Straight_Sword_Hilt"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Weapon/WP_A_0272.bin", PreTransformMatrix))))
         return E_FAIL;
 
     /* For. Prototype_Component_Model_Hollow */
@@ -437,6 +444,11 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
     /* For.Prototype_GameObject_Leg_Player */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Leg_Player"),
         CLeg_Player::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_Weapon */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Weapon"),
+        CWeapon::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     lstrcpy(m_szLoadingText, TEXT("Loading Complete"));

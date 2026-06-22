@@ -85,6 +85,9 @@
     <Filter Include="02. GameObjects\Player\Leg">
       <UniqueIdentifier>{e96ca72b-3d56-44dd-97c9-9b7a5130bdcb}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. GameObjects\Player\Weapon">
+      <UniqueIdentifier>{85860319-fbf1-44c4-bee1-4345ac8ffe85}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Client.cpp">
@@ -167,6 +170,9 @@
     </ClCompile>
     <ClCompile Include="..\Private\Leg_Player.cpp">
       <Filter>02. GameObjects\Player\Leg</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Weapon.cpp">
+      <Filter>02. GameObjects\Player\Weapon</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -268,6 +274,9 @@
     </ClInclude>
     <ClInclude Include="..\Public\Leg_Player.h">
       <Filter>02. GameObjects\Player\Leg</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Weapon.h">
+      <Filter>02. GameObjects\Player\Weapon</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

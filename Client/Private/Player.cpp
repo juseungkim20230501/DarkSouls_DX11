@@ -5,6 +5,8 @@
 #include "Arm_Player.h"
 #include "Leg_Player.h"
 
+#include "Weapon.h"
+
 CPlayer::CPlayer(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CContainerObject{ pDevice, pContext }
 {
@@ -145,6 +147,15 @@ HRESULT CPlayer::Ready_PartObjects()
 
 	if (FAILED(__super::Add_PartObject(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Leg_Player"),
 		TEXT("Part_Leg"), &Leg_Desc)))
+		return E_FAIL;
+
+	CWeapon::WEAPON_DESC		Weapon_Desc{};
+	Weapon_Desc.pParentMatrix = m_PartObjects[TEXT("Part_Arm")]->Get_CombinedWorldMatrixPtr();
+	Weapon_Desc.pParentState = &m_iState;
+	Weapon_Desc.pSocketModel = static_pointer_cast<CModel>(m_PartObjects[TEXT("Part_Arm")]->Get_Component(TEXT("Com_Model")));
+
+	if (FAILED(__super::Add_PartObject(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Weapon"),
+		TEXT("Part_Weapon"), &Weapon_Desc)))
 		return E_FAIL;
 
 	//CWeapon::WEAPON_DESC		Weapon_Desc{};

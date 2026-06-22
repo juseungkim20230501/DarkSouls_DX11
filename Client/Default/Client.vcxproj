@@ -38,6 +38,7 @@
     <ClCompile Include="..\Private\Sequence_Loading.cpp" />
     <ClCompile Include="..\Private\Map.cpp" />
     <ClCompile Include="..\Private\Terrain.cpp" />
+    <ClCompile Include="..\Private\Weapon.cpp" />
     <ClCompile Include="..\ThirdPartyLib\ImGui\imgui.cpp" />
     <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_demo.cpp" />
     <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_draw.cpp" />
@@ -69,6 +70,7 @@
     <ClInclude Include="..\Public\Sequence_Loading.h" />
     <ClInclude Include="..\Public\Map.h" />
     <ClInclude Include="..\Public\Terrain.h" />
+    <ClInclude Include="..\Public\Weapon.h" />
     <ClInclude Include="..\ThirdPartyLib\ImGui\imconfig.h" />
     <ClInclude Include="..\ThirdPartyLib\ImGui\imgui.h" />
     <ClInclude Include="..\ThirdPartyLib\ImGui\imgui_impl_dx11.h" />

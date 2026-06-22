@@ -19,6 +19,9 @@ public:
 	virtual ~CPartObject();
 
 public:
+	const float4x4_t* Get_CombinedWorldMatrixPtr() const { return &m_CombinedWorldMatrix; }
+
+public:
 	virtual HRESULT Initialize_Prototype() override;
 	virtual HRESULT Initialize(void* pArg) override;
 	virtual void Priority_Update(f32_t fTimeDelta);
