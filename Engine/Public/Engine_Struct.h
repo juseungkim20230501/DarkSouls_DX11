@@ -22,6 +22,16 @@ namespace Engine
 		XMFLOAT4 vDiffuse, vAmbient, vSpecular;
 	} LIGHT_DESC;
 
+	typedef struct tagVertexPosition
+	{
+		XMFLOAT3 vPosition;
+
+		static constexpr uint32_t		iNumElements = { 1 };
+		static constexpr D3D11_INPUT_ELEMENT_DESC		Elements[] = {
+			{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		};
+	} VTXPOS;
+
 	typedef struct tagVertexPositionTexCoord
 	{
 		XMFLOAT3 vPosition;
@@ -148,6 +158,14 @@ namespace Engine
 		float fTickPerSecond;
 		uint32_t iNumChannels;
 	} ANIMATION_HEADER;
+
+	typedef struct tagNavCell
+	{
+		float3_t vPointA;
+		float3_t vPointB;
+		float3_t vPointC;
+		uint32_t iFlag;
+	} NAV_CELL;
 }
 
 #endif // Engine_Struct_h__

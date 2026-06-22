@@ -8,7 +8,7 @@ int main(int argc, char* argv[])
 {
 	// 단일 변환 (NONANIM): Converter.exe <input.fbx> <output.bin> nonanim
 	// 단일 변환 (ANIM):    Converter.exe <input.fbx> <output.bin> anim [<anim_folder>]
-	if (argc >= 4 && std::string(argv[1]) != "-upgrade")
+	if (argc >= 4 && std::string(argv[1]) != "-upgrade" && std::string(argv[3]) != "navmesh")
 	{
 		MODEL eType = (std::string(argv[3]) == "anim") ? MODEL::ANIM : MODEL::NONANIM;
 		const char* pAnimFolder = (argc >= 5 && eType == MODEL::ANIM) ? argv[4] : nullptr;
@@ -17,6 +17,18 @@ int main(int argc, char* argv[])
 		if (!converter.Convert(argv[1], argv[2], eType, pAnimFolder))
 		{
 			std::cerr << "[Converter] Conversion failed." << std::endl;
+			return 1;
+		}
+		return 0;
+	}
+
+	// Navmesh 변환: Converter.exe <input.fbx> <output.bin> navmesh
+	if (argc == 4 && std::string(argv[3]) == "navmesh")
+	{
+		CModelConverter converter;
+		if (!converter.Convert_Navigation(argv[1], argv[2]))
+		{
+			std::cerr << "[Converter] Navigation conversion failed." << std::endl;
 			return 1;
 		}
 		return 0;
@@ -57,6 +69,7 @@ int main(int argc, char* argv[])
 	std::cout << "Usage:" << std::endl;
 	std::cout << "  NONANIM : Converter.exe <input.fbx> <output.bin> nonanim" << std::endl;
 	std::cout << "  ANIM    : Converter.exe <input.fbx> <output.bin> anim [<anim_folder>]" << std::endl;
+	std::cout << "  Navmesh : Converter.exe <input.fbx> <output.bin> navmesh" << std::endl;
 	std::cout << "  Upgrade : Converter.exe -upgrade <bin_dir>" << std::endl;
 	return 1;
 }

@@ -39,6 +39,9 @@ private:
 	uint32_t m_iState = {};
 
 private:
+	shared_ptr<CNavigation> m_pNavigationCom = { nullptr };
+
+private:
 	HRESULT Ready_PartObjects();
 	HRESULT Ready_Components();
 

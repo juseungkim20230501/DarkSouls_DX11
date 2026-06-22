@@ -14,6 +14,9 @@ public:
 	// 구버전 .bin → 현재 포맷으로 업그레이드. FBX 불필요.
 	bool Upgrade(const char* pOldBin, const char* pNewBin);
 
+	// Navmesh FBX(Soulstruct Blender Plugin Export) → Cell(Point+Flag) 바이너리
+	bool Convert_Navigation(const char* pFBXPath, const char* pOutPath);
+
 private:
 	bool Ready_Meshes(std::ofstream& file, MODEL eType, const std::vector<BONE_HEADER>& bones);
 	bool Ready_Materials(std::ofstream& file, const char* pFBXPath);

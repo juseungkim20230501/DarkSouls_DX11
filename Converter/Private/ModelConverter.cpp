@@ -471,4 +471,87 @@ bool CModelConverter::Upgrade(const char* pOldBin, const char* pNewBin)
 	return true;
 }
 
+/* ------------------------------------------------------------------ */
+/*  Navigation (Navmesh)                                              */
+/* ------------------------------------------------------------------ */
+
+// 머티리얼 이름("Navmesh Flag Wall" 등)에서 플래그 추출. 더 구체적인 이름을 먼저 검사해야
+// 부분 문자열 충돌(FloorBeneathWall⊃Wall, BlockExit⊃Exit)을 피할 수 있음.
+static CELLFLAG Parse_CellFlag(const std::string& strMaterialName)
+{
+	static const std::pair<const char*, CELLFLAG> table[] = {
+		{ "FloorBeneathWall", CELLFLAG::FLOOR_BENEATH_WALL },
+		{ "BlockExit",        CELLFLAG::BLOCK_EXIT },
+		{ "Default",          CELLFLAG::DEFAULT },
+		{ "Exit",             CELLFLAG::EXIT },
+		{ "Wall",             CELLFLAG::WALL },
+		{ "Door",             CELLFLAG::DOOR },
+		{ "Ladder",           CELLFLAG::LADDER },
+		{ "Degenerate",       CELLFLAG::DEGENERATE },
+		{ "LargeSpace",       CELLFLAG::LARGE_SPACE },
+	};
+
+	for (const auto& [name, flag] : table)
+	{
+		if (strMaterialName.find(name) != std::string::npos)
+			return flag;
+	}
+
+	return CELLFLAG::DEFAULT;
+}
+
+bool CModelConverter::Convert_Navigation(const char* pFBXPath, const char* pOutPath)
+{
+	Assimp::Importer importer;
+	const aiScene* pScene = importer.ReadFile(pFBXPath, aiProcess_ConvertToLeftHanded | aiProcess_PreTransformVertices);
+
+	if (!pScene)
+	{
+		std::cerr << "[Converter] Failed to load FBX: " << pFBXPath << std::endl;
+		return false;
+	}
+
+	std::vector<NAV_CELL> cells;
+
+	for (uint32_t i = 0; i < pScene->mNumMeshes; ++i)
+	{
+		const aiMesh* pAIMesh = pScene->mMeshes[i];
+
+		aiString aiMatName;
+		pScene->mMaterials[pAIMesh->mMaterialIndex]->Get(AI_MATKEY_NAME, aiMatName);
+		CELLFLAG eFlag = Parse_CellFlag(aiMatName.C_Str());
+
+		for (uint32_t f = 0; f < pAIMesh->mNumFaces; ++f)
+		{
+			const aiFace& face = pAIMesh->mFaces[f];
+			if (face.mNumIndices != 3)
+				continue;
+
+			NAV_CELL cell{};
+			memcpy(&cell.vPointA, &pAIMesh->mVertices[face.mIndices[0]], sizeof(XMFLOAT3));
+			memcpy(&cell.vPointB, &pAIMesh->mVertices[face.mIndices[1]], sizeof(XMFLOAT3));
+			memcpy(&cell.vPointC, &pAIMesh->mVertices[face.mIndices[2]], sizeof(XMFLOAT3));
+			cell.iFlag = static_cast<uint32_t>(eFlag);
+
+			cells.push_back(cell);
+		}
+	}
+
+	std::ofstream file(pOutPath, std::ios::binary);
+	if (!file.is_open())
+	{
+		std::cerr << "[Converter] Failed to open output file: " << pOutPath << std::endl;
+		return false;
+	}
+
+	uint32_t iNumCells = static_cast<uint32_t>(cells.size());
+	file.write(reinterpret_cast<const char*>(&iNumCells), sizeof(uint32_t));
+	file.write(reinterpret_cast<const char*>(cells.data()), sizeof(NAV_CELL) * iNumCells);
+
+	std::cout << "[Converter] Navigation Done: " << pOutPath << std::endl;
+	std::cout << "  Cells : " << iNumCells << std::endl;
+
+	return true;
+}
+
 }

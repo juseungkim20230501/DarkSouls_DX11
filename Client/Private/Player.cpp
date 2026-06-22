@@ -100,10 +100,16 @@ void CPlayer::Update(f32_t fTimeDelta)
 void CPlayer::Late_Update(f32_t fTimeDelta)
 {
 	__super::Late_Update(fTimeDelta);
+
+	CGameInstance::Get().Add_RenderObject(RENDERGROUP::NONBLEND, static_pointer_cast<CGameObject>(shared_from_this()));
 }
 
 HRESULT CPlayer::Render()
 {
+#ifdef _DEBUG
+	m_pNavigationCom->Render();
+#endif // _DEBUG
+
 	return S_OK;
 }
 
@@ -155,6 +161,15 @@ HRESULT CPlayer::Ready_PartObjects()
 
 HRESULT CPlayer::Ready_Components()
 {
+	/* For.Com_Navigation */
+	CNavigation::NAVIGATION_DESC			NaviDesc{};
+	//NaviDesc.iStartCellIndex = 0;
+	NaviDesc.pTransformCom = m_pTransformCom;
+
+	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Navigation"),
+		TEXT("Com_Navigation"), m_pNavigationCom, &NaviDesc)))
+		return E_FAIL;
+
 	return S_OK;
 }
 

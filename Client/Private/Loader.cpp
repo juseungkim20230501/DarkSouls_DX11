@@ -392,7 +392,11 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
         CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxAnimMesh.hlsl"), VTXANIMMESH::Elements, VTXANIMMESH::iNumElements))))
         return E_FAIL;
 
-
+    lstrcpy(m_szLoadingText, TEXT("Navigation Loading..."));
+    /* For.Prototype_Component_Navigation */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Navigation"),
+        CNavigation::Create(m_pDevice, m_pContext, "../Bin/Data/NavMesh.dat", PreTransformMatrix))))
+        return E_FAIL;
 
     lstrcpy(m_szLoadingText, TEXT("Prototype Loading..."));
     /* For. Prototype_GameObject_Map */

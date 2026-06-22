@@ -109,6 +109,18 @@
     <Filter Include="02. Utility\02. GameObject\ContainerObject">
       <UniqueIdentifier>{b614f4b8-7b1f-4cea-8f1d-86e68f4389e9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. Utility\04. Component\Navigation">
+      <UniqueIdentifier>{729d9f89-3b20-4b6a-8857-082d14ee7c7a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Navigation\Cell">
+      <UniqueIdentifier>{7573f38c-5d84-45cf-9e77-6683b5b5ce37}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\VIBuffer\Cell">
+      <UniqueIdentifier>{508a143c-c42a-475e-b6b2-0b1ff1f94f0a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. ShaderFiles">
+      <UniqueIdentifier>{a6e9042f-20cc-4ca6-84a8-aab34633f59c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Public\Engine_Defines.h">
@@ -222,6 +234,15 @@
     <ClInclude Include="..\Public\ContainerObject.h">
       <Filter>02. Utility\02. GameObject\ContainerObject</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\Cell.h">
+      <Filter>02. Utility\04. Component\Navigation\Cell</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Navigation.h">
+      <Filter>02. Utility\04. Component\Navigation</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\VIBuffer_Cell.h">
+      <Filter>02. Utility\04. Component\VIBuffer\Cell</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Private\GameInstance.cpp">
@@ -317,5 +338,24 @@
     <ClCompile Include="..\Private\ContainerObject.cpp">
       <Filter>02. Utility\02. GameObject\ContainerObject</Filter>
     </ClCompile>
+    <ClCompile Include="..\Private\Cell.cpp">
+      <Filter>02. Utility\04. Component\Navigation\Cell</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Navigation.cpp">
+      <Filter>02. Utility\04. Component\Navigation</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\VIBuffer_Cell.cpp">
+      <Filter>02. Utility\04. Component\VIBuffer\Cell</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\Bin\ShaderFiles\Engine_Shader_Defines.hlsli">
+      <Filter>03. ShaderFiles</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="..\Bin\ShaderFiles\Shader_Cell.hlsl">
+      <Filter>03. ShaderFiles</Filter>
+    </FxCompile>
   </ItemGroup>
 </Project>

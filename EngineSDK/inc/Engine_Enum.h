@@ -21,11 +21,10 @@ namespace Engine
 
 	enum class TEXTURE { DIFFUSE, NORMAL, SPECULAR, LIGHTMAP, END };
 
-	// Dynamic 컴포넌트 경우 매 프레임마다 갱신해야하는 컴포넌트 집단
-	//enum COMPONENTID { ID_DYNAMIC, ID_STATIC, ID_END };
+	enum class POINT { A, B, C, END };
 
-	//enum ROTATION { ROT_X, ROT_Y, ROT_Z, ROT_END };
+	enum class LINE { AB, BC, CA, END };
 
-	//enum TEXTUREID { TEX_NORMAL, TEX_CUBE, TEX_END };
+	enum class CELLFLAG { DEFAULT, EXIT, FLOOR_BENEATH_WALL, WALL, DOOR, LADDER, DEGENERATE, LARGE_SPACE, BLOCK_EXIT, END };
 }
 #endif // Engine_Enum_h__

@@ -76,4 +76,12 @@ namespace Converter
 		float    fTickPerSecond;
 		uint32_t iNumChannels;
 	} ANIMATION_HEADER;
+
+	typedef struct tagNavCell
+	{
+		XMFLOAT3 vPointA;
+		XMFLOAT3 vPointB;
+		XMFLOAT3 vPointC;
+		uint32_t iFlag;
+	} NAV_CELL;
 }
