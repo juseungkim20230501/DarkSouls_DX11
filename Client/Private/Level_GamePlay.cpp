@@ -2,6 +2,7 @@
 
 #include "Map.h"
 #include "Camera_Free.h"
+#include "Camera_Player.h"
 #include "Hollow.h"
 
 #include "GameInstance.h"

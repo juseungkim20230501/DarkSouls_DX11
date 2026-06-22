@@ -4,7 +4,9 @@
 #include "Button.h"
 #include "Terrain.h"
 #include "BackGround.h"
+
 #include "Camera_Free.h"
+#include "Camera_Player.h"
 
 #include "Player.h"
 #include "Body_Player.h"
@@ -421,6 +423,11 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
     /* For. Prototype_GameObject_Camera_Free */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Camera_Free"),
         CCamera_Free::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_Camera_Player */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Camera_Player"),
+        CCamera_Player::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     /* For. Prototype_GameObject_Asylum_Demon */
