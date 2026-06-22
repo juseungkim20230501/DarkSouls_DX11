@@ -91,6 +91,12 @@
     <Filter Include="02. GameObjects\Boss">
       <UniqueIdentifier>{fec6940f-33bf-4033-9abe-0ab81f840013}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. GameObjects\Object">
+      <UniqueIdentifier>{5d4030ee-3b52-4697-825d-3f5bcc0fcdae}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object\Breakable">
+      <UniqueIdentifier>{f66180d1-c894-4746-8533-84e138755298}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Client.cpp">
@@ -179,6 +185,9 @@
     </ClCompile>
     <ClCompile Include="..\Private\Asylum_Demon.cpp">
       <Filter>02. GameObjects\Boss</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Breakable_Floor.cpp">
+      <Filter>02. GameObjects\Object\Breakable</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -286,6 +295,9 @@
     </ClInclude>
     <ClInclude Include="..\Public\Asylum_Demon.h">
       <Filter>02. GameObjects\Boss</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Breakable_Floor.h">
+      <Filter>02. GameObjects\Object\Breakable</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
