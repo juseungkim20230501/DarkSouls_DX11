@@ -64,6 +64,9 @@ HRESULT CModel::Initialize_Prototype(const char_t* pModelFilePath, fmatrix_t Pre
 	if (FAILED(Ready_Animations(file)))
 		return E_FAIL;
 
+	for (auto& pBone : m_Bones)
+		pBone->Update_CombinedTransformationMatrix(m_Bones, PreTransformMatrix);
+
 	return S_OK;
 }
 
@@ -102,6 +105,11 @@ void CModel::Set_Animation(uint32_t iAnimIndex, bool_t isLoop)
 const char_t* CModel::Get_AnimationName(uint32_t iAnimIndex) const
 {
 	return m_Animations[iAnimIndex]->Get_Name();
+}
+
+f32_t CModel::Get_CurrentAnimProgress() const
+{
+	return m_Animations[m_iCurrentAnimIndex]->Get_Progress_Ratio();
 }
 
 void CModel::Set_RootMotionBone(const char_t* pBoneName)

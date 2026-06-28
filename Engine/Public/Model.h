@@ -21,6 +21,7 @@ public:
 	uint32_t      Get_NumAnimations() const { return m_iNumAnimations; }
 	uint32_t      Get_CurrentAnimIndex() const { return m_iCurrentAnimIndex; }
 	const char_t* Get_AnimationName(uint32_t iAnimIndex) const;
+	f32_t         Get_CurrentAnimProgress() const;
 
 	void Set_RootMotionBone(const char_t* pBoneName);
 

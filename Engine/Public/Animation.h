@@ -13,6 +13,7 @@ public:
 
 public:
     const char_t* Get_Name() const { return m_szName; }
+    f32_t         Get_Progress_Ratio() const { return (0.f < m_fDuration) ? (m_fCurrentTrackPosition / m_fDuration) : 1.f; }
 
 public:
     HRESULT Initialize(ifstream& file, const vector<shared_ptr<class CBone>>& Bones);

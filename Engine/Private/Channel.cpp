@@ -48,7 +48,7 @@ void CChannel::Update_TransformationMatrix(f32_t fCurrentTrackPosition, const ve
 	}
 	else
 	{
-		if (fCurrentTrackPosition >= m_KeyFrames[(*pLeftKeyFrameIndex) + 1].fTrackPosition)
+		while (fCurrentTrackPosition >= m_KeyFrames[(*pLeftKeyFrameIndex) + 1].fTrackPosition)
 			++(*pLeftKeyFrameIndex);
 
 		f32_t fRatio = (fCurrentTrackPosition - m_KeyFrames[(*pLeftKeyFrameIndex)].fTrackPosition) /
