@@ -1,0 +1,112 @@
+#include "Shield.h"
+
+#include "GameInstance.h"
+
+CShield::CShield(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
+    : CPartObject { pDevice, pContext }
+{
+}
+
+CShield::~CShield()
+{
+}
+
+HRESULT CShield::Initialize_Prototype()
+{
+    return S_OK;
+}
+
+HRESULT CShield::Initialize(void* pArg)
+{
+    auto	pDesc = static_cast<CShield::SHIELD_DESC*>(pArg);
+    m_pParentState = pDesc->pParentState;
+    m_pSocketModelCom = pDesc->pSocketModel;
+
+    if (FAILED(__super::Initialize(pArg)))
+        return E_FAIL;
+
+    if (FAILED(Ready_Components()))
+        return E_FAIL;
+
+    m_pTransformCom->Rotation(XMVectorSet(1.f, 0.f, 0.f, 0.f), 270.f);
+
+    return S_OK;
+}
+
+void CShield::Priority_Update(f32_t fTimeDelta)
+{
+}
+
+void CShield::Update(f32_t fTimeDelta)
+{
+    matrix_t		SocketMatrix = m_pSocketModelCom->Get_BoneMatrix("L_Shield");
+
+    for (uint32_t i = 0; i < 3; i++)
+    {
+        SocketMatrix.r[i] = XMVector3Normalize(SocketMatrix.r[i]);
+    }
+
+    matrix_t ChildMatrix = XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()) * SocketMatrix;
+
+    __super::Update_CombinedWorldMatrix(ChildMatrix);
+}
+
+void CShield::Late_Update(f32_t fTimeDelta)
+{
+    CGameInstance::Get().Add_RenderObject(RENDERGROUP::NONBLEND, static_pointer_cast<CGameObject>(shared_from_this()));
+}
+
+HRESULT CShield::Render()
+{
+    return S_OK;
+}
+
+HRESULT CShield::Ready_Components()
+{
+    /* For.Com_Shader */
+    if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Shader_VtxMesh"),
+        TEXT("Com_Shader"), m_pShaderCom)))
+        return E_FAIL;
+
+    /* For.Com_Model */
+    if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Spider_Shield"),
+        TEXT("Com_Model"), m_pModelCom)))
+        return E_FAIL;
+
+    return S_OK;
+}
+
+HRESULT CShield::Bind_ShaderResources()
+{
+    if (FAILED(__super::Bind_WorldMatrix(m_pShaderCom, "g_WorldMatrix")))
+        return E_FAIL;
+
+    if (FAILED(CGameInstance::Get().Bind_Transform(m_pShaderCom, "g_ViewMatrix", D3DTS::VIEW)))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Bind_Transform(m_pShaderCom, "g_ProjMatrix", D3DTS::PROJ)))
+        return E_FAIL;
+    if (FAILED(CGameInstance::Get().Bind_CamPosition(m_pShaderCom, "g_vCamPosition")))
+        return E_FAIL;
+
+    return S_OK;
+}
+
+unique_ptr<CShield> CShield::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
+{
+    auto pInstance = unique_ptr<CShield>(new CShield(pDevice, pContext));
+
+    if (FAILED(pInstance->Initialize_Prototype()))
+        MSG_BOX("Failed to Created: CShield");
+
+    return move(pInstance);
+}
+
+shared_ptr<CPrototype> CShield::Clone(void* pArg)
+{
+    auto pInstance = shared_ptr<CShield>(new CShield(*this));
+
+    if (FAILED(pInstance->Initialize(pArg)))
+        MSG_BOX("Failed to Cloned: CShield");
+
+    return pInstance;
+}

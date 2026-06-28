@@ -97,6 +97,9 @@
     <Filter Include="02. GameObjects\Object\Breakable">
       <UniqueIdentifier>{f66180d1-c894-4746-8533-84e138755298}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. GameObjects\Player\Sheild">
+      <UniqueIdentifier>{a1e502f4-8f44-4cd2-b2af-9ca7831e44ff}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Client.cpp">
@@ -191,6 +194,9 @@
     </ClCompile>
     <ClCompile Include="..\Private\Breakable_Wall.cpp">
       <Filter>02. GameObjects\Object\Breakable</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Shield.cpp">
+      <Filter>02. GameObjects\Player\Sheild</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -304,6 +310,9 @@
     </ClInclude>
     <ClInclude Include="..\Public\Breakable_Wall.h">
       <Filter>02. GameObjects\Object\Breakable</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Shield.h">
+      <Filter>02. GameObjects\Player\Sheild</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
