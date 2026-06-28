@@ -43,14 +43,14 @@ void CBreakable_Wall::Priority_Update(f32_t fTimeDelta)
 
 void CBreakable_Wall::Update(f32_t fTimeDelta)
 {
-	if (!m_isBroken && (CGameInstance::Get().Get_DIKeyState(DIK_0) & 0x80))
+	if (!m_isBroken && (CGameInstance::Get().Get_DIKeyState(DIK_9) & 0x80))
 	{
 		m_isBroken = true;
-		//if (m_pCollisionTarget && m_iCollisionBaseIndex >= 0)
-		//{
-		//	m_pCollisionTarget->Remove_Triangles(static_cast<uint32_t>(m_iCollisionBaseIndex), 2);
-		//	m_iCollisionBaseIndex = -1;
-		//}
+		if (m_pCollisionTarget && m_iCollisionBaseIndex >= 0)
+		{
+			m_pCollisionTarget->Remove_Triangles(static_cast<uint32_t>(m_iCollisionBaseIndex), 2);
+			m_iCollisionBaseIndex = -1;
+		}
 	}
 }
 
