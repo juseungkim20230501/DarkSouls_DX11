@@ -10,8 +10,10 @@ class CCamera_Player final : public CCamera
 public:
 	typedef struct tagCameraPlayerDesc: public CCamera::CAMERA_DESC
 	{
-		shared_ptr<CTransform> pPlayerTransform;
+		const float4x4_t* pPlayerWorldMatrix = { nullptr };
 		f32_t fMouseSensor;
+		f32_t fDistance;
+		f32_t fHeight;
 	} CAMERA_PLAYER_DESC;
 
 private:
@@ -30,6 +32,9 @@ public:
 
 private:
 	f32_t m_fMouseSensor = {};
+	const float4x4_t* m_pPlayerWorldMatrix = { nullptr };
+	f32_t m_fDistance = {};
+	f32_t m_fHeight = {};
 
 public:
 	static unique_ptr<CCamera_Player> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);

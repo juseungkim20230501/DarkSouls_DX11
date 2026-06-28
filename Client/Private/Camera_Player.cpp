@@ -19,6 +19,9 @@ HRESULT CCamera_Player::Initialize(void* pArg)
 	auto pDesc = static_cast<CAMERA_PLAYER_DESC*>(pArg);
 
 	m_fMouseSensor = pDesc->fMouseSensor;
+	m_pPlayerWorldMatrix = pDesc->pPlayerWorldMatrix;
+	m_fDistance = pDesc->fDistance;
+	m_fHeight = pDesc->fHeight;
 
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
@@ -39,6 +42,11 @@ void CCamera_Player::Update(f32_t fTimeDelta)
 
 	if (iMouseMove = CGameInstance::Get().Get_DIMouseMove(DIMM::Y))
 		m_pTransformCom->Turn(m_pTransformCom->Get_State(STATE::RIGHT), m_fMouseSensor * iMouseMove * fTimeDelta);
+
+	vector_t vPivot = XMLoadFloat4x4(m_pPlayerWorldMatrix).r[ETOUI(STATE::POSITION)] + XMVectorSet(0.f, m_fHeight, 0.f, 0.f);
+	vector_t vLook = XMVector3Normalize(m_pTransformCom->Get_State(STATE::LOOK));
+
+	m_pTransformCom->Set_State(STATE::POSITION, vPivot - vLook * m_fDistance);
 
 	__super::Update_PipeLine();
 }
