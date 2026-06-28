@@ -5,6 +5,7 @@
 #include "Texture.h"
 #include "Transform.h"
 #include "Navigation.h"
+#include "Collision.h"
 #include "VIBuffer_Rect.h"
 #include "VIBuffer_Terrain.h"
 

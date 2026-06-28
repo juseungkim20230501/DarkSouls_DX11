@@ -166,6 +166,14 @@ namespace Engine
 		float3_t vPointC;
 		uint32_t iFlag;
 	} NAV_CELL;
+
+	typedef struct tagCollisionTriangle
+	{
+		float3_t vPointA;
+		float3_t vPointB;
+		float3_t vPointC;
+		char     szMaterial[MAX_PATH];
+	} COLLISION_TRIANGLE;
 }
 
 #endif // Engine_Struct_h__
