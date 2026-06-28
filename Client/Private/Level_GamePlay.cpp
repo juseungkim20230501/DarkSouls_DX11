@@ -9,6 +9,8 @@
 
 #include "Hollow.h"
 
+#include "Asylum_Demon.h"
+
 #include "GameInstance.h"
 #include "Collision.h"
 
@@ -40,6 +42,9 @@ HRESULT CLevel_GamePlay::Initialize()
 		return E_FAIL;
 
 	if (FAILED(Ready_Layer_Monster(TEXT("Layer_Monster"))))
+		return E_FAIL;
+
+	if (FAILED(Ready_Layer_Boss(TEXT("Layer_Boss"))))
 		return E_FAIL;
 
 	return S_OK;
@@ -97,8 +102,8 @@ HRESULT CLevel_GamePlay::Ready_Layer_Player(const wstring_t& strLayerTag, const 
 		ETOUI(LEVEL::GAMEPLAY), strLayerTag, nullptr, &pPlayerObject)))
 		return E_FAIL;
 
-	m_pPlayer = dynamic_pointer_cast<CPlayer>(pPlayerObject);
-	m_pPlayer->Set_CollisionCom(m_pCollision);
+	if (m_pCollision)
+		dynamic_pointer_cast<CPlayer>(pPlayerObject)->Set_CollisionCom(m_pCollision);
 
 	*ppOutPlayerWorldMatrix = pPlayerObject->Get_Transform()->Get_WorldMatrixPtr();
 	return S_OK;
@@ -347,6 +352,37 @@ HRESULT CLevel_GamePlay::Ready_Layer_Monster(const wstring_t& strLayerTag)
 			fclose(fp);
 			return E_FAIL;
 		}
+	}
+
+	fclose(fp);
+	return S_OK;
+}
+
+HRESULT CLevel_GamePlay::Ready_Layer_Boss(const wstring_t& strLayerTag)
+{
+	FILE* fp = nullptr;
+	fopen_s(&fp, "../Bin/Data/Asylum_Demon_Placements.dat", "rb");
+	if (!fp)
+		return S_OK;
+
+	uint32_t iCount = 0;
+	fread(&iCount, sizeof(uint32_t), 1, fp);
+
+	for (uint32_t i = 0; i < iCount; ++i)
+	{
+		CAsylum_Demon::ASYLUMDEMON_DESC desc{};
+		fread(&desc, sizeof(CAsylum_Demon::ASYLUMDEMON_DESC), 1, fp);
+
+		shared_ptr<CGameObject> pObj;
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Asylum_Demon"),
+			ETOUI(LEVEL::GAMEPLAY), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp);
+			return E_FAIL;
+		}
+
+		if (m_pCollision)
+			dynamic_pointer_cast<CAsylum_Demon>(pObj)->Set_CollisionCom(m_pCollision);
 	}
 
 	fclose(fp);

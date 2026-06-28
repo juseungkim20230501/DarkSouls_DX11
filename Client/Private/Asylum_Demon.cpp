@@ -1,5 +1,6 @@
 #include "Asylum_Demon.h"
 #include "GameInstance.h"
+#include "Collision.h"
 
 CAsylum_Demon::CAsylum_Demon(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CGameObject{ pDevice, pContext }
@@ -10,6 +11,7 @@ CAsylum_Demon::~CAsylum_Demon()
 {
 }
 
+#ifdef _DEBUG
 uint32_t CAsylum_Demon::Get_NumAnimations() const
 {
 	return m_pModelCom->Get_NumAnimations();
@@ -29,6 +31,7 @@ void CAsylum_Demon::Set_AnimationIndex(uint32_t iAnimIndex)
 {
 	m_pModelCom->Set_Animation(iAnimIndex, true);
 }
+#endif // _DEBUG
 
 HRESULT CAsylum_Demon::Initialize_Prototype()
 {
@@ -65,12 +68,37 @@ void CAsylum_Demon::Priority_Update(f32_t fTimeDelta)
 
 void CAsylum_Demon::Update(f32_t fTimeDelta)
 {
+	if (CGameInstance::Get().Get_DIKeyState(DIK_8) & 0x80)
+	{
+		m_eState = ASYLUM_DEMON_STATE::FALL;
+		m_pModelCom->Set_Animation(ETOUI(ASYLUM_DEMON_STATE::FALL));
+	}
+
 	vector_t vRootMotionDelta{};
 	if (true == m_pModelCom->Play_Animation(fTimeDelta, &vRootMotionDelta))
 		int a = 10;
 
+	vector_t vWorldRootMotionDelta = XMVector3TransformNormal(vRootMotionDelta, XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()));
 	vector_t vPos = m_pTransformCom->Get_State(STATE::POSITION);
-	m_pTransformCom->Set_State(STATE::POSITION, vPos + vRootMotionDelta);
+	m_pTransformCom->Set_State(STATE::POSITION, vPos + vWorldRootMotionDelta);
+
+	if (m_pCollisionCom)
+		Update_Ground();
+}
+
+void CAsylum_Demon::Update_Ground()
+{
+	constexpr f32_t fStepHeight = 0.5f;
+
+	vector_t vPos = m_pTransformCom->Get_State(STATE::POSITION);
+	vector_t vGroundCheckOrigin = vPos + XMVectorSet(0.f, fStepHeight, 0.f, 0.f);
+	f32_t    fGroundHitDistance = {};
+
+	if (m_pCollisionCom->Raycast(vGroundCheckOrigin, XMVectorSet(0.f, -1.f, 0.f, 0.f), 2.f * fStepHeight + 0.01f, &fGroundHitDistance))
+	{
+		vector_t vGroundPos = vGroundCheckOrigin - XMVectorSet(0.f, fGroundHitDistance, 0.f, 0.f);
+		m_pTransformCom->Set_State(STATE::POSITION, vGroundPos);
+	}
 }
 
 void CAsylum_Demon::Late_Update(f32_t fTimeDelta)
