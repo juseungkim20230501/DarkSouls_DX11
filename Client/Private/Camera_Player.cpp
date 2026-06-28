@@ -22,9 +22,15 @@ HRESULT CCamera_Player::Initialize(void* pArg)
 	m_pPlayerWorldMatrix = pDesc->pPlayerWorldMatrix;
 	m_fDistance = pDesc->fDistance;
 	m_fHeight = pDesc->fHeight;
+	m_fRotationPerSec = XMConvertToRadians(pDesc->fRotationPerSec);
 
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
+
+	// 초기 LookAt 결과에서 yaw/pitch 추출
+	vector_t vLook = XMVector3Normalize(m_pTransformCom->Get_State(STATE::LOOK));
+	m_fYaw   = atan2f(XMVectorGetX(vLook), XMVectorGetZ(vLook));
+	m_fPitch = -asinf(XMVectorGetY(vLook));
 
 	return S_OK;
 }
@@ -35,17 +41,24 @@ void CCamera_Player::Priority_Update(f32_t fTimeDelta)
 
 void CCamera_Player::Update(f32_t fTimeDelta)
 {
-	int32_t iMouseMove{};
+	if (int32_t iMouseX = CGameInstance::Get().Get_DIMouseMove(DIMM::X))
+		m_fYaw += m_fRotationPerSec * m_fMouseSensor * iMouseX * fTimeDelta;
 
-	if (iMouseMove = CGameInstance::Get().Get_DIMouseMove(DIMM::X))
-		m_pTransformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), m_fMouseSensor * iMouseMove * fTimeDelta);
+	if (int32_t iMouseY = CGameInstance::Get().Get_DIMouseMove(DIMM::Y))
+		m_fPitch += m_fRotationPerSec * m_fMouseSensor * iMouseY * fTimeDelta;
 
-	if (iMouseMove = CGameInstance::Get().Get_DIMouseMove(DIMM::Y))
-		m_pTransformCom->Turn(m_pTransformCom->Get_State(STATE::RIGHT), m_fMouseSensor * iMouseMove * fTimeDelta);
+	constexpr f32_t fPitchLimit = XMConvertToRadians(60.f);
+	if (m_fPitch >  fPitchLimit) m_fPitch =  fPitchLimit;
+	if (m_fPitch < -fPitchLimit) m_fPitch = -fPitchLimit;
+
+	// 매 프레임 처음부터 재구성 → 누적 오차/기저 벡터 오염 없음
+	matrix_t mRot = XMMatrixRotationX(m_fPitch) * XMMatrixRotationY(m_fYaw);
+	m_pTransformCom->Set_State(STATE::RIGHT, mRot.r[0]);
+	m_pTransformCom->Set_State(STATE::UP,    mRot.r[1]);
+	m_pTransformCom->Set_State(STATE::LOOK,  mRot.r[2]);
 
 	vector_t vPivot = XMLoadFloat4x4(m_pPlayerWorldMatrix).r[ETOUI(STATE::POSITION)] + XMVectorSet(0.f, m_fHeight, 0.f, 0.f);
-	vector_t vLook = XMVector3Normalize(m_pTransformCom->Get_State(STATE::LOOK));
-
+	vector_t vLook  = XMVector3Normalize(m_pTransformCom->Get_State(STATE::LOOK));
 	m_pTransformCom->Set_State(STATE::POSITION, vPivot - vLook * m_fDistance);
 
 	__super::Update_PipeLine();

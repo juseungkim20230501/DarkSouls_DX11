@@ -35,6 +35,9 @@ private:
 	const float4x4_t* m_pPlayerWorldMatrix = { nullptr };
 	f32_t m_fDistance = {};
 	f32_t m_fHeight = {};
+	f32_t m_fRotationPerSec = {};
+	f32_t m_fYaw = {};
+	f32_t m_fPitch = {};
 
 public:
 	static unique_ptr<CCamera_Player> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
