@@ -48,22 +48,7 @@ void CHead_Player::Update(f32_t fTimeDelta)
 	if (true == m_pModelCom->Play_Animation(fTimeDelta, &vRootMotionDelta))
 		int a = 10;
 
-	vector_t vPos = m_pTransformCom->Get_State(STATE::POSITION);
-	m_pTransformCom->Set_State(STATE::POSITION, vPos + vRootMotionDelta);
-
-	if (*m_pParentState & CPlayer::PLAYER_STATE::WALK_FORWARD)
-		m_pModelCom->Set_Animation(0, true);
-	if (*m_pParentState & CPlayer::PLAYER_STATE::WALK_BACKWARD)
-		m_pModelCom->Set_Animation(1, true);
-	if (*m_pParentState & CPlayer::PLAYER_STATE::WALK_LEFT)
-		m_pModelCom->Set_Animation(2, true);
-	if (*m_pParentState & CPlayer::PLAYER_STATE::WALK_RIGHT)
-		m_pModelCom->Set_Animation(3, true);
-
-	//if (*m_pParentState & CPlayer::PLAYER_STATE::IDLE)
-	//	m_pModelCom->Set_Animation(3, true);
-	//if (*m_pParentState & CPlayer::PLAYER_STATE::WALK)
-	//	m_pModelCom->Set_Animation(4, true);
+	m_pModelCom->Set_Animation(*m_pParentState, CPlayer::Is_Loop_State(static_cast<CPlayer::PLAYER_STATE>(*m_pParentState)));
 
 	__super::Update_CombinedWorldMatrix(XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()));
 }

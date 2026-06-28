@@ -45,25 +45,11 @@ void CLeg_Player::Priority_Update(f32_t fTimeDelta)
 void CLeg_Player::Update(f32_t fTimeDelta)
 {
 	vector_t vRootMotionDelta{};
-	if (true == m_pModelCom->Play_Animation(fTimeDelta, &vRootMotionDelta))
-		int a = 10;
+	m_pModelCom->Play_Animation(fTimeDelta, &vRootMotionDelta);
 
-	vector_t vPos = m_pTransformCom->Get_State(STATE::POSITION);
-	m_pTransformCom->Set_State(STATE::POSITION, vPos + vRootMotionDelta);
+	XMStoreFloat4(&m_vRootMotionDelta, vRootMotionDelta);
 
-	if (*m_pParentState & CPlayer::PLAYER_STATE::WALK_FORWARD)
-		m_pModelCom->Set_Animation(0, true);
-	if (*m_pParentState & CPlayer::PLAYER_STATE::WALK_BACKWARD)
-		m_pModelCom->Set_Animation(1, true);
-	if (*m_pParentState & CPlayer::PLAYER_STATE::WALK_LEFT)
-		m_pModelCom->Set_Animation(2, true);
-	if (*m_pParentState & CPlayer::PLAYER_STATE::WALK_RIGHT)
-		m_pModelCom->Set_Animation(3, true);
-
-	//if (*m_pParentState & CPlayer::PLAYER_STATE::IDLE)
-	//	m_pModelCom->Set_Animation(3, true);
-	//if (*m_pParentState & CPlayer::PLAYER_STATE::WALK)
-	//	m_pModelCom->Set_Animation(4, true);
+	m_pModelCom->Set_Animation(*m_pParentState, CPlayer::Is_Loop_State(static_cast<CPlayer::PLAYER_STATE>(*m_pParentState)));
 
 	__super::Update_CombinedWorldMatrix(XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()));
 }
@@ -71,6 +57,11 @@ void CLeg_Player::Update(f32_t fTimeDelta)
 void CLeg_Player::Late_Update(f32_t fTimeDelta)
 {
 	CGameInstance::Get().Add_RenderObject(RENDERGROUP::NONBLEND, static_pointer_cast<CGameObject>(shared_from_this()));
+}
+
+f32_t CLeg_Player::Get_Animation_Progress() const
+{
+	return m_pModelCom->Get_CurrentAnimProgress();
 }
 
 HRESULT CLeg_Player::Render()

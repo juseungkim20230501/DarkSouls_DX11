@@ -32,10 +32,15 @@ public:
 	virtual void Late_Update(f32_t fTimeDelta) override;
 	virtual HRESULT Render() override;
 
+public:
+	vector_t Get_RootMotionDelta() const { return XMLoadFloat4(&m_vRootMotionDelta); }
+	f32_t Get_Animation_Progress() const;
+
 private:
 	shared_ptr<CShader>	m_pShaderCom = { nullptr };
 	shared_ptr<CModel> m_pModelCom = { nullptr };
 	const uint32_t* m_pParentState = { nullptr };
+	float4_t m_vRootMotionDelta = {};
 
 private:
 	HRESULT Ready_Components();

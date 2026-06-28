@@ -32,6 +32,9 @@ public:
 	virtual void Late_Update(f32_t fTimeDelta) override;
 	virtual HRESULT Render() override;
 
+public:
+	f32_t Get_Animation_Progress() const;
+
 private:
 	shared_ptr<CShader>	m_pShaderCom = { nullptr };
 	shared_ptr<CModel> m_pModelCom = { nullptr };

@@ -25,6 +25,10 @@ public:
 	virtual ~CBody_Player();
 
 public:
+	uint32_t      Get_NumAnimations() const;
+	const char_t* Get_AnimationName(uint32_t iAnimIndex) const;
+
+public:
 	virtual HRESULT Initialize_Prototype() override;
 	virtual HRESULT Initialize(void* pArg) override;
 	virtual void Priority_Update(f32_t fTimeDelta) override;
