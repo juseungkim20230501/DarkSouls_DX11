@@ -4,12 +4,15 @@
 
 #include "Camera_Free.h"
 #include "Map.h"
+#include "Breakable_Wall.h"
 
 #undef new
 #include "imgui.h"
 #include "imgui_impl_dx11.h"
 #include "imgui_impl_win32.h"
+#ifdef _DEBUG
 #define new DBG_NEW
+#endif
 
 CLevel_Tool::CLevel_Tool(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CLevel { pDevice, pContext }
@@ -35,6 +38,9 @@ HRESULT CLevel_Tool::Initialize()
 		return E_FAIL;
 
 	if (FAILED(Ready_Layer_Map(TEXT("Layer_Map"))))
+		return E_FAIL;
+
+	if (FAILED(Ready_Layer_Object(TEXT("Layer_Object"))))
 		return E_FAIL;
 
 	if (FAILED(Ready_Layer_Monster(TEXT("Layer_Monster"))))
@@ -138,6 +144,61 @@ HRESULT CLevel_Tool::Ready_Layer_BackGround(const wstring_t& strLayerTag)
 
 HRESULT CLevel_Tool::Ready_Layer_Object(const wstring_t& strLayerTag)
 {
+	FILE* fp = nullptr;
+	fopen_s(&fp, "../Bin/Data/Breakable_Floor_Placements.dat", "rb");
+	if (!fp)
+		return S_OK;
+
+	uint32_t iCount = 0;
+	fread(&iCount, sizeof(uint32_t), 1, fp);
+
+	for (uint32_t i = 0; i < iCount; ++i)
+	{
+		CBreakable_Floor::BREAKABLEFLOOR_DESC desc{};
+		fread(&desc, sizeof(CBreakable_Floor::BREAKABLEFLOOR_DESC), 1, fp);
+
+		shared_ptr<CGameObject> pObj{};
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(
+			ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Breakable_Floor"),
+			ETOUI(LEVEL::TOOL), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp);
+			return E_FAIL;
+		}
+
+		m_PlacedBreakableFloor.push_back(desc);
+		m_PlacedBreakableFloorObjects.push_back(dynamic_pointer_cast<CBreakable_Floor>(pObj));
+	}
+
+	fclose(fp);
+
+	FILE* fp2 = nullptr;
+	fopen_s(&fp2, "../Bin/Data/Breakable_Wall_Placements.dat", "rb");
+	if (!fp2)
+		return S_OK;
+
+	uint32_t iWallCount = 0;
+	fread(&iWallCount, sizeof(uint32_t), 1, fp2);
+
+	for (uint32_t i = 0; i < iWallCount; ++i)
+	{
+		CBreakable_Wall::BREAKABLEWALL_DESC desc{};
+		fread(&desc, sizeof(CBreakable_Wall::BREAKABLEWALL_DESC), 1, fp2);
+
+		shared_ptr<CGameObject> pObj{};
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(
+			ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Breakable_Wall"),
+			ETOUI(LEVEL::TOOL), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp2);
+			return E_FAIL;
+		}
+
+		m_PlacedBreakableWall.push_back(desc);
+		m_PlacedBreakableWallObjects.push_back(dynamic_pointer_cast<CBreakable_Wall>(pObj));
+	}
+
+	fclose(fp2);
 	return S_OK;
 }
 
@@ -453,6 +514,170 @@ void CLevel_Tool::Render_Panel_Spawn()
 			ImGui::EndTabItem();
 		}
 
+		if (ImGui::BeginTabItem("Breakable Floor"))
+			{
+				ImGui::DragFloat3("Position##new", &m_InputBreakableFloorDesc.vPosition.x, 0.1f);
+				ImGui::SliderFloat("Rotation##new", &m_InputBreakableFloorDesc.fRotation, 0.f, 359.f);
+				ImGui::DragFloat3("Scale##new", &m_InputBreakableFloorDesc.vScale.x, 0.01f, 0.01f, 100.f);
+
+				if (ImGui::Button("Add"))
+				{
+					shared_ptr<CGameObject> pObj;
+					CGameInstance::Get().Add_GameObject_to_Layer(
+						ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Breakable_Floor"),
+						ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), &m_InputBreakableFloorDesc, &pObj);
+
+					if (pObj)
+					{
+						m_PlacedBreakableFloor.push_back(m_InputBreakableFloorDesc);
+						m_PlacedBreakableFloorObjects.push_back(dynamic_pointer_cast<CBreakable_Floor>(pObj));
+						m_iSelectedBreakableFloor = static_cast<int32_t>(m_PlacedBreakableFloor.size()) - 1;
+					}
+				}
+
+				ImGui::Separator();
+				ImGui::Text("Placed : %d", static_cast<int32_t>(m_PlacedBreakableFloor.size()));
+
+				for (int32_t i = 0; i < static_cast<int32_t>(m_PlacedBreakableFloor.size()); ++i)
+				{
+					const auto& p = m_PlacedBreakableFloor[i];
+					char label[64];
+					sprintf_s(label, "[%d] (%.1f, %.1f, %.1f)", i,
+						p.vPosition.x, p.vPosition.y, p.vPosition.z);
+
+					if (ImGui::Selectable(label, m_iSelectedBreakableFloor == i))
+						m_iSelectedBreakableFloor = i;
+				}
+
+				if (m_iSelectedBreakableFloor >= 0 && m_iSelectedBreakableFloor < static_cast<int32_t>(m_PlacedBreakableFloor.size()))
+				{
+					ImGui::Separator();
+					ImGui::Text("== Transform ==");
+
+					auto& desc = m_PlacedBreakableFloor[m_iSelectedBreakableFloor];
+					auto  pBreakableFloor = m_PlacedBreakableFloorObjects[m_iSelectedBreakableFloor];
+					bool  bDirty = false;
+
+					bDirty |= ImGui::DragFloat3("Position##edit", &desc.vPosition.x, 0.1f);
+					bDirty |= ImGui::SliderFloat("Rotation##edit", &desc.fRotation, 0.f, 359.f);
+					bDirty |= ImGui::DragFloat3("Scale##edit", &desc.vScale.x, 0.01f, 0.01f, 100.f);
+
+					if (bDirty && pBreakableFloor)
+						Apply_Transform(pBreakableFloor, desc);
+
+					ImGui::Separator();
+					if (ImGui::Button("Delete##BreakableFllor"))
+					{
+						if (pBreakableFloor)
+							CGameInstance::Get().Remove_GameObject_from_Layer(ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), pBreakableFloor);
+
+						m_PlacedBreakableFloor.erase(m_PlacedBreakableFloor.begin() + m_iSelectedBreakableFloor);
+						m_PlacedBreakableFloorObjects.erase(m_PlacedBreakableFloorObjects.begin() + m_iSelectedBreakableFloor);
+						m_iSelectedBreakableFloor = -1;
+					}
+				}
+
+				ImGui::Separator();
+				if (ImGui::Button("Save##BreakableFloor"))
+				{
+					CreateDirectoryA("../Bin/Data", nullptr);
+
+					FILE* fp = nullptr;
+					fopen_s(&fp, "../Bin/Data/Breakable_Floor_Placements.dat", "wb");
+					if (fp)
+					{
+						uint32_t iCount = static_cast<uint32_t>(m_PlacedBreakableFloor.size());
+						fwrite(&iCount, sizeof(uint32_t), 1, fp);
+						fwrite(m_PlacedBreakableFloor.data(), sizeof(CBreakable_Floor::BREAKABLEFLOOR_DESC), iCount, fp);
+						fclose(fp);
+					}
+				}
+
+				ImGui::EndTabItem();
+		}
+
+		if (ImGui::BeginTabItem("Breakable Wall"))
+		{
+			ImGui::DragFloat3("Position##new", &m_InputBreakableWallDesc.vPosition.x, 0.1f);
+			ImGui::SliderFloat("Rotation##new", &m_InputBreakableWallDesc.fRotation, 0.f, 359.f);
+			ImGui::DragFloat3("Scale##new", &m_InputBreakableWallDesc.vScale.x, 0.01f, 0.01f, 100.f);
+
+			if (ImGui::Button("Add"))
+			{
+				shared_ptr<CGameObject> pObj;
+				CGameInstance::Get().Add_GameObject_to_Layer(
+					ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Breakable_Wall"),
+					ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), &m_InputBreakableWallDesc, &pObj);
+
+				if (pObj)
+				{
+					m_PlacedBreakableWall.push_back(m_InputBreakableWallDesc);
+					m_PlacedBreakableWallObjects.push_back(dynamic_pointer_cast<CBreakable_Wall>(pObj));
+					m_iSelectedBreakableWall = static_cast<int32_t>(m_PlacedBreakableWall.size()) - 1;
+				}
+			}
+
+			ImGui::Separator();
+			ImGui::Text("Placed : %d", static_cast<int32_t>(m_PlacedBreakableWall.size()));
+
+			for (int32_t i = 0; i < static_cast<int32_t>(m_PlacedBreakableWall.size()); ++i)
+			{
+				const auto& p = m_PlacedBreakableWall[i];
+				char label[64];
+				sprintf_s(label, "[%d] (%.1f, %.1f, %.1f)", i,
+					p.vPosition.x, p.vPosition.y, p.vPosition.z);
+
+				if (ImGui::Selectable(label, m_iSelectedBreakableWall == i))
+					m_iSelectedBreakableWall = i;
+			}
+
+			if (m_iSelectedBreakableWall >= 0 && m_iSelectedBreakableWall < static_cast<int32_t>(m_PlacedBreakableWall.size()))
+			{
+				ImGui::Separator();
+				ImGui::Text("== Transform ==");
+
+				auto& desc       = m_PlacedBreakableWall[m_iSelectedBreakableWall];
+				auto  pWall      = m_PlacedBreakableWallObjects[m_iSelectedBreakableWall];
+				bool  bDirty     = false;
+
+				bDirty |= ImGui::DragFloat3("Position##edit", &desc.vPosition.x, 0.1f);
+				bDirty |= ImGui::SliderFloat("Rotation##edit", &desc.fRotation, 0.f, 359.f);
+				bDirty |= ImGui::DragFloat3("Scale##edit", &desc.vScale.x, 0.01f, 0.01f, 100.f);
+
+				if (bDirty && pWall)
+					Apply_Transform(pWall, desc);
+
+				ImGui::Separator();
+				if (ImGui::Button("Delete##BreakableWall"))
+				{
+					if (pWall)
+						CGameInstance::Get().Remove_GameObject_from_Layer(ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), pWall);
+
+					m_PlacedBreakableWall.erase(m_PlacedBreakableWall.begin() + m_iSelectedBreakableWall);
+					m_PlacedBreakableWallObjects.erase(m_PlacedBreakableWallObjects.begin() + m_iSelectedBreakableWall);
+					m_iSelectedBreakableWall = -1;
+				}
+			}
+
+			ImGui::Separator();
+			if (ImGui::Button("Save##BreakableWall"))
+			{
+				CreateDirectoryA("../Bin/Data", nullptr);
+
+				FILE* fp = nullptr;
+				fopen_s(&fp, "../Bin/Data/Breakable_Wall_Placements.dat", "wb");
+				if (fp)
+				{
+					uint32_t iCount = static_cast<uint32_t>(m_PlacedBreakableWall.size());
+					fwrite(&iCount, sizeof(uint32_t), 1, fp);
+					fwrite(m_PlacedBreakableWall.data(), sizeof(CBreakable_Wall::BREAKABLEWALL_DESC), iCount, fp);
+					fclose(fp);
+				}
+			}
+
+			ImGui::EndTabItem();
+		}
+
 		ImGui::EndTabBar();
 	}
 
@@ -471,6 +696,24 @@ void CLevel_Tool::Apply_Transform(shared_ptr<CHollow> pHollow, const CHollow::HO
 void CLevel_Tool::Apply_Transform(shared_ptr<CAsylum_Demon> pAsylumDemon, const CAsylum_Demon::ASYLUMDEMON_DESC& desc)
 {
 	auto pTransform = pAsylumDemon->Get_Transform();
+	pTransform->Scale(desc.vScale.x, desc.vScale.y, desc.vScale.z);
+	pTransform->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), desc.fRotation);
+	pTransform->Set_State(STATE::POSITION,
+		XMVectorSet(desc.vPosition.x, desc.vPosition.y, desc.vPosition.z, 1.f));
+}
+
+void CLevel_Tool::Apply_Transform(shared_ptr<CBreakable_Floor> pBreakableFloor, const CBreakable_Floor::BREAKABLEFLOOR_DESC& desc)
+{
+	auto pTransform = pBreakableFloor->Get_Transform();
+	pTransform->Scale(desc.vScale.x, desc.vScale.y, desc.vScale.z);
+	pTransform->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), desc.fRotation);
+	pTransform->Set_State(STATE::POSITION,
+		XMVectorSet(desc.vPosition.x, desc.vPosition.y, desc.vPosition.z, 1.f));
+}
+
+void CLevel_Tool::Apply_Transform(shared_ptr<CBreakable_Wall> pBreakableWall, const CBreakable_Wall::BREAKABLEWALL_DESC& desc)
+{
+	auto pTransform = pBreakableWall->Get_Transform();
 	pTransform->Scale(desc.vScale.x, desc.vScale.y, desc.vScale.z);
 	pTransform->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), desc.fRotation);
 	pTransform->Set_State(STATE::POSITION,

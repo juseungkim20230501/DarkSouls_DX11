@@ -67,11 +67,6 @@ HRESULT CMainApp::Ready_Prototype_For_Static()
         CVIBuffer_Rect::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
-    /* For. Prototype_Component_Texture_Cursor */
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::STATIC), TEXT("Prototype_Component_Texture_Cursor"),
-        CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/UI/Cursor.png"), 1))))
-        return E_FAIL;
-
     return S_OK;
 }
 

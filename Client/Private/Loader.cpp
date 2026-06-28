@@ -1,6 +1,8 @@
 #include "Loader.h"
 
 #include "Map.h"
+#include "Breakable_Floor.h"
+#include "Breakable_Wall.h"
 #include "Button.h"
 #include "Terrain.h"
 #include "BackGround.h"
@@ -395,6 +397,16 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
         CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m9999B1A18.bin", PreTransformMatrix))))
         return E_FAIL;
 
+    /* For. Prototype_Component_Model_o8510*/
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_o8510"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Object/o8510.bin", PreTransformMatrix))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_Model_o8520*/
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_o8520"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Object/o8520.bin", PreTransformMatrix))))
+        return E_FAIL;
+
 
     lstrcpy(m_szLoadingText, TEXT("Shader Loading..."));
 
@@ -412,6 +424,12 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
     /* For.Prototype_Component_Navigation */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Navigation"),
         CNavigation::Create(m_pDevice, m_pContext, "../Bin/Data/NavMesh.dat", PreTransformMatrix))))
+        return E_FAIL;
+
+    lstrcpy(m_szLoadingText, TEXT("Collision Loading..."));
+    /* For.Prototype_Component_Collision */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collision"),
+        CCollision::Create(m_pDevice, m_pContext, "../Bin/Data/Collision.dat", PreTransformMatrix))))
         return E_FAIL;
 
     lstrcpy(m_szLoadingText, TEXT("Prototype Loading..."));
@@ -468,6 +486,16 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
     /* For. Prototype_GameObject_Weapon */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Weapon"),
         CWeapon::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Porototype_GameObject_Breakable_Floor */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Breakable_Floor"),
+        CBreakable_Floor::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Porototype_GameObject_Breakable_Wall */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Breakable_Wall"),
+        CBreakable_Wall::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     lstrcpy(m_szLoadingText, TEXT("Loading Complete"));
@@ -625,6 +653,16 @@ HRESULT CLoader::Ready_For_Level_Tool()
         CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m9999B1A18.bin", PreTransformMatrix))))
         return E_FAIL;
 
+    /* For. Prototype_Component_Model_o8510*/
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_o8510"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Object/o8510.bin", PreTransformMatrix))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_Model_o8520*/
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_o8520"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Object/o8520.bin", PreTransformMatrix))))
+        return E_FAIL;
+
     /* For. Prototype_Component_VIBuffer_Rect */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::TOOL), TEXT("Prototype_Component_VIBuffer_Rect"),
         CVIBuffer_Rect::Create(m_pDevice, m_pContext))))
@@ -656,6 +694,41 @@ HRESULT CLoader::Ready_For_Level_Tool()
         CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Asylum Demon/c2232.bin", PreTransformMatrix))))
         return E_FAIL;
 
+    /* For. Prototype_Component_Model_Body_Player */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Body_Player"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Player/BD_A_9500.bin", PreTransformMatrix))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_Model_Head_Player */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Head_Player"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Player/HD_A_9500.bin", PreTransformMatrix))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_Model_Arm_Player */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Arm_Player"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Player/AM_A_9500.bin", PreTransformMatrix))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_Model_Leg_Player */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Leg_Player"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Player/LG_M_9500.bin", PreTransformMatrix))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_Model_Weapon_Straight_Sword_Hilt */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Weapon_Straight_Sword_Hilt"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Weapon/WP_A_0272.bin", PreTransformMatrix))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_Navigation */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Navigation"),
+        CNavigation::Create(m_pDevice, m_pContext, "../Bin/Data/NavMesh.dat", PreTransformMatrix))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_Collision */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collision"),
+        CCollision::Create(m_pDevice, m_pContext, "../Bin/Data/Collision.dat", PreTransformMatrix))))
+        return E_FAIL;
+
     lstrcpy(m_szLoadingText, TEXT("Prototype Loading..."));
     /* For. Prototype_GameObject_Camera_Free */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::TOOL), TEXT("Prototype_GameObject_Camera_Free"),
@@ -685,6 +758,46 @@ HRESULT CLoader::Ready_For_Level_Tool()
     /* For. Prototype_GameObject_Asylum_Demon */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Asylum_Demon"),
         CAsylum_Demon::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For.Prototype_GameObject_Player */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Player"),
+        CPlayer::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For.Prototype_GameObject_Body_Player */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Body_Player"),
+        CBody_Player::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For.Prototype_GameObject_Head_Player */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Head_Player"),
+        CHead_Player::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For.Prototype_GameObject_Arm_Player */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Arm_Player"),
+        CArm_Player::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For.Prototype_GameObject_Leg_Player */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Leg_Player"),
+        CLeg_Player::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_Weapon */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Weapon"),
+        CWeapon::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Porototype_GameObject_Breakable_Floor */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Breakable_Floor"),
+        CBreakable_Floor::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Porototype_GameObject_Breakable_Floor */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Breakable_Wall"),
+        CBreakable_Wall::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     lstrcpy(m_szLoadingText, TEXT("Loading Complete"));

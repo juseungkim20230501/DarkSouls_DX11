@@ -5,6 +5,8 @@
 
 #include "Hollow.h"
 #include "Asylum_Demon.h"
+#include "Breakable_Floor.h"
+#include "Breakable_Wall.h"
 
 NS_BEGIN(Client)
 
@@ -37,10 +39,24 @@ private:
 	int32_t                         m_iSelectedAsylumDemon = { -1 };
 	CAsylum_Demon::ASYLUMDEMON_DESC            m_InputAsylumDemonDesc = {};
 
+	/* For. Object_Breakable_Floor */
+	vector<CBreakable_Floor::BREAKABLEFLOOR_DESC> m_PlacedBreakableFloor;
+	vector<shared_ptr<CBreakable_Floor>> m_PlacedBreakableFloorObjects;
+	int32_t								m_iSelectedBreakableFloor = { -1 };
+	CBreakable_Floor::BREAKABLEFLOOR_DESC	m_InputBreakableFloorDesc = {};
+
+	/* For. Object_Breakable_Wall */
+	vector<CBreakable_Wall::BREAKABLEWALL_DESC> m_PlacedBreakableWall;
+	vector<shared_ptr<CBreakable_Wall>>         m_PlacedBreakableWallObjects;
+	int32_t                                     m_iSelectedBreakableWall = { -1 };
+	CBreakable_Wall::BREAKABLEWALL_DESC         m_InputBreakableWallDesc = {};
+
 private:
 	void Render_Panel_Spawn();
 	void Apply_Transform(shared_ptr<CHollow> pHollow, const CHollow::HOLLOW_DESC& desc);
 	void Apply_Transform(shared_ptr<CAsylum_Demon> pAsylumDemon, const CAsylum_Demon::ASYLUMDEMON_DESC& desc);
+	void Apply_Transform(shared_ptr<CBreakable_Floor> pBreakableFloor, const CBreakable_Floor::BREAKABLEFLOOR_DESC& desc);
+	void Apply_Transform(shared_ptr<CBreakable_Wall> pBreakableWall, const CBreakable_Wall::BREAKABLEWALL_DESC& desc);
 
 private:
 	HRESULT Ready_Layer_Camera(const wstring_t& strLayerTag);
