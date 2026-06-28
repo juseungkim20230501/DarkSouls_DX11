@@ -35,6 +35,9 @@ public:
 #endif
 
 private:
+	static constexpr int32_t				iMaxSearchCells = 32;
+
+private:
 	vector<shared_ptr<class CCell>>			m_Cells;
 	int32_t									m_iCurrentCellIndex = { -1 };
 

@@ -13,11 +13,32 @@ public:
 	~CCell();
 
 public:
+	vector_t Get_Center() {
+		vector_t		vCenter = {};
+		for (size_t i = 0; i < 3; i++)
+			vCenter += XMLoadFloat3(&m_vPoints[i]);
+
+		return XMVectorSetW(vCenter / 3.f, 1.f);
+	}
+	uint32_t Get_Flag() const { return m_iFlag; }
+	vector_t Get_Point(POINT ePoint)
+	{
+		return XMLoadFloat3(&m_vPoints[ETOUI(ePoint)]);
+	}
+	void Set_Neighbor(LINE eLine, shared_ptr<CCell> pNeighbor)
+	{
+		m_iNeighborIndices[ETOUI(eLine)] = pNeighbor->m_iIndex;
+	}
+	int32_t Get_NeighborIndex(LINE eLine) const
+	{
+		return m_iNeighborIndices[ETOUI(eLine)];
+	}
+
+public:
 	HRESULT Initialize(const float3_t* pPoints, int32_t iIndex, uint32_t iFlag = 0);
 	bool_t isIn(fvector_t vResultPos, int32_t* pNeighborIndex);
 	bool_t Compare_Points(fvector_t vSourPoint, fvector_t vDestPoint);
 	f32_t Compute_Height(fvector_t vPosition);
-	uint32_t Get_Flag() const { return m_iFlag; }
 
 #ifdef _DEBUG
 	HRESULT Render();

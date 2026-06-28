@@ -15,10 +15,10 @@ HRESULT CVIBuffer_Cell::Initialize_Prototype(const float3_t* pPoints)
 	m_iVertexStride = sizeof(VTXPOS);
 	m_iNumVertices = 3;
 	m_iIndexStride = 2;
-	m_iNumIndices = 4;
+	m_iNumIndices = 3;
 	m_iNumVertexBuffers = 1;
 	m_eIndexFormat = DXGI_FORMAT_R16_UINT;
-	m_ePrimitiveTopology = D3D_PRIMITIVE_TOPOLOGY_LINESTRIP;
+	m_ePrimitiveTopology = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
 
 #pragma endregion
 
@@ -56,7 +56,6 @@ HRESULT CVIBuffer_Cell::Initialize_Prototype(const float3_t* pPoints)
 	pIndices[0] = 0;
 	pIndices[1] = 1;
 	pIndices[2] = 2;
-	pIndices[3] = 0;
 
 	D3D11_SUBRESOURCE_DATA			IndexInitialData{};
 	IndexInitialData.pSysMem = pIndices.get();

@@ -18,7 +18,8 @@ HRESULT CCell::Initialize(const float3_t* pPoints, int32_t iIndex, uint32_t iFla
 {
 	memcpy(m_vPoints, pPoints, sizeof(float3_t) * ETOUI(POINT::END));
 
-	XMPlaneFromPoints(XMLoadFloat3(&m_vPoints[ETOUI(POINT::A)]), XMLoadFloat3(&m_vPoints[ETOUI(POINT::B)]), XMLoadFloat3(&m_vPoints[ETOUI(POINT::C)]));
+	XMStoreFloat4(&m_vPlane,
+		XMPlaneFromPoints(XMLoadFloat3(&m_vPoints[ETOUI(POINT::A)]), XMLoadFloat3(&m_vPoints[ETOUI(POINT::B)]), XMLoadFloat3(&m_vPoints[ETOUI(POINT::C)])));
 
 	m_iIndex = iIndex;
 	m_iFlag  = iFlag;
@@ -56,39 +57,41 @@ bool_t CCell::isIn(fvector_t vResultPos, int32_t* pNeighborIndex)
 	{
 		vector_t vDir = XMVector3Normalize(vResultPos - XMLoadFloat3(&m_vPoints[i]));
 
-		if (0 < XMVectorGetX(XMVector3Dot(vDir, XMLoadFloat3(&m_vNormals[i]))))
+		if (0 > XMVectorGetX(XMVector3Dot(vDir, XMLoadFloat3(&m_vNormals[i]))))
 		{
 			*pNeighborIndex = m_iNeighborIndices[i];
 			return false;
 		}
-
-		return true;
 	}
+
+	return true;
 }
 
 bool_t CCell::Compare_Points(fvector_t vSourPoint, fvector_t vDestPoint)
 {
-	if (true == XMVector3Equal(XMLoadFloat3(&m_vPoints[ETOUI(POINT::A)]), vSourPoint))
+	static const vector_t vEpsilon = XMVectorReplicate(0.0001f);
+
+	if (true == XMVector3NearEqual(XMLoadFloat3(&m_vPoints[ETOUI(POINT::A)]), vSourPoint, vEpsilon))
 	{
-		if (true == XMVector3Equal(XMLoadFloat3(&m_vPoints[ETOUI(POINT::B)]), vDestPoint))
+		if (true == XMVector3NearEqual(XMLoadFloat3(&m_vPoints[ETOUI(POINT::B)]), vDestPoint, vEpsilon))
 			return true;
-		if (true == XMVector3Equal(XMLoadFloat3(&m_vPoints[ETOUI(POINT::C)]), vDestPoint))
+		if (true == XMVector3NearEqual(XMLoadFloat3(&m_vPoints[ETOUI(POINT::C)]), vDestPoint, vEpsilon))
 			return true;
 	}
 
-	if (true == XMVector3Equal(XMLoadFloat3(&m_vPoints[ETOUI(POINT::B)]), vSourPoint))
+	if (true == XMVector3NearEqual(XMLoadFloat3(&m_vPoints[ETOUI(POINT::B)]), vSourPoint, vEpsilon))
 	{
-		if (true == XMVector3Equal(XMLoadFloat3(&m_vPoints[ETOUI(POINT::C)]), vDestPoint))
+		if (true == XMVector3NearEqual(XMLoadFloat3(&m_vPoints[ETOUI(POINT::C)]), vDestPoint, vEpsilon))
 			return true;
-		if (true == XMVector3Equal(XMLoadFloat3(&m_vPoints[ETOUI(POINT::A)]), vDestPoint))
+		if (true == XMVector3NearEqual(XMLoadFloat3(&m_vPoints[ETOUI(POINT::A)]), vDestPoint, vEpsilon))
 			return true;
 	}
 
-	if (true == XMVector3Equal(XMLoadFloat3(&m_vPoints[ETOUI(POINT::C)]), vSourPoint))
+	if (true == XMVector3NearEqual(XMLoadFloat3(&m_vPoints[ETOUI(POINT::C)]), vSourPoint, vEpsilon))
 	{
-		if (true == XMVector3Equal(XMLoadFloat3(&m_vPoints[ETOUI(POINT::A)]), vDestPoint))
+		if (true == XMVector3NearEqual(XMLoadFloat3(&m_vPoints[ETOUI(POINT::A)]), vDestPoint, vEpsilon))
 			return true;
-		if (true == XMVector3Equal(XMLoadFloat3(&m_vPoints[ETOUI(POINT::B)]), vDestPoint))
+		if (true == XMVector3NearEqual(XMLoadFloat3(&m_vPoints[ETOUI(POINT::B)]), vDestPoint, vEpsilon))
 			return true;
 	}
 
