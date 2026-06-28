@@ -564,4 +564,66 @@ bool CModelConverter::Convert_Navigation(const char* pFBXPath, const char* pOutP
 	return true;
 }
 
+bool CModelConverter::Convert_Collision(const char* pFBXPath, const char* pOutPath)
+{
+	Assimp::Importer importer;
+	const aiScene* pScene = importer.ReadFile(pFBXPath, aiProcess_ConvertToLeftHanded | aiProcess_PreTransformVertices);
+
+	if (!pScene)
+	{
+		std::cerr << "[Converter] Failed to load FBX: " << pFBXPath << std::endl;
+		return false;
+	}
+
+	std::vector<COLLISION_TRIANGLE> triangles;
+	uint32_t iSkippedMeshes = 0;
+
+	for (uint32_t i = 0; i < pScene->mNumMeshes; ++i)
+	{
+		const aiMesh* pAIMesh = pScene->mMeshes[i];
+
+		aiString aiMatName;
+		pScene->mMaterials[pAIMesh->mMaterialIndex]->Get(AI_MATKEY_NAME, aiMatName);
+
+		// Havok 콜리전은 머티리얼 이름에 Hi(고해상도)/Lo(저해상도) 태그가 같이 들어있음. 실제 이동 충돌엔 Lo만 사용.
+		if (std::string(aiMatName.C_Str()).find("(Hi)") != std::string::npos)
+		{
+			++iSkippedMeshes;
+			continue;
+		}
+
+		for (uint32_t f = 0; f < pAIMesh->mNumFaces; ++f)
+		{
+			const aiFace& face = pAIMesh->mFaces[f];
+			if (face.mNumIndices != 3)
+				continue;
+
+			COLLISION_TRIANGLE tri{};
+			memcpy(&tri.vPointA, &pAIMesh->mVertices[face.mIndices[0]], sizeof(XMFLOAT3));
+			memcpy(&tri.vPointB, &pAIMesh->mVertices[face.mIndices[1]], sizeof(XMFLOAT3));
+			memcpy(&tri.vPointC, &pAIMesh->mVertices[face.mIndices[2]], sizeof(XMFLOAT3));
+			strcpy_s(tri.szMaterial, aiMatName.C_Str());
+
+			triangles.push_back(tri);
+		}
+	}
+
+	std::ofstream file(pOutPath, std::ios::binary);
+	if (!file.is_open())
+	{
+		std::cerr << "[Converter] Failed to open output file: " << pOutPath << std::endl;
+		return false;
+	}
+
+	uint32_t iNumTriangles = static_cast<uint32_t>(triangles.size());
+	file.write(reinterpret_cast<const char*>(&iNumTriangles), sizeof(uint32_t));
+	file.write(reinterpret_cast<const char*>(triangles.data()), sizeof(COLLISION_TRIANGLE) * iNumTriangles);
+
+	std::cout << "[Converter] Collision Done: " << pOutPath << std::endl;
+	std::cout << "  Triangles : " << iNumTriangles << std::endl;
+	std::cout << "  Skipped Hi-res meshes : " << iSkippedMeshes << " / " << pScene->mNumMeshes << std::endl;
+
+	return true;
+}
+
 }

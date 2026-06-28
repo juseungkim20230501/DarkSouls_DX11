@@ -17,6 +17,9 @@ public:
 	// Navmesh FBX(Soulstruct Blender Plugin Export) → Cell(Point+Flag) 바이너리
 	bool Convert_Navigation(const char* pFBXPath, const char* pOutPath);
 
+	// Collision FBX(Soulstruct Blender Plugin Export, Havok HKX) → Triangle(Point+Material) 바이너리
+	bool Convert_Collision(const char* pFBXPath, const char* pOutPath);
+
 private:
 	bool Ready_Meshes(std::ofstream& file, MODEL eType, const std::vector<BONE_HEADER>& bones);
 	bool Ready_Materials(std::ofstream& file, const char* pFBXPath);

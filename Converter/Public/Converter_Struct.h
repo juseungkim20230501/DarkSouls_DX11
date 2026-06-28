@@ -84,4 +84,12 @@ namespace Converter
 		XMFLOAT3 vPointC;
 		uint32_t iFlag;
 	} NAV_CELL;
+
+	typedef struct tagCollisionTriangle
+	{
+		XMFLOAT3 vPointA;
+		XMFLOAT3 vPointB;
+		XMFLOAT3 vPointC;
+		char     szMaterial[MAX_PATH];
+	} COLLISION_TRIANGLE;
 }
