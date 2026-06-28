@@ -17,6 +17,7 @@
 #include "Leg_Player.h"
 
 #include "Weapon.h"
+#include "Shield.h"
 
 #include "Asylum_Demon.h"
 #include "Hollow.h"
@@ -146,6 +147,7 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
     lstrcpy(m_szLoadingText, TEXT("Model Loading..."));
 
     matrix_t PreTransformMatrix = XMMatrixScaling(0.01f, 0.01f, 0.01f) * XMMatrixRotationY(XMConvertToRadians(180.f));
+    matrix_t EquipmentPreTransformMatrix = XMMatrixScaling(0.01f, 0.01f, 0.01f) * XMMatrixRotationY(XMConvertToRadians(90.f));
 
     /* For. Prototype_Component_Model_Body_Player */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Body_Player"),
@@ -169,7 +171,17 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
 
     /* For. Prototype_Component_Model_Weapon_Straight_Sword_Hilt */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Weapon_Straight_Sword_Hilt"),
-        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Weapon/WP_A_0272.bin", PreTransformMatrix))))
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Weapon/WP_A_0272.bin", EquipmentPreTransformMatrix))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_Model_Weapon_Drake_Sword */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Weapon_Drake_Sword"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Weapon/WP_A_0291.bin", EquipmentPreTransformMatrix))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_Model_Shiled_Spider_Shield */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Shield_Spider_Shield"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Weapon/WP_A_1520.bin", EquipmentPreTransformMatrix))))
         return E_FAIL;
 
     /* For. Prototype_Component_Model_Asylum_Demon */
@@ -486,6 +498,11 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
     /* For. Prototype_GameObject_Weapon */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Weapon"),
         CWeapon::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_Shiled */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Shield"),
+        CShield::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     /* For. Porototype_GameObject_Breakable_Floor */
