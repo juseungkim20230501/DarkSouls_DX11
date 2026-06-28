@@ -28,7 +28,7 @@ HRESULT CShield::Initialize(void* pArg)
     if (FAILED(Ready_Components()))
         return E_FAIL;
 
-    m_pTransformCom->Rotation(XMVectorSet(1.f, 0.f, 0.f, 0.f), 270.f);
+    m_pTransformCom->Rotation(XMVectorSet(1.f, 0.f, 0.f, 0.f), 90.f);
 
     return S_OK;
 }
@@ -58,6 +58,23 @@ void CShield::Late_Update(f32_t fTimeDelta)
 
 HRESULT CShield::Render()
 {
+    if (FAILED(Bind_ShaderResources()))
+        return E_FAIL;
+
+    uint32_t		iNumMeshes = m_pModelCom->Get_NumMeshes();
+
+    for (uint32_t i = 0; i < iNumMeshes; i++)
+    {
+        if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_DiffuseTexture", i, TEXTURE::DIFFUSE, 0)))
+            return E_FAIL;
+
+        if (FAILED(m_pShaderCom->Begin(0)))
+            return E_FAIL;
+
+        if (FAILED(m_pModelCom->Render(i)))
+            return E_FAIL;
+    }
+
     return S_OK;
 }
 
@@ -69,7 +86,7 @@ HRESULT CShield::Ready_Components()
         return E_FAIL;
 
     /* For.Com_Model */
-    if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Spider_Shield"),
+    if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Shield_Spider_Shield"),
         TEXT("Com_Model"), m_pModelCom)))
         return E_FAIL;
 
