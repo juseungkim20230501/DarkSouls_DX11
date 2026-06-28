@@ -189,6 +189,9 @@
     <ClCompile Include="..\Private\Breakable_Floor.cpp">
       <Filter>02. GameObjects\Object\Breakable</Filter>
     </ClCompile>
+    <ClCompile Include="..\Private\Breakable_Wall.cpp">
+      <Filter>02. GameObjects\Object\Breakable</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Client.h">
@@ -297,6 +300,9 @@
       <Filter>02. GameObjects\Camera\Player</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\Breakable_Floor.h">
+      <Filter>02. GameObjects\Object\Breakable</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Breakable_Wall.h">
       <Filter>02. GameObjects\Object\Breakable</Filter>
     </ClInclude>
   </ItemGroup>
