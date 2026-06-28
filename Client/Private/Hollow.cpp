@@ -10,6 +10,7 @@ CHollow::~CHollow()
 {
 }
 
+#ifdef _DEBUG
 uint32_t CHollow::Get_NumAnimations() const
 {
 	return m_pModelCom->Get_NumAnimations();
@@ -29,6 +30,7 @@ void CHollow::Set_AnimationIndex(uint32_t iAnimIndex)
 {
 	m_pModelCom->Set_Animation(iAnimIndex, true);
 }
+#endif // _DEBUG
 
 HRESULT CHollow::Initialize_Prototype()
 {
@@ -77,8 +79,9 @@ void CHollow::Update(f32_t fTimeDelta)
 	if (true == m_pModelCom->Play_Animation(fTimeDelta, &vRootMotionDelta))
 		int a = 10;
 
+	vector_t vWorldRootMotionDelta = XMVector3TransformNormal(vRootMotionDelta, XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()));
 	vector_t vPos = m_pTransformCom->Get_State(STATE::POSITION);
-	m_pTransformCom->Set_State(STATE::POSITION, vPos + vRootMotionDelta);
+	m_pTransformCom->Set_State(STATE::POSITION, vPos + vWorldRootMotionDelta);
 }
 
 void CHollow::Late_Update(f32_t fTimeDelta)
