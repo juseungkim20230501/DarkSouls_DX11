@@ -6,6 +6,7 @@
 NS_BEGIN(Engine)
 class CShader;
 class CModel;
+class CCollision;
 NS_END
 
 NS_BEGIN(Client)
@@ -34,9 +35,15 @@ public:
 	virtual void Late_Update(f32_t fTimeDelta) override;
 	virtual HRESULT Render() override;
 
+public:
+	void Set_CollisionTarget(shared_ptr<CCollision> pCollision);
+
 private:
-	shared_ptr<CShader>	m_pShaderCom = { nullptr };
-	shared_ptr<CModel>  m_pModelCom = { nullptr };
+	shared_ptr<CShader>            m_pShaderCom       = { nullptr };
+	shared_ptr<CModel>             m_pModelCom        = { nullptr };
+	shared_ptr<CCollision> m_pCollisionTarget = { nullptr };
+	int32_t  m_iCollisionBaseIndex = { -1 };
+	bool_t   m_isBroken = { false };
 
 private:
 	HRESULT Ready_Components();
