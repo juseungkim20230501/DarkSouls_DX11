@@ -121,6 +121,12 @@
     <Filter Include="03. ShaderFiles">
       <UniqueIdentifier>{a6e9042f-20cc-4ca6-84a8-aab34633f59c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. Utility\04. Component\Collision">
+      <UniqueIdentifier>{59c5a366-0ece-44ee-95bd-1f2f4989896d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\VIBuffer\Collision">
+      <UniqueIdentifier>{9583066e-4ee3-4b39-92f5-95477e7ca8d8}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Public\Engine_Defines.h">
@@ -243,6 +249,12 @@
     <ClInclude Include="..\Public\VIBuffer_Cell.h">
       <Filter>02. Utility\04. Component\VIBuffer\Cell</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\Collision.h">
+      <Filter>02. Utility\04. Component\Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\VIBuffer_Collision.h">
+      <Filter>02. Utility\04. Component\VIBuffer\Collision</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Private\GameInstance.cpp">
@@ -346,6 +358,12 @@
     </ClCompile>
     <ClCompile Include="..\Private\VIBuffer_Cell.cpp">
       <Filter>02. Utility\04. Component\VIBuffer\Cell</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Collision.cpp">
+      <Filter>02. Utility\04. Component\Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\VIBuffer_Collision.cpp">
+      <Filter>02. Utility\04. Component\VIBuffer\Collision</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
