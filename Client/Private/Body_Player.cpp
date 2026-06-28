@@ -38,9 +38,6 @@ HRESULT CBody_Player::Initialize(void* pArg)
 	if (FAILED(Ready_Components()))
 		return E_FAIL;
 
-	/*m_pTransformCom->Set_State(STATE::POSITION,
-		XMVectorSet(CGameInstance::Get().Random(1.f, 10), 1.f, CGameInstance::Get().Random(1.f, 10), 1.f));*/
-
 	m_pModelCom->Set_RootMotionBone("BD_A_9500 Armature");
 
 	m_pModelCom->Set_Animation(0, true);
