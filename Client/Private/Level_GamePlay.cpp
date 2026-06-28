@@ -1,11 +1,16 @@
 #include "Level_GamePlay.h"
 
 #include "Map.h"
-#include "Camera_Free.h"
+#include "Breakable_Floor.h"
+#include "Breakable_Wall.h"
+
 #include "Camera_Player.h"
+#include "Camera_Free.h"
+
 #include "Hollow.h"
 
 #include "GameInstance.h"
+#include "Collision.h"
 
 CLevel_GamePlay::CLevel_GamePlay(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CLevel { pDevice, pContext }
@@ -21,13 +26,17 @@ HRESULT CLevel_GamePlay::Initialize()
 	if (FAILED(__super::Initialize()))
 		return E_FAIL;
 
-	if (FAILED(Ready_Layer_Camera(TEXT("Layer_Camera"))))
-		return E_FAIL;
-
 	if (FAILED(Ready_Layer_BackGround(TEXT("Layer_Map"))))
 		return E_FAIL;
 
-	if (FAILED(Ready_Layer_Player(TEXT("Layer_Player"))))
+	const float4x4_t* pPlayerWorldMatrix = nullptr;
+	if (FAILED(Ready_Layer_Player(TEXT("Layer_Player"), &pPlayerWorldMatrix)))
+		return E_FAIL;
+
+	if (FAILED(Ready_Layer_Object(TEXT("Layer_Object"))))
+		return E_FAIL;
+
+	if (FAILED(Ready_Layer_Camera(TEXT("Layer_Camera"), pPlayerWorldMatrix)))
 		return E_FAIL;
 
 	if (FAILED(Ready_Layer_Monster(TEXT("Layer_Monster"))))
@@ -53,31 +62,45 @@ HRESULT CLevel_GamePlay::Render()
 	return S_OK;
 }
 
-HRESULT CLevel_GamePlay::Ready_Layer_Camera(const wstring_t& strLayerTag)
+HRESULT CLevel_GamePlay::Ready_Layer_Camera(const wstring_t& strLayerTag, const float4x4_t* pPlayerWorldMatrix)
 {
-	CCamera_Free::CAMERA_FREE_DESC CameraDesc{};
+	CCamera_Player::CAMERA_PLAYER_DESC CameraDesc{};
 	CameraDesc.vEye = float3_t(0.f, 3.f, -5.f);
 	CameraDesc.vAt = float3_t(0.f, 1.f, 0.f);
 	CameraDesc.fFovY = 60.f;
 	CameraDesc.fNear = 0.1f;
 	CameraDesc.fFar = 1000.f;
-	CameraDesc.fSpeedPerSec = 20.f;
 	CameraDesc.fRotationPerSec = 90.f;
 	CameraDesc.fMouseSensor = 0.1f;
+	CameraDesc.pPlayerWorldMatrix = pPlayerWorldMatrix;
+	CameraDesc.fDistance = 2.5f;
+	CameraDesc.fHeight = 1.5f;
 
-	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Camera_Free"),
+
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Camera_Player"),
 		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &CameraDesc)))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-HRESULT CLevel_GamePlay::Ready_Layer_Player(const wstring_t& strLayerTag)
+HRESULT CLevel_GamePlay::Ready_Layer_Player(const wstring_t& strLayerTag, const float4x4_t** ppOutPlayerWorldMatrix)
 {
-	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Player"),
-		ETOUI(LEVEL::GAMEPLAY), strLayerTag)))
+	m_pCollision = dynamic_pointer_cast<CCollision>(
+		CGameInstance::Get().Clone_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collision"), nullptr));
+	if (!m_pCollision)
 		return E_FAIL;
 
+	shared_ptr<CGameObject> pPlayerObject;
+
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Player"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, nullptr, &pPlayerObject)))
+		return E_FAIL;
+
+	m_pPlayer = dynamic_pointer_cast<CPlayer>(pPlayerObject);
+	m_pPlayer->Set_CollisionCom(m_pCollision);
+
+	*ppOutPlayerWorldMatrix = pPlayerObject->Get_Transform()->Get_WorldMatrixPtr();
 	return S_OK;
 }
 
@@ -327,6 +350,64 @@ HRESULT CLevel_GamePlay::Ready_Layer_Monster(const wstring_t& strLayerTag)
 	}
 
 	fclose(fp);
+	return S_OK;
+}
+
+HRESULT CLevel_GamePlay::Ready_Layer_Object(const wstring_t& strLayerTag)
+{
+	FILE* fp = nullptr;
+	fopen_s(&fp, "../Bin/Data/Breakable_Floor_Placements.dat", "rb");
+	if (!fp)
+		return S_OK;
+
+	uint32_t iCount = 0;
+	fread(&iCount, sizeof(uint32_t), 1, fp);
+
+	for (uint32_t i = 0; i < iCount; ++i)
+	{
+		CBreakable_Floor::BREAKABLEFLOOR_DESC desc{};
+		fread(&desc, sizeof(CBreakable_Floor::BREAKABLEFLOOR_DESC), 1, fp);
+
+		shared_ptr<CGameObject> pObj;
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Breakable_Floor"),
+			ETOUI(LEVEL::GAMEPLAY), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp);
+			return E_FAIL;
+		}
+
+		if (m_pCollision)
+			dynamic_pointer_cast<CBreakable_Floor>(pObj)->Set_CollisionTarget(m_pCollision);
+	}
+
+	fclose(fp);
+
+	FILE* fp2 = nullptr;
+	fopen_s(&fp2, "../Bin/Data/Breakable_Wall_Placements.dat", "rb");
+	if (!fp2)
+		return S_OK;
+
+	uint32_t iWallCount = 0;
+	fread(&iWallCount, sizeof(uint32_t), 1, fp2);
+
+	for (uint32_t i = 0; i < iWallCount; ++i)
+	{
+		CBreakable_Wall::BREAKABLEWALL_DESC desc{};
+		fread(&desc, sizeof(CBreakable_Wall::BREAKABLEWALL_DESC), 1, fp2);
+
+		shared_ptr<CGameObject> pObj;
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Breakable_Wall"),
+			ETOUI(LEVEL::GAMEPLAY), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp2);
+			return E_FAIL;
+		}
+
+		if (m_pCollision)
+			dynamic_pointer_cast<CBreakable_Wall>(pObj)->Set_CollisionTarget(m_pCollision);
+	}
+
+	fclose(fp2);
 	return S_OK;
 }
 

@@ -2,6 +2,11 @@
 
 #include "Client_Defines.h"
 #include "Level.h"
+#include "Player.h"
+
+NS_BEGIN(Engine)
+class CCollision;
+NS_END
 
 NS_BEGIN(Client)
 
@@ -19,10 +24,15 @@ public:
 	virtual HRESULT Render() override;
 
 private:
-	HRESULT Ready_Layer_Camera(const wstring_t& strLayerTag);
+	shared_ptr<CPlayer>           m_pPlayer    = { nullptr };
+	shared_ptr<Engine::CCollision> m_pCollision = { nullptr };
+
+private:
+	HRESULT Ready_Layer_Camera(const wstring_t& strLayerTag, const float4x4_t* pPlayerWorldMatrix);
 	HRESULT Ready_Layer_BackGround(const wstring_t& strLayerTag);
-	HRESULT Ready_Layer_Player(const wstring_t& strLayerTag);
+	HRESULT Ready_Layer_Player(const wstring_t& strLayerTag, const float4x4_t** ppOutPlayerWorldMatrix);
 	HRESULT Ready_Layer_Monster(const wstring_t& strLayerTag);
+	HRESULT Ready_Layer_Object(const wstring_t& strLayerTag);
 
 public:
 	static unique_ptr<CLevel_GamePlay> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
