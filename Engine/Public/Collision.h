@@ -1,8 +1,7 @@
 #pragma once
 
 #include "Component.h"
-#include "Engine_Struct.h"
-#include <unordered_map>
+#include "Engine_Defines.h"
 
 NS_BEGIN(Engine)
 

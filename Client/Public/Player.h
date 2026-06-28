@@ -140,7 +140,7 @@ private:
 	HRESULT Ready_Components();
 
 public:
-	void Set_CollisionCom(shared_ptr<Engine::CCollision> pCollision) { m_pCollisionCom = pCollision; }
+	void Set_CollisionCom(shared_ptr<CCollision> pCollision) { m_pCollisionCom = pCollision; }
 
 public:
 	static unique_ptr<CPlayer> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
