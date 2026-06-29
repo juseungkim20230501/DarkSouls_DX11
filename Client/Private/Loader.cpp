@@ -438,6 +438,22 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
         CNavigation::Create(m_pDevice, m_pContext, "../Bin/Data/NavMesh.dat", PreTransformMatrix))))
         return E_FAIL;
 
+    lstrcpy(m_szLoadingText, TEXT("Collider Loading..."));
+    /* For.Prototype_Component_Collider_AABB */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collider_AABB"),
+        CCollider::Create(m_pDevice, m_pContext, COLLIDER::AABB))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_Collider_OBB */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collider_OBB"),
+        CCollider::Create(m_pDevice, m_pContext, COLLIDER::OBB))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_Collider_Sphere */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collider_Sphere"),
+        CCollider::Create(m_pDevice, m_pContext, COLLIDER::SPHERE))))
+        return E_FAIL;
+
     lstrcpy(m_szLoadingText, TEXT("Collision Loading..."));
     /* For.Prototype_Component_Collision */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collision"),
