@@ -26,5 +26,7 @@ namespace Engine
 	enum class LINE { AB, BC, CA, END };
 
 	enum class CELLFLAG { DEFAULT, EXIT, FLOOR_BENEATH_WALL, WALL, DOOR, LADDER, DEGENERATE, LARGE_SPACE, BLOCK_EXIT, END };
+
+	enum class COLLIDER { AABB, OBB, SPHERE, END };
 }
 #endif // Engine_Enum_h__

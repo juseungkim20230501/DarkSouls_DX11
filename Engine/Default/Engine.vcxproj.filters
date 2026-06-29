@@ -127,6 +127,24 @@
     <Filter Include="02. Utility\04. Component\VIBuffer\Collision">
       <UniqueIdentifier>{9583066e-4ee3-4b39-92f5-95477e7ca8d8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. Utility\04. Component\Collider">
+      <UniqueIdentifier>{32d3ddc0-0126-449f-9afc-4e97b4621151}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Collider\Bounding">
+      <UniqueIdentifier>{c3fdf6da-77f2-414a-8e3c-b15f1af1c1ed}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Collider\Bounding\AABB">
+      <UniqueIdentifier>{ea54fade-079b-4580-8af2-8c09ac97e399}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Collider\Bounding\OBB">
+      <UniqueIdentifier>{894bef5f-2090-4038-9f81-50ddac676417}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Collider\Bounding\Sphere">
+      <UniqueIdentifier>{52beb666-d6f7-49c3-bc1a-396537a3a60b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Collider\DebugDraw">
+      <UniqueIdentifier>{eacbb996-fd0e-4a4a-9ef1-3e1c3a7d85ac}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Public\Engine_Defines.h">
@@ -182,9 +200,6 @@
     </ClInclude>
     <ClInclude Include="..\Public\Renderer.h">
       <Filter>02. Utility\03. Renderer</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Public\Component.h">
-      <Filter>02. Utility\04. Component</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\Transform.h">
       <Filter>02. Utility\04. Component\Transform</Filter>
@@ -255,6 +270,27 @@
     <ClInclude Include="..\Public\VIBuffer_Collision.h">
       <Filter>02. Utility\04. Component\VIBuffer\Collision</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\Component.h">
+      <Filter>02. Utility\04. Component</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Collider.h">
+      <Filter>02. Utility\04. Component\Collider</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Bounding.h">
+      <Filter>02. Utility\04. Component\Collider\Bounding</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Bounding_AABB.h">
+      <Filter>02. Utility\04. Component\Collider\Bounding\AABB</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\DebugDraw.h">
+      <Filter>02. Utility\04. Component\Collider\DebugDraw</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Bounding_OBB.h">
+      <Filter>02. Utility\04. Component\Collider\Bounding\OBB</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Bounding_Sphere.h">
+      <Filter>02. Utility\04. Component\Collider\Bounding\Sphere</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Private\GameInstance.cpp">
@@ -292,9 +328,6 @@
     </ClCompile>
     <ClCompile Include="..\Private\Renderer.cpp">
       <Filter>02. Utility\03. Renderer</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Private\Component.cpp">
-      <Filter>02. Utility\04. Component</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Transform.cpp">
       <Filter>02. Utility\04. Component\Transform</Filter>
@@ -364,6 +397,27 @@
     </ClCompile>
     <ClCompile Include="..\Private\VIBuffer_Collision.cpp">
       <Filter>02. Utility\04. Component\VIBuffer\Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Component.cpp">
+      <Filter>02. Utility\04. Component</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Collider.cpp">
+      <Filter>02. Utility\04. Component\Collider</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Bounding.cpp">
+      <Filter>02. Utility\04. Component\Collider\Bounding</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Bounding_AABB.cpp">
+      <Filter>02. Utility\04. Component\Collider\Bounding\AABB</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\DebugDraw.cpp">
+      <Filter>02. Utility\04. Component\Collider\DebugDraw</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Bounding_OBB.cpp">
+      <Filter>02. Utility\04. Component\Collider\Bounding\OBB</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Bounding_Sphere.cpp">
+      <Filter>02. Utility\04. Component\Collider\Bounding\Sphere</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

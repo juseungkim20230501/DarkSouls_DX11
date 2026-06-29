@@ -3,6 +3,7 @@
 #include "Shader.h"
 #include "Model.h"
 #include "Texture.h"
+#include "Collider.h"
 #include "Transform.h"
 #include "Navigation.h"
 #include "Collision.h"
