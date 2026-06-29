@@ -38,6 +38,7 @@ private:
 	shared_ptr<vector<COLLISION_TRIANGLE>>		m_pTriangles = { nullptr };
 	shared_ptr<unordered_map<int64_t, vector<int32_t>>>		m_pGridMap = { nullptr };
 	vector<int32_t>								m_VisitedStamps;
+	vector<bool>								m_Removed;
 	int32_t										m_iRaycastCallID = {};
 
 #ifdef _DEBUG

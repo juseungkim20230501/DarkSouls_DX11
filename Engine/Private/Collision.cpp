@@ -35,6 +35,7 @@ HRESULT CCollision::Initialize_Prototype(const char_t* pCollisionDataFile, fmatr
 	}
 
 	m_VisitedStamps.assign(iNumTriangles, -1);
+	m_Removed.assign(iNumTriangles, false);
 
 	Build_Grid();
 
@@ -121,6 +122,7 @@ uint32_t CCollision::Add_Triangles(const vector<COLLISION_TRIANGLE>& Triangles)
 		m_pTriangles->push_back(tri);
 
 	m_VisitedStamps.resize(m_pTriangles->size(), -1);
+	m_Removed.resize(m_pTriangles->size(), false);
 
 	for (int32_t i = iBaseIndex; i < static_cast<int32_t>(m_pTriangles->size()); ++i)
 	{
@@ -164,27 +166,13 @@ uint32_t CCollision::Add_Triangles(const vector<COLLISION_TRIANGLE>& Triangles)
 
 void CCollision::Remove_Triangles(uint32_t iBaseIndex, uint32_t iCount)
 {
-	if (iBaseIndex >= static_cast<uint32_t>(m_pTriangles->size()))
+	uint32_t iSize = static_cast<uint32_t>(m_pTriangles->size());
+	if (iBaseIndex >= iSize)
 		return;
 
-	uint32_t iEnd = min(iBaseIndex + iCount, static_cast<uint32_t>(m_pTriangles->size()));
-	m_pTriangles->erase(m_pTriangles->begin() + iBaseIndex, m_pTriangles->begin() + iEnd);
-
-	m_VisitedStamps.assign(m_pTriangles->size(), -1);
-	Build_Grid();
-
-#ifdef _DEBUG
-	uint32_t iNumTriangles = static_cast<uint32_t>(m_pTriangles->size());
-	uint32_t iNumVertices  = iNumTriangles * 3;
-	vector<VTXPOS> Vertices(iNumVertices);
-	for (uint32_t i = 0; i < iNumTriangles; ++i)
-	{
-		Vertices[i * 3 + 0].vPosition = (*m_pTriangles)[i].vPointA;
-		Vertices[i * 3 + 1].vPosition = (*m_pTriangles)[i].vPointB;
-		Vertices[i * 3 + 2].vPosition = (*m_pTriangles)[i].vPointC;
-	}
-	m_pVIBuffer = CVIBuffer_Collision::Create(m_pDevice, m_pContext, Vertices.data(), iNumVertices);
-#endif
+	uint32_t iEnd = min(iBaseIndex + iCount, iSize);
+	for (uint32_t i = iBaseIndex; i < iEnd; ++i)
+		m_Removed[i] = true;
 }
 
 bool_t CCollision::Raycast(fvector_t vOrigin, fvector_t vDirection, f32_t fMaxDistance, f32_t* pOutDistance, const char_t** ppOutMaterial)
@@ -227,6 +215,9 @@ bool_t CCollision::Raycast(fvector_t vOrigin, fvector_t vDirection, f32_t fMaxDi
 						continue;
 
 					m_VisitedStamps[iTriIndex] = m_iRaycastCallID;
+
+					if (m_Removed[iTriIndex])
+						continue;
 
 					const auto& tri = (*m_pTriangles)[iTriIndex];
 
