@@ -80,6 +80,7 @@ HRESULT CLevel_GamePlay::Ready_Layer_Camera(const wstring_t& strLayerTag, const 
 	CameraDesc.pPlayerWorldMatrix = pPlayerWorldMatrix;
 	CameraDesc.fDistance = 2.5f;
 	CameraDesc.fHeight = 1.5f;
+	CameraDesc.pCollisionCom = m_pCollision;
 
 
 	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Camera_Player"),

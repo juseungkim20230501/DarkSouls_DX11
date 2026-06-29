@@ -3,6 +3,10 @@
 #include "Client_Defines.h"
 #include "Camera.h"
 
+NS_BEGIN(Engine)
+class CCollision;
+NS_END
+
 NS_BEGIN(Client)
 
 class CCamera_Player final : public CCamera
@@ -14,6 +18,7 @@ public:
 		f32_t fMouseSensor;
 		f32_t fDistance;
 		f32_t fHeight;
+		shared_ptr<Engine::CCollision> pCollisionCom = { nullptr };
 	} CAMERA_PLAYER_DESC;
 
 private:
@@ -38,6 +43,7 @@ private:
 	f32_t m_fRotationPerSec = {};
 	f32_t m_fYaw = {};
 	f32_t m_fPitch = {};
+	shared_ptr<CCollision> m_pCollisionCom = { nullptr };
 
 public:
 	static unique_ptr<CCamera_Player> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);

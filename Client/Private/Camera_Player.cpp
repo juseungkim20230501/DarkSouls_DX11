@@ -1,5 +1,7 @@
 #include "Camera_Player.h"
 
+#include "GameInstance.h"
+
 CCamera_Player::CCamera_Player(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CCamera { pDevice, pContext }
 {
@@ -23,6 +25,7 @@ HRESULT CCamera_Player::Initialize(void* pArg)
 	m_fDistance = pDesc->fDistance;
 	m_fHeight = pDesc->fHeight;
 	m_fRotationPerSec = XMConvertToRadians(pDesc->fRotationPerSec);
+	m_pCollisionCom = pDesc->pCollisionCom;
 
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
@@ -59,7 +62,17 @@ void CCamera_Player::Update(f32_t fTimeDelta)
 
 	vector_t vPivot = XMLoadFloat4x4(m_pPlayerWorldMatrix).r[ETOUI(STATE::POSITION)] + XMVectorSet(0.f, m_fHeight, 0.f, 0.f);
 	vector_t vLook  = XMVector3Normalize(m_pTransformCom->Get_State(STATE::LOOK));
-	m_pTransformCom->Set_State(STATE::POSITION, vPivot - vLook * m_fDistance);
+
+	f32_t fCamDistance = m_fDistance;
+	if (m_pCollisionCom)
+	{
+		f32_t fHitDistance = {};
+		if (m_pCollisionCom->Raycast(vPivot, -vLook, m_fDistance, &fHitDistance))
+			fCamDistance = fHitDistance - 0.1f;
+	}
+	fCamDistance = max(fCamDistance, 0.1f);
+
+	m_pTransformCom->Set_State(STATE::POSITION, vPivot - vLook * fCamDistance);
 
 	__super::Update_PipeLine();
 }
