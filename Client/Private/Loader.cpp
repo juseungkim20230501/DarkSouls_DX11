@@ -435,7 +435,7 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
     lstrcpy(m_szLoadingText, TEXT("Navigation Loading..."));
     /* For.Prototype_Component_Navigation */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Navigation"),
-        CNavigation::Create(m_pDevice, m_pContext, "../Bin/Data/NavMesh.dat", PreTransformMatrix))))
+        CNavigation::Create(m_pDevice, m_pContext, "../Bin/Data/NavMesh.dat", PreTransformMatrix, "../Bin/Data/NavNeighbor.dat"))))
         return E_FAIL;
 
     lstrcpy(m_szLoadingText, TEXT("Collider Loading..."));

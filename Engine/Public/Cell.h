@@ -29,6 +29,10 @@ public:
 	{
 		m_iNeighborIndices[ETOUI(eLine)] = pNeighbor->m_iIndex;
 	}
+	void Set_NeighborIndex(LINE eLine, int32_t iIndex)
+	{
+		m_iNeighborIndices[ETOUI(eLine)] = iIndex;
+	}
 	int32_t Get_NeighborIndex(LINE eLine) const
 	{
 		return m_iNeighborIndices[ETOUI(eLine)];

@@ -47,7 +47,8 @@ HRESULT CNavigation::Initialize_Prototype(const char_t* pNavigationDataFiles, fm
 
 	fclose(fp);
 
-	SetUp_Neighbors();
+	if (FAILED(nullptr == pNeighborDataFile ? SetUp_Neighbors() : SetUp_Neighbors(pNeighborDataFile)))
+		return E_FAIL;
 
 #ifdef _DEBUG
 	m_pShader = CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_Cell.hlsl"), VTXPOS::Elements, VTXPOS::iNumElements);
@@ -101,6 +102,22 @@ HRESULT CNavigation::SetUp_Neighbors()
 
 HRESULT CNavigation::SetUp_Neighbors(const char_t* pNeighborDataFile)
 {
+	FILE* fp = nullptr;
+	fopen_s(&fp, pNeighborDataFile, "rb");
+	if (!fp)
+		return E_FAIL;
+
+	for (auto& pCell : m_Cells)
+	{
+		for (uint32_t i = 0; i < ETOUI(LINE::END); ++i)
+		{
+			int32_t iNeighborIndex = -1;
+			fread(&iNeighborIndex, sizeof(int32_t), 1, fp);
+			pCell->Set_NeighborIndex(static_cast<LINE>(i), iNeighborIndex);
+		}
+	}
+
+	fclose(fp);
 	return S_OK;
 }
 
