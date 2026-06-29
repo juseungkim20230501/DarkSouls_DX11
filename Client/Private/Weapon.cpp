@@ -50,6 +50,8 @@ void CWeapon::Update(f32_t fTimeDelta)
 	matrix_t ChildMatrix = XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()) * SocketMatrix;
 
 	__super::Update_CombinedWorldMatrix(ChildMatrix);
+
+	m_pColliderCom->Update(XMLoadFloat4x4(&m_CombinedWorldMatrix));
 }
 
 void CWeapon::Late_Update(f32_t fTimeDelta)
@@ -76,6 +78,10 @@ HRESULT CWeapon::Render()
 			return E_FAIL;
 	}
 
+#ifdef _DEBUG
+	m_pColliderCom->Render();
+#endif // _DEBUG
+
 	return S_OK;
 }
 
@@ -94,6 +100,16 @@ HRESULT CWeapon::Ready_Components()
 	/* For.Com_Model */
 	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Weapon_Drake_Sword"),
 		TEXT("Com_Model"), m_pModelCom)))
+		return E_FAIL;
+
+	/* For. Com_Collider_OBB */
+	CBounding_Sphere::BOUNDING_SPHERE_DESC SphereDesc{};
+	SphereDesc.vCenter = float3_t(0.f, -0.73f, 0.f);
+	SphereDesc.fRadius = 0.2f;
+
+	/* For.Com_Collider_Sphere */
+	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collider_Sphere"),
+		TEXT("Com_Collider_Sphere"), m_pColliderCom, &SphereDesc)))
 		return E_FAIL;
 
 	return S_OK;

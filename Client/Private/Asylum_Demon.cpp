@@ -84,6 +84,8 @@ void CAsylum_Demon::Update(f32_t fTimeDelta)
 
 	if (m_pCollisionCom)
 		Update_Ground();
+
+	Update_Collider();
 }
 
 void CAsylum_Demon::Update_Ground()
@@ -99,6 +101,19 @@ void CAsylum_Demon::Update_Ground()
 		vector_t vGroundPos = vGroundCheckOrigin - XMVectorSet(0.f, fGroundHitDistance, 0.f, 0.f);
 		m_pTransformCom->Set_State(STATE::POSITION, vGroundPos);
 	}
+}
+
+void CAsylum_Demon::Update_Collider()
+{
+	matrix_t matWorld = XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr());
+
+	matrix_t matWeaponBone = m_pModelCom->Get_BoneMatrix("R_weapon");
+	m_pAttackColliderCom->Update(matWeaponBone * matWorld);
+
+	matrix_t matHeadBone = m_pModelCom->Get_BoneMatrix("Head");
+	m_pHeadColliderCom->Update(matHeadBone * matWorld);
+
+	m_pBodyColliderCom->Update(matWorld);
 }
 
 void CAsylum_Demon::Late_Update(f32_t fTimeDelta)
@@ -128,6 +143,12 @@ HRESULT CAsylum_Demon::Render()
 			return E_FAIL;
 	}
 
+#ifdef _DEBUG
+	m_pAttackColliderCom->Render();
+	m_pHeadColliderCom->Render();
+	m_pBodyColliderCom->Render();
+#endif // _DEBUG
+
 	return S_OK;
 }
 
@@ -141,6 +162,34 @@ HRESULT CAsylum_Demon::Ready_Components()
 	/* For.Com_Model */
 	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Asylum_Demon"),
 		TEXT("Com_Model"), m_pModelCom)))
+		return E_FAIL;
+
+	/* For. Com_Attack_Collider_OBB */
+	CBounding_OBB::BOUNDING_OBB_DESC OBBDesc{};
+	OBBDesc.vSize = float3_t(1.8f, 1.3f, 1.3f);
+	OBBDesc.vCenter = float3_t(-3.7f, 0.f, 0.f);
+	OBBDesc.vDegree = float3_t(0.f, 0.f, 0.f);
+
+	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collider_OBB"),
+		TEXT("Com_Attack_Collider_OBB"), m_pAttackColliderCom, &OBBDesc)))
+		return E_FAIL;
+
+	/* For. Com_Body_Collider_OBB */
+	OBBDesc.vSize = float3_t(3.f, 3.f, 3.f);
+	OBBDesc.vCenter = float3_t(0.f, OBBDesc.vSize.y * 0.5f, 0.f);
+	OBBDesc.vDegree = float3_t(0.f, 0.f, 0.f);
+
+	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collider_OBB"),
+		TEXT("Com_Body_Collider_OBB"), m_pBodyColliderCom, &OBBDesc)))
+		return E_FAIL;
+
+	/* For. Com_Head_Collider_Sphere */
+	CBounding_Sphere::BOUNDING_SPHERE_DESC SphereDesc{};
+	SphereDesc.vCenter = float3_t(0.f, 0.f, 0.f);
+	SphereDesc.fRadius = 0.8f;
+
+	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collider_Sphere"),
+		TEXT("Com_Head_Collider_Sphere"), m_pHeadColliderCom, &SphereDesc)))
 		return E_FAIL;
 
 	return S_OK;

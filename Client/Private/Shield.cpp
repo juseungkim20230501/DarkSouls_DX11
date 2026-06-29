@@ -49,6 +49,8 @@ void CShield::Update(f32_t fTimeDelta)
     matrix_t ChildMatrix = XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()) * SocketMatrix;
 
     __super::Update_CombinedWorldMatrix(ChildMatrix);
+
+    m_pColliderCom->Update(XMLoadFloat4x4(&m_CombinedWorldMatrix));
 }
 
 void CShield::Late_Update(f32_t fTimeDelta)
@@ -75,6 +77,10 @@ HRESULT CShield::Render()
             return E_FAIL;
     }
 
+#ifdef _DEBUG
+    m_pColliderCom->Render();
+#endif // _DEBUG
+
     return S_OK;
 }
 
@@ -88,6 +94,16 @@ HRESULT CShield::Ready_Components()
     /* For.Com_Model */
     if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Shield_Spider_Shield"),
         TEXT("Com_Model"), m_pModelCom)))
+        return E_FAIL;
+
+    /* For. Com_Collider_OBB */
+    CBounding_OBB::BOUNDING_OBB_DESC OBBDesc{};
+    OBBDesc.vSize = float3_t(0.1f, 0.6f, 0.5f);
+    OBBDesc.vCenter = float3_t(-0.1f, 0.f, 0.f);
+    OBBDesc.vDegree = float3_t(0.f, -10.f, 0.f);
+
+    if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collider_OBB"),
+        TEXT("Com_Collider_OBB"), m_pColliderCom, &OBBDesc)))
         return E_FAIL;
 
     return S_OK;

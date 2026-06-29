@@ -7,6 +7,7 @@ NS_BEGIN(Engine)
 class CShader;
 class CModel;
 class CCollision;
+class CCollider;
 NS_END
 
 NS_BEGIN(Client)
@@ -55,12 +56,16 @@ private:
 	shared_ptr<CShader>     m_pShaderCom    = { nullptr };
 	shared_ptr<CModel>      m_pModelCom     = { nullptr };
 	shared_ptr<CCollision>  m_pCollisionCom = { nullptr };
+	shared_ptr<CCollider>	m_pAttackColliderCom = { nullptr };
+	shared_ptr<CCollider>	m_pHeadColliderCom = { nullptr };
+	shared_ptr<CCollider>	m_pBodyColliderCom = { nullptr };
 
 private:
 	ASYLUM_DEMON_STATE m_eState = { ASYLUM_DEMON_STATE::END };
 
 private:
 	void Update_Ground();
+	void Update_Collider();
 
 private:
 	HRESULT Ready_Components();

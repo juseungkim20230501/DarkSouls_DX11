@@ -55,6 +55,8 @@ void CPlayer::Update(f32_t fTimeDelta)
 		Update_Freefall(fTimeDelta);
 	else
 		Update_Walk(fTimeDelta);
+
+	m_pColliderCom->Update(XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()));
 }
 
 void CPlayer::Update_State(f32_t fTimeDelta)
@@ -259,6 +261,7 @@ HRESULT CPlayer::Render()
 #ifdef _DEBUG
 	//m_pNavigationCom->Render();
 	m_pCollisionCom->Render();
+	m_pColliderCom->Render();
 #endif // _DEBUG
 
 	return S_OK;
@@ -383,6 +386,16 @@ HRESULT CPlayer::Ready_Components()
 
 	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Navigation"),
 		TEXT("Com_Navigation"), m_pNavigationCom, &NaviDesc)))
+		return E_FAIL;
+
+	/* For. Com_Collider_OBB */
+	CBounding_OBB::BOUNDING_OBB_DESC OBBDesc{};
+	OBBDesc.vSize = float3_t(0.4f, 1.4f, 0.2f);
+	OBBDesc.vCenter = float3_t(0.f, OBBDesc.vSize.y * 0.5f, 0.f);
+	OBBDesc.vDegree = float3_t(0.f, 0.f, 0.f);
+
+	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collider_OBB"),
+		TEXT("Com_Collider_OBB"), m_pColliderCom, &OBBDesc)))
 		return E_FAIL;
 
 	return S_OK;

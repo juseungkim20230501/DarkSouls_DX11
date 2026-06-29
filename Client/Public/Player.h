@@ -6,6 +6,7 @@
 NS_BEGIN(Engine)
 class CNavigation;
 class CCollision;
+class CCollider;
 NS_END
 
 NS_BEGIN(Client)
@@ -127,6 +128,8 @@ private:
 private:
 	shared_ptr<CNavigation> m_pNavigationCom = { nullptr };
 	shared_ptr<CCollision> m_pCollisionCom = { nullptr };
+	shared_ptr<CCollider> m_pColliderCom = { nullptr };
+
 	f32_t m_fFallSpeed = {};
 	f32_t m_fFallStartHeight = {};
 

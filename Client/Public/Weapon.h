@@ -38,6 +38,7 @@ private:
 	shared_ptr<CModel> m_pModelCom = { nullptr };
 	const uint32_t* m_pParentState = { nullptr };
 	shared_ptr<CModel> m_pSocketModelCom = { nullptr };
+	shared_ptr<CCollider> m_pColliderCom = { nullptr };
 
 private:
 	HRESULT Ready_Components();
