@@ -1,9 +1,14 @@
-#include "Asylum_Demon.h"
+#include "Asylum_Demon_States.h"
 #include "GameInstance.h"
 #include "Collision.h"
 
 CAsylum_Demon::CAsylum_Demon(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CGameObject{ pDevice, pContext }
+{
+}
+
+CAsylum_Demon::CAsylum_Demon(const CAsylum_Demon& Prototype)
+	: CGameObject{ Prototype }
 {
 }
 
@@ -57,7 +62,8 @@ HRESULT CAsylum_Demon::Initialize(void* pArg)
 	}
 
 	m_pModelCom->Set_RootMotionBone("c2232 Armature <Asylum Demon>");
-	m_pModelCom->Set_Animation(0, true);
+	m_pCurrentState = make_unique<CState_Idle>();
+	m_pCurrentState->Enter(*this);
 
 	return S_OK;
 }
@@ -68,24 +74,28 @@ void CAsylum_Demon::Priority_Update(f32_t fTimeDelta)
 
 void CAsylum_Demon::Update(f32_t fTimeDelta)
 {
-	if (CGameInstance::Get().Get_DIKeyState(DIK_8) & 0x80)
+	m_pPendingDestroy.reset();
+
+	if (!m_isMeeting && CGameInstance::Get().Get_DIKeyState(DIK_8) & 0x80)
 	{
-		m_eState = ASYLUM_DEMON_STATE::FALL;
-		m_pModelCom->Set_Animation(ETOUI(ASYLUM_DEMON_STATE::FALL));
+		m_isMeeting = true;
+		Change_State(make_unique<CState_Appear>());
 	}
 
-	vector_t vRootMotionDelta{};
-	if (true == m_pModelCom->Play_Animation(fTimeDelta, &vRootMotionDelta))
-		int a = 10;
+	m_fAttackCooldown = max(0.f, m_fAttackCooldown - fTimeDelta);
 
-	vector_t vWorldRootMotionDelta = XMVector3TransformNormal(vRootMotionDelta, XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()));
-	vector_t vPos = m_pTransformCom->Get_State(STATE::POSITION);
-	m_pTransformCom->Set_State(STATE::POSITION, vPos + vWorldRootMotionDelta);
-
-	if (m_pCollisionCom)
-		Update_Ground();
+	if (m_pCurrentState)
+		m_pCurrentState->Update(*this, fTimeDelta);
 
 	Update_Collider();
+}
+
+void CAsylum_Demon::Change_State(unique_ptr<IBossState> pNewState)
+{
+	if (m_pCurrentState) m_pCurrentState->Exit(*this);
+	m_pPendingDestroy = move(m_pCurrentState);
+	m_pCurrentState   = move(pNewState);
+	if (m_pCurrentState) m_pCurrentState->Enter(*this);
 }
 
 void CAsylum_Demon::Update_Ground()

@@ -11,6 +11,7 @@ class CCollider;
 NS_END
 
 NS_BEGIN(Client)
+class IBossState;
 
 class CAsylum_Demon final : public CGameObject
 {
@@ -24,14 +25,53 @@ public:
 
 	enum class ASYLUM_DEMON_STATE : uint32_t
 	{
-		IDLE = 0,
-		FALL = 39,
+		IDLE = 0,                       // a00_0000
+		WALK_FORWARD,                   // a00_0200
+		WALK_BACKWARD,                  // a00_0201
+		WALK_LEFT,                      // a00_0202
+		WALK_RIGHT,                     // a00_0203
+		RUN_FORWARD,                    // a00_0500
+		TURN_LEFT_90,                   // a00_0602
+		TURN_RIGHT_90,                  // a00_0603
+		TURN_LEFT_180,                  // a00_0604
+		TURN_RIGHT_180,                 // a00_0605
+		JUMP_LAND,                      // a00_0701
+		AIRBORNE,                       // a00_1500
+		LAND,                           // a00_1750
+		DEATH,                          // a00_2200
+		COLLAPSE,                       // a00_2250
+		LANDING_ATTACK_HIT,             // a00_2520
+		DEATH_2,                        // a00_2521
+		COLLAPSE_2,                     // a00_2522
+		SWING_DOWN_RIGHT,               // a00_3000
+		SWING_DOWN_LEFT,                // a00_3001
+		SWING_RIGHT_TO_LEFT,            // a00_3002
+		SWING_LEFT_TO_RIGHT,            // a00_3003
+		SWEEP_LEFT_TO_RIGHT,            // a00_3004
+		SWEEP_RIGHT_TO_LEFT,            // a00_3005
+		SLAM_DOWN,                      // a00_3006
+		JUMP_SWING_DOWN_ONE_HAND,       // a00_3007
+		BUTT_DROP,                      // a00_3008
+		PRAY,                           // a00_3009
+		CHARGE_SWING_DOWN,              // a00_3010
+		SWING_LEFT_TO_RIGHT_2,          // a00_3011
+		SWING_DOWN_RIGHT_2,             // a00_3012
+		SWING_DOWN_RIGHT_3,             // a00_3013
+		JUMP_SWING_DOWN_TWO_HAND,       // a00_3014
+		LOOK_UP,                        // a00_3020
+		LOOK_UP_IDLE,                   // a00_3021
+		LOOK_UP_TO_FRONT,               // a00_3022
+		JUMP_ATTACK_IF_NOT_DESCEND,     // a00_3023
+		HIT,                            // a00_3500
+		AIRBORNE_2,                     // a00_9000
+		APPEAR,                         // a00_9060
 
 		END
 	};
 
 private:
 	CAsylum_Demon(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
+	CAsylum_Demon(const CAsylum_Demon& Prototype);
 
 public:
 	~CAsylum_Demon();
@@ -61,11 +101,27 @@ private:
 	shared_ptr<CCollider>	m_pBodyColliderCom = { nullptr };
 
 private:
-	ASYLUM_DEMON_STATE m_eState = { ASYLUM_DEMON_STATE::END };
+	shared_ptr<CTransform> m_pTargetTransformCom;
+
+	friend class CState_Idle;
+	friend class CState_Turn;
+	friend class CState_Move;
+	friend class CState_Attack;
+	friend class CState_Appear;
 
 private:
-	void Update_Ground();
-	void Update_Collider();
+	bool_t m_isMeeting      = { false };
+	float  m_fAttackCooldown = {};
+
+	unique_ptr<IBossState> m_pCurrentState;
+	unique_ptr<IBossState> m_pPendingDestroy;
+
+public:
+	void Change_State(unique_ptr<IBossState> pNewState);
+
+private:
+	void  Update_Ground();
+	void  Update_Collider();
 
 private:
 	HRESULT Ready_Components();
@@ -73,6 +129,7 @@ private:
 
 public:
 	void Set_CollisionCom(shared_ptr<CCollision> pCollision) { m_pCollisionCom = pCollision; }
+	void Set_TargetTransformCom(shared_ptr<CTransform> pTransform) { m_pTargetTransformCom = pTransform; }
 
 public:
 	static unique_ptr<CAsylum_Demon> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);

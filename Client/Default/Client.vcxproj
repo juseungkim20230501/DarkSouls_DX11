@@ -21,6 +21,7 @@
   <ItemGroup>
     <ClCompile Include="..\Private\Arm_Player.cpp" />
     <ClCompile Include="..\Private\Asylum_Demon.cpp" />
+    <ClCompile Include="..\Private\Asylum_Demon_States.cpp" />
     <ClCompile Include="..\Private\BackGround.cpp" />
     <ClCompile Include="..\Private\Body_Player.cpp" />
     <ClCompile Include="..\Private\Breakable_Floor.cpp" />
@@ -55,6 +56,7 @@
   <ItemGroup>
     <ClInclude Include="..\Public\Arm_Player.h" />
     <ClInclude Include="..\Public\Asylum_Demon.h" />
+    <ClInclude Include="..\Public\Asylum_Demon_States.h" />
     <ClInclude Include="..\Public\BackGround.h" />
     <ClInclude Include="..\Public\Body_Player.h" />
     <ClInclude Include="..\Public\Breakable_Floor.h" />
