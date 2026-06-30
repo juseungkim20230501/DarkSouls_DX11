@@ -19,6 +19,9 @@ public:
 	virtual ~CContainerObject();
 
 public:
+	shared_ptr<CComponent> Get_Component(const wstring_t& strPartTag, const wstring_t& strComponentTag);
+
+public:
 	virtual HRESULT Initialize_Prototype() override;
 	virtual HRESULT Initialize(void* pArg) override;
 	virtual void Priority_Update(f32_t fTimeDelta);

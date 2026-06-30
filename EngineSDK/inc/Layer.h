@@ -13,6 +13,10 @@ public:
 	~CLayer();
 
 public:
+	shared_ptr<CComponent> Get_Component(const wstring_t& strComponentTag, uint32_t iIndex);
+	shared_ptr<CComponent> Get_Component(const wstring_t& strPartTag, const wstring_t& strComponentTag, uint32_t iIndex);
+
+public:
 	HRESULT Add_GameObject(shared_ptr<CGameObject> pGameObject);
 	HRESULT Remove_GameObject(const shared_ptr<CGameObject>& pGameObject);
 	void Priority_Update(f32_t fTimeDelta);

@@ -12,6 +12,15 @@ CContainerObject::~CContainerObject()
 {
 }
 
+shared_ptr<CComponent> CContainerObject::Get_Component(const wstring_t& strPartTag, const wstring_t& strComponentTag)
+{
+	auto		pPartObject = Find_PartObject(strPartTag);
+	if (nullptr == pPartObject)
+		return nullptr;
+
+	return pPartObject->Get_Component(strComponentTag);
+}
+
 HRESULT CContainerObject::Initialize_Prototype()
 {
 	return S_OK;

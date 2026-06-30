@@ -1,11 +1,46 @@
 #include "Layer.h"
 
+#include "GameInstance.h"
+#include "ContainerObject.h"
+
 CLayer::CLayer()
 {
 }
 
 CLayer::~CLayer()
 {
+}
+
+shared_ptr<CComponent> CLayer::Get_Component(const wstring_t& strComponentTag, uint32_t iIndex)
+{
+	if (iIndex >= m_GameObjects.size())
+		return nullptr;
+
+	auto	iter = m_GameObjects.begin();
+
+	for (uint32_t i = 0; i < iIndex; i++)
+		++iter;
+
+	if (iter == m_GameObjects.end())
+		return nullptr;
+
+	return (*iter)->Get_Component(strComponentTag);
+}
+
+shared_ptr<CComponent> CLayer::Get_Component(const wstring_t& strPartTag, const wstring_t& strComponentTag, uint32_t iIndex)
+{
+	if (iIndex >= m_GameObjects.size())
+		return nullptr;
+
+	auto	iter = m_GameObjects.begin();
+
+	for (uint32_t i = 0; i < iIndex; i++)
+		++iter;
+
+	if (iter == m_GameObjects.end())
+		return nullptr;
+
+	return static_pointer_cast<CContainerObject>(*iter)->Get_Component(strPartTag, strComponentTag);
 }
 
 HRESULT CLayer::Add_GameObject(shared_ptr<CGameObject> pGameObject)
