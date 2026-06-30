@@ -696,27 +696,6 @@ HRESULT CLoader::Ready_For_Level_Tool()
         CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Object/o8520.bin", PreTransformMatrix))))
         return E_FAIL;
 
-    /* For. Prototype_Component_VIBuffer_Rect */
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::TOOL), TEXT("Prototype_Component_VIBuffer_Rect"),
-        CVIBuffer_Rect::Create(m_pDevice, m_pContext))))
-        return E_FAIL;
-
-    lstrcpy(m_szLoadingText, TEXT("Shader Loading..."));
-    /* For. Prototype_Component_Shader_VtxTex */
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::TOOL), TEXT("Prototype_Component_Shader_VtxTex"),
-        CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxTex.hlsl"), VTXTEX::Elements, VTXTEX::iNumElements))))
-        return E_FAIL;
-
-    /* For. Prototype_Component_Shader_VtxMesh */
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Shader_VtxMesh"),
-        CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxMesh.hlsl"), VTXMESH::Elements, VTXMESH::iNumElements))))
-        return E_FAIL;
-
-    /* For. Prototype_Component_Shader_VtxAnimMesh */
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Shader_VtxAnimMesh"),
-        CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxAnimMesh.hlsl"), VTXANIMMESH::Elements, VTXANIMMESH::iNumElements))))
-        return E_FAIL;
-
     /* For. Prototype_Component_Model_Hollow */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Hollow"),
         CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Hollow/Hollow.bin", PreTransformMatrix))))
@@ -750,6 +729,27 @@ HRESULT CLoader::Ready_For_Level_Tool()
     /* For. Prototype_Component_Model_Weapon_Straight_Sword_Hilt */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Weapon_Straight_Sword_Hilt"),
         CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Weapon/WP_A_0272.bin", PreTransformMatrix))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_VIBuffer_Rect */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::TOOL), TEXT("Prototype_Component_VIBuffer_Rect"),
+        CVIBuffer_Rect::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    lstrcpy(m_szLoadingText, TEXT("Shader Loading..."));
+    /* For. Prototype_Component_Shader_VtxTex */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::TOOL), TEXT("Prototype_Component_Shader_VtxTex"),
+        CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxTex.hlsl"), VTXTEX::Elements, VTXTEX::iNumElements))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_Shader_VtxMesh */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Shader_VtxMesh"),
+        CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxMesh.hlsl"), VTXMESH::Elements, VTXMESH::iNumElements))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_Shader_VtxAnimMesh */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Shader_VtxAnimMesh"),
+        CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxAnimMesh.hlsl"), VTXANIMMESH::Elements, VTXANIMMESH::iNumElements))))
         return E_FAIL;
 
     /* For.Prototype_Component_Navigation */

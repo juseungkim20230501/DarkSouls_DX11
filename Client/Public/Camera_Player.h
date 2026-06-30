@@ -18,7 +18,7 @@ public:
 		f32_t fMouseSensor;
 		f32_t fDistance;
 		f32_t fHeight;
-		shared_ptr<Engine::CCollision> pCollisionCom = { nullptr };
+		shared_ptr<CCollision> pCollisionCom = { nullptr };
 	} CAMERA_PLAYER_DESC;
 
 private:
