@@ -31,6 +31,18 @@ public:
 		m_TransformationMatrix._42 = 0.f;
 		m_TransformationMatrix._43 = 0.f;
 	}
+	void Clear_Y_Rotation() {
+		vector_t vScale, vQuat, vTrans;
+		XMMatrixDecompose(&vScale, &vQuat, &vTrans, XMLoadFloat4x4(&m_TransformationMatrix));
+		float4_t q;
+		XMStoreFloat4(&q, vQuat);
+		vector_t vTwist = XMQuaternionNormalize(XMVectorSet(0.f, q.y, 0.f, q.w));
+		vector_t vSwing = XMQuaternionNormalize(XMQuaternionMultiply(vQuat, XMQuaternionConjugate(vTwist)));
+		XMStoreFloat4x4(&m_TransformationMatrix,
+			XMMatrixScalingFromVector(vScale) *
+			XMMatrixRotationQuaternion(vSwing) *
+			XMMatrixTranslationFromVector(vTrans));
+	}
 
 public:
 	HRESULT Initialize(ifstream& file);

@@ -24,6 +24,8 @@ public:
 	f32_t         Get_CurrentAnimProgress() const;
 
 	void Set_RootMotionBone(const char_t* pBoneName);
+	void Clear_RootBoneRotation();
+	void Skip_Blend() { m_isBlending = false; }
 
 public:
 	virtual HRESULT Initialize_Prototype(const char_t* pModelFilePath, fmatrix_t PreTransformMatrix);
@@ -53,6 +55,7 @@ private:
 	bool_t     m_isAnimLoop        = { false };
 	uint32_t   m_iRootBoneIndex    = { 0 };
 	float4_t   m_vPrevRootTranslation = {};
+
 
 	bool_t     m_isBlending        = { false };
 	f32_t      m_fBlendElapsed     = {};

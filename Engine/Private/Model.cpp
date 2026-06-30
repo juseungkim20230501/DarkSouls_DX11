@@ -112,6 +112,13 @@ f32_t CModel::Get_CurrentAnimProgress() const
 	return m_Animations[m_iCurrentAnimIndex]->Get_Progress_Ratio();
 }
 
+void CModel::Clear_RootBoneRotation()
+{
+	m_Bones[m_iRootBoneIndex]->Clear_Y_Rotation();
+	for (auto& pBone : m_Bones)
+		pBone->Update_CombinedTransformationMatrix(m_Bones, XMLoadFloat4x4(&m_PreTransformMatrix));
+}
+
 void CModel::Set_RootMotionBone(const char_t* pBoneName)
 {
 	for (uint32_t i = 0; i < static_cast<uint32_t>(m_Bones.size()); ++i)
