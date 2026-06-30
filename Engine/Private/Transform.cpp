@@ -152,6 +152,30 @@ void CTransform::Chase(fvector_t vGoal, f32_t fTimeDelta, f32_t fLimitDistance)
 	Set_State(STATE::POSITION, vPosition);
 }
 
+f32_t CTransform::Compute_DistanceToTarget(const shared_ptr<CTransform>& pTargetTransformCom)
+{
+	vector_t vPos = Get_State(STATE::POSITION);
+	vector_t vTargetPos = pTargetTransformCom->Get_State(STATE::POSITION);
+
+	return XMVectorGetX(XMVector3Length(XMVectorSetY(vTargetPos - vPos, 0.f)));
+}
+
+f32_t CTransform::Compute_SignedAngleToTarget(const shared_ptr<CTransform>& pTargetTransformCom)
+{
+	vector_t vPos = Get_State(STATE::POSITION);
+	vector_t vTargetPos = pTargetTransformCom->Get_State(STATE::POSITION);
+
+	vector_t vToTarget = XMVector3Normalize(XMVectorSetY(vTargetPos - vPos, 0.f));
+	vector_t vForward = XMVector3Normalize(XMVectorSetY(Get_State(STATE::LOOK), 0.f));
+
+	f32_t fDot = XMVectorGetX(XMVector3Dot(vForward, vToTarget));
+	f32_t fCross = XMVectorGetY(XMVector3Cross(vForward, vToTarget));
+
+	f32_t fAngle = XMConvertToDegrees(acosf(max(-1.f, min(1.f, fDot))));
+
+	return fCross < 0.f ? -fAngle : fAngle;
+}
+
 shared_ptr<CTransform> CTransform::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 {
 	auto pInstance = shared_ptr<CTransform>(new CTransform(pDevice, pContext));

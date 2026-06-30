@@ -58,6 +58,10 @@ public:
 	void LookAt(fvector_t vAt);
 	void Chase(fvector_t vGoal, f32_t fTimeDelta, f32_t fLimitDistance = 0.1f);
 
+public:
+	f32_t Compute_DistanceToTarget(const shared_ptr<CTransform>& pTargetTransformCom);
+	f32_t Compute_SignedAngleToTarget(const shared_ptr<CTransform>& pTargetTransformCom);
+
 private:
 	float4x4_t m_WorldMatrix = {};
 	f32_t m_fSpeedPerSec = {};
