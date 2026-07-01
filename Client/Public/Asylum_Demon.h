@@ -106,6 +106,7 @@ private:
 	friend class CState_Idle;
 	friend class CState_Turn;
 	friend class CState_Move;
+	friend class CState_Reposition;
 	friend class CState_Attack;
 	friend class CState_Appear;
 
