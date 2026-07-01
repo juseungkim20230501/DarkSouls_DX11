@@ -30,7 +30,6 @@ HRESULT CCamera_Player::Initialize(void* pArg)
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
 
-	// 초기 LookAt 결과에서 yaw/pitch 추출
 	vector_t vLook = XMVector3Normalize(m_pTransformCom->Get_State(STATE::LOOK));
 	m_fYaw   = atan2f(XMVectorGetX(vLook), XMVectorGetZ(vLook));
 	m_fPitch = -asinf(XMVectorGetY(vLook));
@@ -50,11 +49,10 @@ void CCamera_Player::Update(f32_t fTimeDelta)
 	if (int32_t iMouseY = CGameInstance::Get().Get_DIMouseMove(DIMM::Y))
 		m_fPitch += m_fRotationPerSec * m_fMouseSensor * iMouseY * fTimeDelta;
 
-	constexpr f32_t fPitchLimit = XMConvertToRadians(60.f);
+	constexpr f32_t fPitchLimit = XMConvertToRadians(30.f);
 	if (m_fPitch >  fPitchLimit) m_fPitch =  fPitchLimit;
 	if (m_fPitch < -fPitchLimit) m_fPitch = -fPitchLimit;
 
-	// 매 프레임 처음부터 재구성 → 누적 오차/기저 벡터 오염 없음
 	matrix_t mRot = XMMatrixRotationX(m_fPitch) * XMMatrixRotationY(m_fYaw);
 	m_pTransformCom->Set_State(STATE::RIGHT, mRot.r[0]);
 	m_pTransformCom->Set_State(STATE::UP,    mRot.r[1]);
