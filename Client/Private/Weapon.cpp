@@ -61,6 +61,12 @@ void CWeapon::Late_Update(f32_t fTimeDelta)
 
 HRESULT CWeapon::Render()
 {
+	CPlayer::PLAYER_STATE eState = static_cast<CPlayer::PLAYER_STATE>(*m_pParentState);
+	if (CPlayer::PLAYER_STATE::POTION_HOLD == eState ||
+		CPlayer::PLAYER_STATE::POTION_DRINK == eState ||
+		CPlayer::PLAYER_STATE::POTION_PUT_AWAY == eState)
+		return S_OK;
+
 	if (FAILED(Bind_ShaderResources()))
 		return E_FAIL;
 

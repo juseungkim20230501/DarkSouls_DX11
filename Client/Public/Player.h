@@ -120,9 +120,12 @@ public:
 
 private:
 	uint32_t m_iState = {};
+	bool_t m_isPrevESCDown = { false };
+	bool_t m_isCursorLocked = { true };
 	bool_t m_isPrevLBDown = { false };
 	bool_t m_isPrevShiftDown = { false };
 	bool_t m_isPrevSpaceDown = { false };
+	bool_t m_isPrevRDown = { false };
 	f32_t m_fSpaceHeldTime = {};
 
 private:
@@ -137,6 +140,9 @@ private:
 	void Update_State(f32_t fTimeDelta);
 	void Update_Freefall(f32_t fTimeDelta);
 	void Update_Walk(f32_t fTimeDelta);
+#ifdef _DEBUG
+	void Update_Debug();
+#endif
 
 private:
 	HRESULT Ready_PartObjects();

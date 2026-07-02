@@ -8,6 +8,48 @@
 #include "Weapon.h"
 #include "Shield.h"
 
+namespace
+{
+	struct PLAYER_STATE_DATA
+	{
+		bool_t                 isLoop           = true;
+		bool_t                 isInterruptible  = false;
+		f32_t                  fCancelThreshold = 0.5f;
+		CPlayer::PLAYER_STATE  eNextState       = CPlayer::PLAYER_STATE::IDLE;
+	};
+
+	typedef struct tagPlayerStateEntry
+	{
+		CPlayer::PLAYER_STATE eState;
+		PLAYER_STATE_DATA     tData;
+	} PLAYER_STATE_ENTRY;
+
+	constexpr PLAYER_STATE_ENTRY g_PlayerStateTable[] = {
+		{ CPlayer::PLAYER_STATE::ATTACK_1,        { false, false, 0.22f, CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::ATTACK_2,        { false, false, 0.22f, CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::SHIELD_UP,       { false, true,  0.5f,  CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::PARRY,           { false, false, 0.5f,  CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::BACKSTEP,        { false, false, 0.5f,  CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::ROLL_FORWARD,    { false, false, 0.5f,  CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::POTION_HOLD,     { false, false, 1.f,   CPlayer::PLAYER_STATE::POTION_DRINK } },
+		{ CPlayer::PLAYER_STATE::POTION_DRINK,    { false, false, 1.f,   CPlayer::PLAYER_STATE::POTION_PUT_AWAY } },
+		{ CPlayer::PLAYER_STATE::POTION_PUT_AWAY, { false, false, 1.f,   CPlayer::PLAYER_STATE::IDLE } },
+	};
+
+	const PLAYER_STATE_DATA& Get_PlayerStateData(CPlayer::PLAYER_STATE eState)
+	{
+		static constexpr PLAYER_STATE_DATA DefaultData{};
+
+		for (const auto& Entry : g_PlayerStateTable)
+		{
+			if (Entry.eState == eState)
+				return Entry.tData;
+		}
+
+		return DefaultData;
+	}
+}
+
 CPlayer::CPlayer(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CContainerObject{ pDevice, pContext }
 {
@@ -43,10 +85,16 @@ HRESULT CPlayer::Initialize(void* pArg)
 void CPlayer::Priority_Update(f32_t fTimeDelta)
 {
 	__super::Priority_Update(fTimeDelta);
+
+	CGameInstance::Get().Add_Collider(m_pTransformCom, m_pColliderCom->Get_HorizontalRadius());
 }
 
 void CPlayer::Update(f32_t fTimeDelta)
 {
+#ifdef _DEBUG
+	Update_Debug();
+#endif
+
 	Update_State(fTimeDelta);
 
 	__super::Update(fTimeDelta);
@@ -71,6 +119,10 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 	bool_t	isShiftPressed = isShiftDown && false == m_isPrevShiftDown;
 	m_isPrevShiftDown = isShiftDown;
 
+	bool_t	isRDown = 0 != (CGameInstance::Get().Get_DIKeyState(DIK_R) & 0x80);
+	bool_t	isRPressed = isRDown && false == m_isPrevRDown;
+	m_isPrevRDown = isRDown;
+
 	constexpr f32_t	fSpaceTapThreshold = 0.2f; /* 이보다 짧게 누르면 탭(구르기), 길게 누르고 있으면 홀드(달리기) */
 	bool_t	isSpaceDown = 0 != (CGameInstance::Get().Get_DIKeyState(DIK_SPACE) & 0x80);
 	bool_t	isSpaceReleased = false == isSpaceDown && m_isPrevSpaceDown;
@@ -86,6 +138,29 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 
 	bool_t	isCancelLocked = isMustFinish && fAnimProgress < fCancelThreshold;	/* 새 입력을 막을지(캔슬 윈도우 전) */
 	bool_t	isStillPlaying = isMustFinish && fAnimProgress < 1.f;				/* 입력이 없을 때 자동 전환을 막을지(완전히 끝나기 전) */
+
+	vector_t vInputDir = XMVectorZero();
+
+	if (false == isCancelLocked)
+	{
+		matrix_t matViewInv = XMLoadFloat4x4(CGameInstance::Get().Get_InverseTransform(D3DTS::VIEW));
+		vector_t vCamLook   = XMVector3Normalize(XMVectorSetY(matViewInv.r[ETOUI(STATE::LOOK)],  0.f));
+		vector_t vCamRight  = XMVector3Normalize(XMVectorSetY(matViewInv.r[ETOUI(STATE::RIGHT)], 0.f));
+
+		if (CGameInstance::Get().Get_DIKeyState(DIK_W) & 0x80)
+			vInputDir = XMVectorAdd(vInputDir, vCamLook);
+
+		if (CGameInstance::Get().Get_DIKeyState(DIK_S) & 0x80)
+			vInputDir = XMVectorSubtract(vInputDir, vCamLook);
+
+		if (CGameInstance::Get().Get_DIKeyState(DIK_A) & 0x80)
+			vInputDir = XMVectorSubtract(vInputDir, vCamRight);
+
+		if (CGameInstance::Get().Get_DIKeyState(DIK_D) & 0x80)
+			vInputDir = XMVectorAdd(vInputDir, vCamRight);
+	}
+
+	bool_t bHasMovInput = XMVectorGetX(XMVector3LengthSq(vInputDir)) > 0.001f;
 
 	if (ETOUI(PLAYER_STATE::FREEFALL) == m_iState)
 	{
@@ -111,33 +186,28 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 	{
 		m_iState = ETOUI(PLAYER_STATE::SHIELD_UP);
 	}
-	else if (false == isCancelLocked && (CGameInstance::Get().Get_DIKeyState(DIK_S) & 0x80))
+	else if (isRPressed && ETOUI(PLAYER_STATE::IDLE) == m_iState)
 	{
-		m_iState = ETOUI(PLAYER_STATE::TURN_LEFT_180);
+		m_iState = ETOUI(PLAYER_STATE::POTION_HOLD);
 	}
-	else if (false == isCancelLocked && (CGameInstance::Get().Get_DIKeyState(DIK_A) & 0x80))
+	else if (bHasMovInput)
 	{
-		m_iState = ETOUI(PLAYER_STATE::TURN_LEFT_90);
-	}
-	else if (false == isCancelLocked && (CGameInstance::Get().Get_DIKeyState(DIK_D) & 0x80))
-	{
-		m_iState = ETOUI(PLAYER_STATE::TURN_RIGHT_90);
-	}
-	else if (false == isCancelLocked && (CGameInstance::Get().Get_DIKeyState(DIK_W) & 0x80))
-	{
+		vector_t vTargetLook = XMVector3Normalize(vInputDir);
+		vector_t vCurLook = XMVector3Normalize(XMVectorSetY(m_pTransformCom->Get_State(STATE::LOOK), 0.f));
+
+		f32_t fDot   = XMVectorGetX(XMVector3Dot(vCurLook, vTargetLook));
+		f32_t fCross = XMVectorGetY(XMVector3Cross(vCurLook, vTargetLook));
+		f32_t fAngle = XMConvertToDegrees(acosf(max(-1.f, min(1.f, fDot))));
+		fAngle = (fCross < 0.f) ? -fAngle : fAngle;
+
+		constexpr f32_t fFacingSteerSpeed = 720.f;
+		f32_t fSteer = max(-fFacingSteerSpeed * fTimeDelta, min(fFacingSteerSpeed * fTimeDelta, fAngle));
+		matrix_t matSteer = XMMatrixRotationY(XMConvertToRadians(fSteer));
+
+		m_pTransformCom->Set_State(STATE::LOOK,  XMVector3Normalize(XMVector3TransformNormal(m_pTransformCom->Get_State(STATE::LOOK),  matSteer)));
+		m_pTransformCom->Set_State(STATE::RIGHT, XMVector3Normalize(XMVector3TransformNormal(m_pTransformCom->Get_State(STATE::RIGHT), matSteer)));
+
 		m_iState = isSpaceHeldLong ? ETOUI(PLAYER_STATE::RUN_FORWARD) : ETOUI(PLAYER_STATE::JOG_FORWARD);
-
-		vector_t	vCamLook = XMLoadFloat4x4(CGameInstance::Get().Get_InverseTransform(D3DTS::VIEW)).r[ETOUI(STATE::LOOK)];
-		vCamLook = XMVector3Normalize(XMVectorSetY(vCamLook, 0.f));
-
-		vector_t	vPlayerLook = XMVector3Normalize(m_pTransformCom->Get_State(STATE::LOOK));
-		vector_t	vPlayerRight = XMVector3Normalize(m_pTransformCom->Get_State(STATE::RIGHT));
-
-		f32_t	fForwardDot = XMVectorGetX(XMVector3Dot(vPlayerLook, vCamLook));
-		f32_t	fSideDot = XMVectorGetX(XMVector3Dot(vCamLook, vPlayerRight));
-
-		if (fForwardDot < 0.999f)
-			m_pTransformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), (0.f <= fSideDot) ? fTimeDelta : -fTimeDelta);
 	}
 	else if (isStillPlaying)
 	{
@@ -149,19 +219,6 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 	else
 	{
 		m_iState = ETOUI(PLAYER_STATE::IDLE);
-	}
-
-	switch (static_cast<PLAYER_STATE>(m_iState))
-	{
-	case PLAYER_STATE::TURN_LEFT_90:
-	case PLAYER_STATE::TURN_LEFT_180:
-		m_pTransformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), -fTimeDelta);
-		break;
-
-	case PLAYER_STATE::TURN_RIGHT_90:
-	case PLAYER_STATE::TURN_RIGHT_180:
-		m_pTransformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), fTimeDelta);
-		break;
 	}
 }
 
@@ -200,6 +257,9 @@ void CPlayer::Update_Walk(f32_t fTimeDelta)
 	constexpr f32_t fStepHeight = 0.5f;			/* 이 높이차까지는 계단/경사로 보고 스냅, 넘으면 낙하 */
 	constexpr f32_t fMaxFallCheckDistance = 50.f;	/* 절벽에서 떨어지기 전, 아래에 바닥이 있는지 미리 확인하는 최대 거리 */
 	constexpr f32_t fWallCheckHeight = 0.5f;		/* 계단 리저 높이보다 충분히 위(허리)에서 검사 — 낮게 잡으면 계단도 벽으로 오인 */
+	constexpr f32_t fWallCheckHeightHigh = 2.f;	/* 머리 위쪽 — 계단은 이 높이엔 아무것도 없어서 여기서 안 막힘. 허리 높이만으로 판단하면 margin을 넉넉히 잡을 때 먼 계단 단까지 닿아 벽으로 오인함 */
+	constexpr f32_t fWallStopMargin = 0.5f;		/* 벽에서 멈추는 여유거리 — 무기 클리핑은 허용하되(원작도 그럼) 팔다리가 벽을 뚫지 않을 정도로 확보 */
+	constexpr f32_t fHalfShoulderWidth = 0.25f;	/* 중심선 레이 하나만 쏘면 벽에 비스듬히 붙을 때(벽이 이동방향과 거의 나란할 때) 어깨 쪽이 못 걸리고 파묻힘 — 좌우 어깨 위치에서도 같이 검사 */
 
 	auto	pLeg = static_cast<CLeg_Player*>(Find_PartObject(TEXT("Part_Leg")));
 
@@ -208,46 +268,141 @@ void CPlayer::Update_Walk(f32_t fTimeDelta)
 	vector_t vMoveDelta2D = XMVectorSetY(vWorldRootMotionDelta, 0.f);
 	f32_t fMoveDistance = XMVectorGetX(XMVector3Length(vMoveDelta2D));
 
+	// Havok 캡슐 근사 멀티 프로브(5점) — 정지/이동 공유
+	constexpr f32_t fProbeExt    = 0.2f;
+	constexpr f32_t fProbeRange  = 2.f * fStepHeight + 0.5f;
+	const vector_t vProbeOffsets[5] = {
+		XMVectorSet(      0.f, 0.f,       0.f, 0.f),
+		XMVectorSet( fProbeExt, 0.f,  fProbeExt, 0.f),
+		XMVectorSet( fProbeExt, 0.f, -fProbeExt, 0.f),
+		XMVectorSet(-fProbeExt, 0.f,  fProbeExt, 0.f),
+		XMVectorSet(-fProbeExt, 0.f, -fProbeExt, 0.f),
+	};
+
 	if (fMoveDistance < 0.0001f)
 	{
-		vector_t vGroundCheckOrigin = vPos + XMVectorSet(0.f, fStepHeight, 0.f, 0.f);
-		f32_t fGroundHitDistance = {};
-		if (false == m_pCollisionCom->Raycast(vGroundCheckOrigin, XMVectorSet(0.f, -1.f, 0.f, 0.f), 2.f * fStepHeight + 0.01f, &fGroundHitDistance))
+		f32_t fStaticNearest = FLT_MAX;
+		for (const auto& vOff : vProbeOffsets)
+		{
+			vector_t vOrigin = vPos + vOff + XMVectorSet(0.f, fStepHeight, 0.f, 0.f);
+			f32_t fDist = {};
+			if (m_pCollisionCom->Raycast(vOrigin, XMVectorSet(0.f, -1.f, 0.f, 0.f), fProbeRange, &fDist))
+				fStaticNearest = min(fStaticNearest, fDist);
+		}
+		if (fStaticNearest >= FLT_MAX)
 		{
 			m_iState = ETOUI(PLAYER_STATE::FREEFALL);
 			m_fFallSpeed = 0.f;
 			m_fFallStartHeight = XMVectorGetY(vPos);
+#ifdef _DEBUG
+			wchar_t buf[256];
+			swprintf_s(buf, L"[FREEFALL-A] 정지 중 지면 미감지 | pos=(%.2f, %.2f, %.2f)\n",
+				XMVectorGetX(vPos), XMVectorGetY(vPos), XMVectorGetZ(vPos));
+			OutputDebugStringW(buf);
+#endif
 		}
 		return;
 	}
 
-	vector_t vMoveDir = XMVector3Normalize(vMoveDelta2D);
-	vector_t vWallCheckOrigin = vPos + XMVectorSet(0.f, fWallCheckHeight, 0.f, 0.f);
-	f32_t fWallHitDistance = {};
-
-	if (m_pCollisionCom->Raycast(vWallCheckOrigin, vMoveDir, fMoveDistance + 0.3f, &fWallHitDistance))
-		return;
-
-	vector_t vNewPos = vPos + vMoveDelta2D;
-	vector_t vGroundCheckOrigin = vNewPos + XMVectorSet(0.f, fStepHeight, 0.f, 0.f);
-	f32_t fGroundHitDistance = {};
-
-	if (false == m_pCollisionCom->Raycast(vGroundCheckOrigin, XMVectorSet(0.f, -1.f, 0.f, 0.f), fMaxFallCheckDistance, &fGroundHitDistance))
-		return;
-
-	if (fGroundHitDistance <= 2.f * fStepHeight)
+	/* 이동 방향(또는 부분 성분)이 벽/오브젝트에 막히는지 검사 */
+	auto IsMoveBlocked = [&](vector_t vDelta) -> bool_t
 	{
-		vector_t vGroundPos = vGroundCheckOrigin - XMVectorSet(0.f, fGroundHitDistance, 0.f, 0.f);
-		m_pTransformCom->Set_State(STATE::POSITION, vGroundPos);
+		f32_t fDist = XMVectorGetX(XMVector3Length(vDelta));
+		if (fDist < 0.0001f)
+			return false;
+
+		vector_t vDir  = XMVector3Normalize(vDelta);
+		vector_t vSide = XMVector3Normalize(XMVector3Cross(XMVectorSet(0.f, 1.f, 0.f, 0.f), vDir));
+		f32_t fCheckDist = fDist + fWallStopMargin;
+		f32_t fHitDist = {};
+
+		const vector_t vOffsets[3] = { XMVectorZero(), vSide * fHalfShoulderWidth, vSide * -fHalfShoulderWidth };
+		for (const auto& vOff : vOffsets)
+		{
+			bool_t bHitLow  = m_pCollisionCom->Raycast(vPos + vOff + XMVectorSet(0.f, fWallCheckHeight,     0.f, 0.f), vDir, fCheckDist, &fHitDist);
+			bool_t bHitHigh = m_pCollisionCom->Raycast(vPos + vOff + XMVectorSet(0.f, fWallCheckHeightHigh, 0.f, 0.f), vDir, fCheckDist, &fHitDist);
+
+			if (bHitLow && bHitHigh)
+				return true;
+		}
+
+		return CGameInstance::Get().Check_Collision(m_pTransformCom, vPos + vDelta, m_pColliderCom->Get_HorizontalRadius());
+	};
+
+	/* 완전히 막히면 그냥 멈추지 않고, 막히지 않은 축 성분만 살려서 미끄러지듯 이동 */
+	vector_t vSlideDelta = XMVectorZero();
+	if (false == IsMoveBlocked(vMoveDelta2D))
+	{
+		vSlideDelta = vMoveDelta2D;
 	}
 	else
 	{
-		m_pTransformCom->Set_State(STATE::POSITION, vNewPos);
-		m_iState = ETOUI(PLAYER_STATE::FREEFALL);
-		m_fFallSpeed = 0.f;
-		m_fFallStartHeight = XMVectorGetY(vNewPos);
+		vector_t vDeltaX = XMVectorSetZ(vMoveDelta2D, 0.f);
+		vector_t vDeltaZ = XMVectorSetX(vMoveDelta2D, 0.f);
+
+		if (false == IsMoveBlocked(vDeltaX))
+			vSlideDelta = XMVectorAdd(vSlideDelta, vDeltaX);
+		if (false == IsMoveBlocked(vDeltaZ))
+			vSlideDelta = XMVectorAdd(vSlideDelta, vDeltaZ);
+	}
+
+	if (XMVectorGetX(XMVector3LengthSq(vSlideDelta)) < 0.0001f)
+		return;
+
+	vector_t vNewPos = vPos + vSlideDelta;
+
+	f32_t fNearestDist = FLT_MAX;
+	for (const auto& vOff : vProbeOffsets)
+	{
+		vector_t vOrigin = vNewPos + vOff + XMVectorSet(0.f, fStepHeight, 0.f, 0.f);
+		f32_t fDist = {};
+		if (m_pCollisionCom->Raycast(vOrigin, XMVectorSet(0.f, -1.f, 0.f, 0.f), fProbeRange, &fDist))
+			fNearestDist = min(fNearestDist, fDist);
+	}
+
+	if (fNearestDist < FLT_MAX)
+	{
+		constexpr f32_t fGroundSnapSpeed = 12.f;
+		f32_t fTargetY   = XMVectorGetY(vNewPos) + fStepHeight - fNearestDist;
+		f32_t fCurrentY  = XMVectorGetY(vPos);
+		f32_t fSmoothedY = fCurrentY + (fTargetY - fCurrentY) * min(1.f, fGroundSnapSpeed * fTimeDelta);
+		m_pTransformCom->Set_State(STATE::POSITION, XMVectorSetY(vNewPos, fSmoothedY));
+		return;
+	}
+
+	f32_t fFarDist = {};
+	if (false == m_pCollisionCom->Raycast(vNewPos + XMVectorSet(0.f, fStepHeight, 0.f, 0.f),
+		XMVectorSet(0.f, -1.f, 0.f, 0.f), fMaxFallCheckDistance, &fFarDist))
+		return;
+
+	m_pTransformCom->Set_State(STATE::POSITION, vNewPos);
+	m_iState = ETOUI(PLAYER_STATE::FREEFALL);
+	m_fFallSpeed = 0.f;
+	m_fFallStartHeight = XMVectorGetY(vNewPos);
+#ifdef _DEBUG
+	wchar_t buf[256];
+	swprintf_s(buf, L"[FREEFALL-B] 이동 후 절벽 감지 | prev=(%.2f, %.2f, %.2f) -> new=(%.2f, %.2f, %.2f) groundDist=%.2f\n",
+		XMVectorGetX(vPos), XMVectorGetY(vPos), XMVectorGetZ(vPos),
+		XMVectorGetX(vNewPos), XMVectorGetY(vNewPos), XMVectorGetZ(vNewPos),
+		fFarDist);
+	OutputDebugStringW(buf);
+#endif
+}
+
+#ifdef _DEBUG
+void CPlayer::Update_Debug()
+{
+	bool_t	isESCDown = 0 != (CGameInstance::Get().Get_DIKeyState(DIK_ESCAPE) & 0x80);
+	bool_t	isESCPressed = isESCDown && false == m_isPrevESCDown;
+	m_isPrevESCDown = isESCDown;
+
+	if (isESCPressed)
+	{
+		m_isCursorLocked = !m_isCursorLocked;
+		CGameInstance::Get().Set_CursorLock(m_isCursorLocked);
 	}
 }
+#endif
 
 void CPlayer::Late_Update(f32_t fTimeDelta)
 {
@@ -324,57 +479,22 @@ HRESULT CPlayer::Ready_PartObjects()
 
 bool_t CPlayer::Is_Loop_State(PLAYER_STATE eState)
 {
-	switch (eState)
-	{
-	case PLAYER_STATE::ATTACK_1:
-	case PLAYER_STATE::ATTACK_2:
-	case PLAYER_STATE::SHIELD_UP:
-	case PLAYER_STATE::PARRY:
-	case PLAYER_STATE::BACKSTEP:
-	case PLAYER_STATE::ROLL_FORWARD:
-		return false;
-
-	default:
-		return true;
-	}
+	return Get_PlayerStateData(eState).isLoop;
 }
 
 bool_t CPlayer::Is_Interruptible_State(PLAYER_STATE eState)
 {
-	switch (eState)
-	{
-	case PLAYER_STATE::SHIELD_UP:
-		return true;
-
-	default:
-		return false;
-	}
+	return Get_PlayerStateData(eState).isInterruptible;
 }
 
 CPlayer::PLAYER_STATE CPlayer::Get_NextState(PLAYER_STATE eState)
 {
-	switch (eState)
-	{
-	default:
-		return PLAYER_STATE::IDLE;
-	}
+	return Get_PlayerStateData(eState).eNextState;
 }
 
 f32_t CPlayer::Get_CancelThreshold(PLAYER_STATE eState)
 {
-	switch (eState)
-	{
-	case PLAYER_STATE::ATTACK_1:
-	case PLAYER_STATE::ATTACK_2:
-		return 0.2f;
-
-	case PLAYER_STATE::BACKSTEP:
-	case PLAYER_STATE::ROLL_FORWARD:
-		return 0.6f;
-
-	default:
-		return 0.5f;
-	}
+	return Get_PlayerStateData(eState).fCancelThreshold;
 }
 
 HRESULT CPlayer::Ready_Components()
