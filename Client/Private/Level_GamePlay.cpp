@@ -47,6 +47,8 @@ HRESULT CLevel_GamePlay::Initialize()
 	if (FAILED(Ready_Layer_Boss(TEXT("Layer_Boss"))))
 		return E_FAIL;
 
+	CGameInstance::Get().Set_CursorLock(true);
+
 	return S_OK;
 }
 
@@ -72,13 +74,13 @@ HRESULT CLevel_GamePlay::Ready_Layer_Camera(const wstring_t& strLayerTag, const 
 	CCamera_Player::CAMERA_PLAYER_DESC CameraDesc{};
 	CameraDesc.vEye = float3_t(0.f, 3.f, -5.f);
 	CameraDesc.vAt = float3_t(0.f, 1.f, 0.f);
-	CameraDesc.fFovY = 60.f;
+	CameraDesc.fFovY = 50.f;
 	CameraDesc.fNear = 0.1f;
 	CameraDesc.fFar = 1000.f;
 	CameraDesc.fRotationPerSec = 90.f;
 	CameraDesc.fMouseSensor = 0.1f;
 	CameraDesc.pPlayerWorldMatrix = pPlayerWorldMatrix;
-	CameraDesc.fDistance = 2.5f;
+	CameraDesc.fDistance = 3.f;
 	CameraDesc.fHeight = 1.5f;
 	CameraDesc.pCollisionCom = m_pCollision;
 

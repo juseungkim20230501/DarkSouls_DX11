@@ -49,9 +49,11 @@ void CCamera_Player::Update(f32_t fTimeDelta)
 	if (int32_t iMouseY = CGameInstance::Get().Get_DIMouseMove(DIMM::Y))
 		m_fPitch += m_fRotationPerSec * m_fMouseSensor * iMouseY * fTimeDelta;
 
-	constexpr f32_t fPitchLimit = XMConvertToRadians(30.f);
-	if (m_fPitch >  fPitchLimit) m_fPitch =  fPitchLimit;
-	if (m_fPitch < -fPitchLimit) m_fPitch = -fPitchLimit;
+	constexpr f32_t fPitchLimitDown = XMConvertToRadians(30.f);
+	constexpr f32_t fPitchLimitUp   = XMConvertToRadians(20.f);
+
+	if (m_fPitch >  fPitchLimitDown) m_fPitch =  fPitchLimitDown;
+	if (m_fPitch < -fPitchLimitUp)   m_fPitch = -fPitchLimitUp;
 
 	matrix_t mRot = XMMatrixRotationX(m_fPitch) * XMMatrixRotationY(m_fYaw);
 	m_pTransformCom->Set_State(STATE::RIGHT, mRot.r[0]);
@@ -62,12 +64,14 @@ void CCamera_Player::Update(f32_t fTimeDelta)
 	vector_t vLook  = XMVector3Normalize(m_pTransformCom->Get_State(STATE::LOOK));
 
 	f32_t fCamDistance = m_fDistance;
+
 	if (m_pCollisionCom)
 	{
 		f32_t fHitDistance = {};
 		if (m_pCollisionCom->Raycast(vPivot, -vLook, m_fDistance, &fHitDistance))
 			fCamDistance = fHitDistance - 0.1f;
 	}
+
 	fCamDistance = max(fCamDistance, 0.1f);
 
 	m_pTransformCom->Set_State(STATE::POSITION, vPivot - vLook * fCamDistance);
