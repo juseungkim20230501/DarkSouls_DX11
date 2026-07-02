@@ -585,8 +585,8 @@ bool CModelConverter::Convert_Collision(const char* pFBXPath, const char* pOutPa
 		aiString aiMatName;
 		pScene->mMaterials[pAIMesh->mMaterialIndex]->Get(AI_MATKEY_NAME, aiMatName);
 
-		// Havok 콜리전은 머티리얼 이름에 Hi(고해상도)/Lo(저해상도) 태그가 같이 들어있음. 실제 이동 충돌엔 Lo만 사용.
-		if (std::string(aiMatName.C_Str()).find("(Hi)") != std::string::npos)
+		// Hi = 플레이어 물리 전용 정밀 콜리전, Lo = AI용 단순화 콜리전. Lo는 비주얼보다 높아서 제외.
+		if (std::string(aiMatName.C_Str()).find("(Lo)") != std::string::npos)
 		{
 			++iSkippedMeshes;
 			continue;
