@@ -85,6 +85,10 @@ public:
 #endif // _DEBUG
 
 public:
+	void Set_CollisionCom(shared_ptr<CCollision> pCollision) { m_pCollisionCom = pCollision; }
+	void Set_TargetTransformCom(shared_ptr<CTransform> pTransform) { m_pTargetTransformCom = pTransform; }
+
+public:
 	virtual HRESULT Initialize_Prototype() override;
 	virtual HRESULT Initialize(void* pArg) override;
 	virtual void Priority_Update(f32_t fTimeDelta) override;
@@ -113,6 +117,7 @@ private:
 private:
 	bool_t m_isMeeting      = { false };
 	float  m_fAttackCooldown = {};
+	f32_t  m_fAppearFallY    = { 0.f };	/* APPEAR 클립에 박힌 총 root motion Y 낙하거리 — 생성 시 한 번만 계산해둠 */
 
 	unique_ptr<IBossState> m_pCurrentState;
 	unique_ptr<IBossState> m_pPendingDestroy;
@@ -121,16 +126,15 @@ public:
 	void Change_State(unique_ptr<IBossState> pNewState);
 
 private:
-	void  Update_Ground();
-	void  Update_Collider();
+	void   Update_Ground(f32_t fTimeDelta);
+	void   Update_Collider();
+	void   Compute_AppearFallY();
+	void   Move_WithCollision(fvector_t vWorldDelta);
+	bool_t Check_Wall(fvector_t vMoveDir, f32_t fMoveDistance);
 
 private:
 	HRESULT Ready_Components();
 	HRESULT Bind_ShaderResources();
-
-public:
-	void Set_CollisionCom(shared_ptr<CCollision> pCollision) { m_pCollisionCom = pCollision; }
-	void Set_TargetTransformCom(shared_ptr<CTransform> pTransform) { m_pTargetTransformCom = pTransform; }
 
 public:
 	static unique_ptr<CAsylum_Demon> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);

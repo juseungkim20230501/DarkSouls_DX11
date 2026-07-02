@@ -15,7 +15,7 @@ void CState_Idle::Enter(CAsylum_Demon& boss)
 void CState_Idle::Update(CAsylum_Demon& boss, f32_t fTimeDelta)
 {
 	boss.m_pModelCom->Play_Animation(fTimeDelta);
-	boss.Update_Ground();
+	boss.Update_Ground(fTimeDelta);
 
 	if (!boss.m_isMeeting || !boss.m_pTargetTransformCom)
 		return;
@@ -126,7 +126,7 @@ void CState_Turn::Update(CAsylum_Demon& boss, f32_t fTimeDelta)
 		boss.m_pTransformCom->Set_State(STATE::RIGHT, XMVector3Normalize(XMVector3TransformNormal(XMLoadFloat4(&vStartRight), matFinal)));
 		boss.m_pModelCom->Clear_RootBoneRotation();
 		boss.m_pModelCom->Set_Animation(ETOUI(STATE_ENUM::IDLE), true);
-		boss.m_pModelCom->Skip_Blend();
+		//boss.m_pModelCom->Skip_Blend();
 		boss.Change_State(make_unique<CState_Idle>());
 		return;
 	}
@@ -147,8 +147,8 @@ void CState_Move::Update(CAsylum_Demon& boss, f32_t fTimeDelta)
 	boss.m_pModelCom->Play_Animation(fTimeDelta, &vRootMotionDelta);
 
 	vector_t vWorldDelta = XMVector3TransformNormal(vRootMotionDelta, XMLoadFloat4x4(boss.m_pTransformCom->Get_WorldMatrixPtr()));
-	boss.m_pTransformCom->Set_State(STATE::POSITION, boss.m_pTransformCom->Get_State(STATE::POSITION) + vWorldDelta);
-	boss.Update_Ground();
+	boss.Move_WithCollision(vWorldDelta);
+	boss.Update_Ground(fTimeDelta);
 
 	if (!boss.m_pTargetTransformCom)
 	{
@@ -222,11 +222,11 @@ void CState_Reposition::Update(CAsylum_Demon& boss, f32_t fTimeDelta)
 	bool_t bFinished = boss.m_pModelCom->Play_Animation(fTimeDelta, &vRootMotionDelta);
 
 	vector_t vWorldDelta = XMVector3TransformNormal(vRootMotionDelta, XMLoadFloat4x4(boss.m_pTransformCom->Get_WorldMatrixPtr()));
-	boss.m_pTransformCom->Set_State(STATE::POSITION, boss.m_pTransformCom->Get_State(STATE::POSITION) + vWorldDelta);
+	boss.Move_WithCollision(vWorldDelta);
 
 	if (m_iMoveAnim == ETOUI(STATE_ENUM::JUMP_LAND))
 	{
-		boss.Update_Ground();
+		boss.Update_Ground(fTimeDelta);
 
 		if (bFinished)
 		{
@@ -239,7 +239,7 @@ void CState_Reposition::Update(CAsylum_Demon& boss, f32_t fTimeDelta)
 		return;
 	}
 
-	boss.Update_Ground();
+	boss.Update_Ground(fTimeDelta);
 
 	if (!boss.m_pTargetTransformCom)
 	{
@@ -304,8 +304,8 @@ void CState_Attack::Update(CAsylum_Demon& boss, f32_t fTimeDelta)
 	}
 
 	vector_t vWorldDelta = XMVector3TransformNormal(vRootMotionDelta, XMLoadFloat4x4(boss.m_pTransformCom->Get_WorldMatrixPtr()));
-	boss.m_pTransformCom->Set_State(STATE::POSITION, boss.m_pTransformCom->Get_State(STATE::POSITION) + vWorldDelta);
-	boss.Update_Ground();
+	boss.Move_WithCollision(vWorldDelta);
+	boss.Update_Ground(fTimeDelta);
 
 	if (bFinished)
 	{
@@ -320,6 +320,20 @@ void CState_Attack::Update(CAsylum_Demon& boss, f32_t fTimeDelta)
 void CState_Appear::Enter(CAsylum_Demon& boss)
 {
 	boss.m_pModelCom->Set_Animation(ETOUI(STATE_ENUM::APPEAR), false);
+
+	constexpr f32_t fMaxFallProbe = 100.f;	/* 건물 위에서 스폰될 수 있으니 충분히 긴 탐색 거리 */
+
+	vector_t vPos = boss.m_pTransformCom->Get_State(STATE::POSITION);
+	f32_t fStartY = XMVectorGetY(vPos);
+
+	f32_t fHitDistance = {};
+	f32_t fGroundY = boss.m_pCollisionCom->Raycast(vPos, XMVectorSet(0.f, -1.f, 0.f, 0.f), fMaxFallProbe, &fHitDistance)
+		? fStartY - fHitDistance
+		: fStartY;
+
+	/* 클립에 박힌 낙하거리(root motion Y 총합)는 CAsylum_Demon::Initialize에서 미리 계산해둔 boss.m_fAppearFallY를 사용.
+	   실제 낙하거리 대비 비율로 Y만 스케일링해서 점프/낙하/착지/가다듬기 구간의 타이밍과 모양은 그대로 유지한다. */
+	m_fFallScale = (0.001f < fabsf(boss.m_fAppearFallY)) ? (fGroundY - fStartY) / boss.m_fAppearFallY : 1.f;
 }
 
 void CState_Appear::Update(CAsylum_Demon& boss, f32_t fTimeDelta)
@@ -328,11 +342,13 @@ void CState_Appear::Update(CAsylum_Demon& boss, f32_t fTimeDelta)
 	bool_t bFinished = boss.m_pModelCom->Play_Animation(fTimeDelta, &vRootMotionDelta);
 
 	vector_t vWorldDelta = XMVector3TransformNormal(vRootMotionDelta, XMLoadFloat4x4(boss.m_pTransformCom->Get_WorldMatrixPtr()));
-	boss.m_pTransformCom->Set_State(STATE::POSITION, boss.m_pTransformCom->Get_State(STATE::POSITION) + vWorldDelta);
-	boss.Update_Ground();
+	vector_t vScaledDelta = XMVectorSetY(vWorldDelta, XMVectorGetY(vWorldDelta) * m_fFallScale);
+
+	boss.m_pTransformCom->Set_State(STATE::POSITION, boss.m_pTransformCom->Get_State(STATE::POSITION) + vScaledDelta);
 
 	if (bFinished)
 	{
+		boss.Update_Ground(fTimeDelta);	/* 부동소수점 누적오차 보정용 최종 스냅 */
 		boss.Change_State(make_unique<CState_Idle>());
 		return;
 	}

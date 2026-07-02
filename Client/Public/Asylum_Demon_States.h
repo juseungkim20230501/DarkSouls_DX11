@@ -11,7 +11,7 @@ inline int32_t g_iDebugForceAttack = -1;
 constexpr f32_t    fBoss_RunThreshold       = 8.f;
 constexpr f32_t    fBoss_WalkThreshold      = 5.f;
 constexpr f32_t    fBoss_SteerSpeed         = 120.f;
-constexpr f32_t    fBoss_AttackCooldownTime = 1.2f;
+constexpr f32_t    fBoss_AttackCooldownTime = 0.f;
 constexpr f32_t    fBoss_AttackSteerSpeed   = 60.f;
 constexpr f32_t    fBoss_RepositionTimeout  = 3.f;
 
@@ -114,6 +114,8 @@ public:
 	void Enter(CAsylum_Demon& boss) override;
 	void Update(CAsylum_Demon& boss, f32_t fTimeDelta) override;
 	void Exit(CAsylum_Demon& boss) override {}
+private:
+	f32_t m_fFallScale = { 1.f };
 };
 
 NS_END
