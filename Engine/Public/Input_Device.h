@@ -31,6 +31,7 @@ public:
 public:
 	HRESULT Initialize(HINSTANCE hInst, HWND hWnd);
 	void Update();
+	void Set_CursorLock(bool_t isLocked);
 
 private:
 	ComPtr<IDirectInput8>			m_pInputSDK = { nullptr };
@@ -40,6 +41,7 @@ private:
 	ComPtr<IDirectInputDevice8>		m_pMouse = { nullptr };
 
 private:
+	HWND					m_hWnd = { nullptr };
 	int8_t					m_byKeyState[256] = {};
 	DIMOUSESTATE			m_tMouseState = {};
 

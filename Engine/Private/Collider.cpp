@@ -65,6 +65,11 @@ bool_t CCollider::Intersect(shared_ptr<CCollider> pTargetCollider)
 	return m_pBounding->Intersect(pTargetCollider->m_eType, pTargetCollider->m_pBounding);
 }
 
+f32_t CCollider::Get_HorizontalRadius() const
+{
+	return m_pBounding->Get_HorizontalRadius();
+}
+
 #ifdef _DEBUG
 HRESULT CCollider::Render()
 {

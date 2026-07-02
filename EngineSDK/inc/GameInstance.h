@@ -36,6 +36,7 @@ public: /* For.Input_Device */
 	int8_t Get_DIKeyState(uint8_t byKeyID);
 	int8_t Get_DIMouseState(DIM eMouse);
 	int32_t Get_DIMouseMove(DIMM eMouseState);
+	void Set_CursorLock(bool_t isLocked);
 
 public: /* For. Timer_Manager */
 	f32_t Get_TimeDelta(const wstring_t& strTimerTag);
@@ -58,6 +59,10 @@ public: /* For. Object_Mananger */
 public: /* For. Renderer */
 	HRESULT Add_RenderObject(RENDERGROUP eRenderGroupID, shared_ptr<class CGameObject> pRenderObject);
 
+public: /* For. Collision_Manager */
+	void   Add_Collider(shared_ptr<class CTransform> pTransformCom, f32_t fRadius);
+	bool_t Check_Collision(const shared_ptr<class CTransform>& pSelfTransformCom, fvector_t vProposedPos, f32_t fSelfRadius);
+
 public: /* For. PipeLine */
 	void Set_Transform(D3DTS eType, fmatrix_t TransformMatrix);
 	const float4_t* Get_CamPosition();
@@ -76,6 +81,7 @@ private:
 	unique_ptr<class CObject_Manager> m_pObject_Manager = { nullptr };
 	unique_ptr<class CRenderer> m_pRenderer = { nullptr };
 	unique_ptr<class CPipeLine> m_pPipeLine = { nullptr };
+	unique_ptr<class CCollision_Manager> m_pCollision_Manager = { nullptr };
 
 private:
 	float2_t m_vViewportDesc = {};

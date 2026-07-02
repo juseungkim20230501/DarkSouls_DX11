@@ -59,6 +59,11 @@ HRESULT CBounding_Sphere::Render(shared_ptr<PrimitiveBatch<VertexPositionColor>>
 }
 #endif
 
+f32_t CBounding_Sphere::Get_HorizontalRadius() const
+{
+	return m_pDesc->Radius;
+}
+
 shared_ptr<CBounding_Sphere> CBounding_Sphere::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, const CBounding::BOUNDING_DESC* pArg)
 {
 	auto pInstance = shared_ptr<CBounding_Sphere>(new CBounding_Sphere(pDevice, pContext));

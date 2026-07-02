@@ -8,6 +8,7 @@
 #include "Object_Manager.h"
 #include "Renderer.h"
 #include "PipeLine.h"
+#include "Collision_Manager.h"
 
 CGameInstance::CGameInstance()
 {
@@ -53,6 +54,10 @@ HRESULT CGameInstance::Initialize_Engine(const ENGINE_DESC& EngineDesc, ComPtr<I
 	if (!m_pPipeLine)
 		return E_FAIL;
 
+	m_pCollision_Manager = CCollision_Manager::Create();
+	if (!m_pCollision_Manager)
+		return E_FAIL;
+
 	return S_OK;
 }
 
@@ -65,6 +70,7 @@ void CGameInstance::Update_Engine(f32_t fTimeDelta)
 	m_pPipeLine->Update();
 
 	m_pObject_Manager->Update(fTimeDelta);
+	m_pCollision_Manager->Clear();
 	m_pObject_Manager->Late_Update(fTimeDelta);
 
 	m_pLevel_Manager->Update(fTimeDelta);
@@ -123,6 +129,11 @@ int32_t CGameInstance::Get_DIMouseMove(DIMM eMouseState)
 	return m_pInput_Device->Get_DIMouseMove(eMouseState);
 }
 
+void CGameInstance::Set_CursorLock(bool_t isLocked)
+{
+	m_pInput_Device->Set_CursorLock(isLocked);
+}
+
 f32_t CGameInstance::Get_TimeDelta(const wstring_t& strTimerTag)
 {
 	return m_pTimer_Manager->Get_TimeDelta(strTimerTag);
@@ -176,6 +187,16 @@ HRESULT CGameInstance::Remove_GameObject_from_Layer(uint32_t iLayerLevelIndex, c
 HRESULT CGameInstance::Add_RenderObject(RENDERGROUP eRenderGroupID, shared_ptr<class CGameObject> pRenderObject)
 {
 	return m_pRenderer->Add_RenderObject(eRenderGroupID, pRenderObject);
+}
+
+void CGameInstance::Add_Collider(shared_ptr<CTransform> pTransformCom, f32_t fRadius)
+{
+	m_pCollision_Manager->Add_Collider(pTransformCom, fRadius);
+}
+
+bool_t CGameInstance::Check_Collision(const shared_ptr<CTransform>& pSelfTransformCom, fvector_t vProposedPos, f32_t fSelfRadius)
+{
+	return m_pCollision_Manager->Check_Collision(pSelfTransformCom, vProposedPos, fSelfRadius);
 }
 
 void CGameInstance::Set_Transform(D3DTS eType, fmatrix_t TransformMatrix)

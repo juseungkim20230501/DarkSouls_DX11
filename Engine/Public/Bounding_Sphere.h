@@ -25,6 +25,7 @@ public:
 	virtual HRESULT Initialize(const CBounding::BOUNDING_DESC* pArg) override;
 	virtual void Update(fmatrix_t WorldMatrix) override;
 	virtual bool_t Intersect(COLLIDER eTargetType, shared_ptr<CBounding> pTargetBounding);
+	virtual f32_t Get_HorizontalRadius() const override;
 
 #ifdef _DEBUG
 public:

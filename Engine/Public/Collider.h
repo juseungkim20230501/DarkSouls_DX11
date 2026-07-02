@@ -22,6 +22,7 @@ public:
 public:
 	void Update(fmatrix_t WorldMatirx);
 	bool_t Intersect(shared_ptr<CCollider> pTargetCollider);
+	f32_t Get_HorizontalRadius() const;
 
 #ifdef _DEBUG
 public:

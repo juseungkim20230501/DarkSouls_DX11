@@ -88,6 +88,11 @@ CBounding_OBB::OBB_DESC CBounding_OBB::Compute_OBBDesc()
 	return OBBDesc;
 }
 
+f32_t CBounding_OBB::Get_HorizontalRadius() const
+{
+	return max(m_pDesc->Extents.x, m_pDesc->Extents.z);
+}
+
 shared_ptr<CBounding_OBB> CBounding_OBB::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, const CBounding::BOUNDING_DESC* pArg)
 {
 	auto pInstance = shared_ptr<CBounding_OBB>(new CBounding_OBB(pDevice, pContext));
