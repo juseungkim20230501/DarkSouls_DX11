@@ -35,10 +35,17 @@ public:
 	virtual void Late_Update(f32_t fTimeDelta) override;
 	virtual HRESULT Render() override;
 
+public:
+	bool_t Is_Ignited() const { return m_isIgnited; }
+	void Set_Ignited(bool_t isIgnited) { m_isIgnited = isIgnited; }
+
 private:
 	shared_ptr<CShader>            m_pShaderCom = { nullptr };
 	shared_ptr<CModel>             m_pModelCom = { nullptr };
 	shared_ptr<CCollider>		   m_pColliderCom = { nullptr };
+
+private:
+	bool_t m_isIgnited = { false };
 
 private:
 	HRESULT Ready_Components();

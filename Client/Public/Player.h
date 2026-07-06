@@ -12,6 +12,7 @@ NS_END
 NS_BEGIN(Client)
 
 class CLadder;
+class CBonfire;
 
 class CPlayer final : public CContainerObject
 {
@@ -63,8 +64,8 @@ public:
 		HIT_RIGHT,                  // a00_2001 오른쪽에서 맞기
 		HIT_FRONT,                  // a00_2002 정면에서 맞기
 		HIT_FRONT_2,                // a00_2003 정면에서 맞기2
-		HIT_FRONT_KNOCKBACK,        // a00_2014 정면에서 쌔게 맞아서 튕겨나감
-		HIT_BACK_KNOCKBACK,         // a00_2017 후면에서 쌔게 맞아서 튕겨나감
+		HIT_KNOCKBACK_RIGHT,        // a00_2014 오른쪽으로 팅겨나감
+		HIT_KNOCKBACK_FRONT,        // a00_2017 앞쪽으로 팅겨나감
 		DEATH,                      // a00_6073 사망
 		LADDER_UP_1,                // a00_7011 사다리 타기 1
 		LADDER_UP_2,                // a00_7012 사다리 타기 2
@@ -73,7 +74,7 @@ public:
 		LADDER_DOWN_START,          // a00_7020 사다리 내려가기 시작
 		LADDER_DOWN_1,              // a00_7021 사다리 내려가기 1
 		LADDER_DOWN_2,				// a00_7022 사다리 내려가기 2
-		LADDER_DOWN_END,            // a00_7023 사다리 다 내림
+		LADDER_DOWN_END_1,          // a00_7023 사다리 다 내림 1
 		LADDER_IDLE_1,              // a00_7030 사다리 대기 1
 		LADDER_IDLE_2,              // a00_7040 사다리 대기 2
 		DOOR_OPEN_OUTWARD,          // a00_7110 오른쪽에서 왼쪽으로 문 열기(바깥 방향)
@@ -96,6 +97,10 @@ public:
 		FALL_ATTACK_READY,          // a23_3800 낙하공격 준비
 		FALL_ATTACK,                // a23_3801 낙하공격 중
 		FALL_ATTACK_LANDING,        // a23_3820 낙하공격 후 내려오기
+		HIT_KNOCKBACK_LEFT,         // a00_2015 왼쪽으로 튕겨나감
+		HIT_KNOCKBACK_BACK,         // a00_2016 뒤쪽으로 튕겨나감
+		LADDER_UP_START,            // a00_7010 사다리 타기 시작
+		LADDER_DOWN_END_2,          // a00_7024 사다리 다 내림 2
 
 		END
 	};
@@ -120,6 +125,7 @@ public:
 	static PLAYER_STATE Get_NextState(PLAYER_STATE eState);
 	static f32_t Get_CancelThreshold(PLAYER_STATE eState);
 	static bool_t Is_Ladder_State(PLAYER_STATE eState);
+	static bool_t Is_Bonfire_State(PLAYER_STATE eState);
 
 private:
 	uint32_t m_iState = {};
@@ -134,6 +140,7 @@ private:
 	float4_t m_vLadderRefRight = {};
 	bool_t m_isSkipNextBlend = { false };
 	shared_ptr<CLadder> m_pCurrentLadder = { nullptr };
+	shared_ptr<CBonfire> m_pCurrentBonfire = { nullptr };
 	f32_t m_fSpaceHeldTime = {};
 	f32_t m_fRunRollGrace = {};
 
