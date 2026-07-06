@@ -31,8 +31,7 @@ HRESULT CLadder::Initialize(void* pArg)
 		m_pTransformCom->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), pDesc->fRotation);
 		m_pTransformCom->Set_State(STATE::POSITION,
 			XMVectorSet(pDesc->vPosition.x, pDesc->vPosition.y, pDesc->vPosition.z, 1.f));
-		//m_fHeight = pDesc->fHeight;
-		m_fHeight = 5.2f;
+		m_fHeight = pDesc->fHeight;
 	}
 
 	return S_OK;
