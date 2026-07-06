@@ -30,8 +30,6 @@ HRESULT CHead_Player::Initialize(void* pArg)
 
 	m_pModelCom->Set_RootMotionBone("HD_A_9500 Armature");
 
-	m_pModelCom->Set_Animation(0, true);
-
 	return S_OK;
 }
 

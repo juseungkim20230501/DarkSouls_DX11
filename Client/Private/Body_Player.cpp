@@ -40,8 +40,6 @@ HRESULT CBody_Player::Initialize(void* pArg)
 
 	m_pModelCom->Set_RootMotionBone("BD_A_9500 Armature");
 
-	m_pModelCom->Set_Animation(0, true);
-
 	return S_OK;
 }
 
