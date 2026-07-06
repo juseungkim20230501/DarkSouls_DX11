@@ -1,6 +1,6 @@
 #include "Asylum_Demon_States.h"
+
 #include "GameInstance.h"
-#include "Collision.h"
 
 CAsylum_Demon::CAsylum_Demon(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CGameObject{ pDevice, pContext }
@@ -73,12 +73,13 @@ HRESULT CAsylum_Demon::Initialize(void* pArg)
 
 void CAsylum_Demon::Priority_Update(f32_t fTimeDelta)
 {
-	CGameInstance::Get().Add_Collider(m_pTransformCom, m_pBodyColliderCom->Get_HorizontalRadius());
+	CGameInstance::Get().Add_Collider(m_pTransformCom, m_pBodyColliderCom->Get_HorizontalRadius(), m_pBodyColliderCom->Get_VerticalHalfHeight());
 }
 
 void CAsylum_Demon::Update(f32_t fTimeDelta)
 {
 	m_pPendingDestroy.reset();
+	m_bAttackColliderActive = false;
 
 	if (!m_isMeeting && CGameInstance::Get().Get_DIKeyState(DIK_8) & 0x80)
 	{
@@ -92,6 +93,20 @@ void CAsylum_Demon::Update(f32_t fTimeDelta)
 		m_pCurrentState->Update(*this, fTimeDelta);
 
 	Update_Collider();
+
+	CGameInstance::Get().Add_HurtBox(m_pBodyColliderCom, this,
+		[this](f32_t fDamage, void*) { Take_Damage(fDamage); });
+}
+
+void CAsylum_Demon::Take_Damage(f32_t fDamage)
+{
+	m_fHP = max(0.f, m_fHP - fDamage);
+
+#ifdef _DEBUG
+	wchar_t buf[128];
+	swprintf_s(buf, L"[BOSS] 피격 | 데미지=%.1f | 남은 HP=%.1f\n", fDamage, m_fHP);
+	OutputDebugStringW(buf);
+#endif
 }
 
 void CAsylum_Demon::Change_State(unique_ptr<IBossState> pNewState)
@@ -166,7 +181,7 @@ void CAsylum_Demon::Move_WithCollision(fvector_t vWorldDelta)
 
 	bool_t bBlocked = fMoveDistance > 0.0001f &&
 		(Check_Wall(XMVector3Normalize(vMoveDelta2D), fMoveDistance) ||
-		 CGameInstance::Get().Check_Collision(m_pTransformCom, vProposedPos, m_pBodyColliderCom->Get_HorizontalRadius()));
+		 CGameInstance::Get().Check_Collision(m_pTransformCom, vProposedPos, m_pBodyColliderCom->Get_HorizontalRadius(), m_pBodyColliderCom->Get_VerticalHalfHeight()));
 
 	vector_t vFinalDelta = bBlocked
 		? XMVectorSetY(XMVectorZero(), XMVectorGetY(vWorldDelta))	/* 수평 이동만 막고 Y(착지 보정 등)는 유지 */
@@ -232,7 +247,8 @@ HRESULT CAsylum_Demon::Render()
 	}
 
 #ifdef _DEBUG
-	m_pAttackColliderCom->Render();
+	if (m_bAttackColliderActive)
+		m_pAttackColliderCom->Render();
 	m_pHeadColliderCom->Render();
 	m_pBodyColliderCom->Render();
 #endif // _DEBUG

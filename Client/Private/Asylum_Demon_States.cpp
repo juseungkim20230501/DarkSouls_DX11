@@ -5,6 +5,46 @@ NS_BEGIN(Client)
 
 using STATE_ENUM = CAsylum_Demon::ASYLUM_DEMON_STATE;
 
+namespace
+{
+#ifdef _DEBUG
+	int32_t g_iDebugForceAttack = -1;
+#endif
+
+	constexpr f32_t    fBoss_RunThreshold       = 8.f;
+	constexpr f32_t    fBoss_WalkThreshold      = 5.f;
+	constexpr f32_t    fBoss_SteerSpeed         = 120.f;
+	constexpr f32_t    fBoss_AttackCooldownTime = 0.f;
+	constexpr f32_t    fBoss_AttackSteerSpeed   = 60.f;
+	constexpr f32_t    fBoss_RepositionTimeout  = 3.f;
+	constexpr f32_t    fBoss_AttackDamage       = 80.f;
+
+	typedef struct tagBossAttackDef
+	{
+		uint32_t iAnimIndex;
+		f32_t    fTriggerRange;
+		f32_t    fMinRange;
+		f32_t    fSteerStart;
+		f32_t    fSteerEnd;
+		f32_t    fHitStart;
+		f32_t    fHitEnd;
+	} BOSS_ATTACK;
+
+	constexpr BOSS_ATTACK g_BossAttacks[] = {
+		{ ETOUI(CAsylum_Demon::ASYLUM_DEMON_STATE::SWING_DOWN_RIGHT),        8.5f, 7.5f,  0.f, 0.3f,  0.25f, 0.35f },
+		{ ETOUI(CAsylum_Demon::ASYLUM_DEMON_STATE::SWING_DOWN_LEFT),         8.5f, 7.5f,  0.f, 0.3f,  0.3f, 0.4f },
+		{ ETOUI(CAsylum_Demon::ASYLUM_DEMON_STATE::SWING_RIGHT_TO_LEFT),     7.5f, 6.5f, 0.f, 0.3f,   0.2f, 0.35f },
+		{ ETOUI(CAsylum_Demon::ASYLUM_DEMON_STATE::SWING_LEFT_TO_RIGHT),     7.5f, 6.5f, 0.f, 0.3f,   0.3f, 0.45f },
+		{ ETOUI(CAsylum_Demon::ASYLUM_DEMON_STATE::SLAM_DOWN),               4.f,  3.f,  0.f, 0.3f,   0.3f, 0.4f },
+		{ ETOUI(CAsylum_Demon::ASYLUM_DEMON_STATE::JUMP_SWING_DOWN_ONE_HAND),12.f, 11.f,  0.f, 0.35f, 0.3f, 0.45f },
+		{ ETOUI(CAsylum_Demon::ASYLUM_DEMON_STATE::BUTT_DROP),               2.5f, 2.f,  0.f, 0.2f,   0.f, 0.f },
+		{ ETOUI(CAsylum_Demon::ASYLUM_DEMON_STATE::CHARGE_SWING_DOWN),       8.5f, 7.5f,  0.f, 0.4f,  0.35f, 0.5f },
+		{ ETOUI(CAsylum_Demon::ASYLUM_DEMON_STATE::SWING_LEFT_TO_RIGHT_2),   6.5f, 5.5f, 0.f, 0.35f,  0.2f, 0.35f },
+		{ ETOUI(CAsylum_Demon::ASYLUM_DEMON_STATE::SWING_DOWN_RIGHT_2),      8.f,  7.f, 0.f, 0.3f,    0.30f, 0.45f },
+		{ ETOUI(CAsylum_Demon::ASYLUM_DEMON_STATE::JUMP_SWING_DOWN_TWO_HAND),10.f, 9.f,  0.f, 0.3f,   0.25f, 0.4f },
+	};
+}
+
 // ─── Idle ────────────────────────────────────────────────────────────────────
 
 void CState_Idle::Enter(CAsylum_Demon& boss)
@@ -279,6 +319,8 @@ void CState_Attack::Enter(CAsylum_Demon& boss)
 		{
 			m_fSteerStart = atk.fSteerStart;
 			m_fSteerEnd   = atk.fSteerEnd;
+			m_fHitStart   = atk.fHitStart;
+			m_fHitEnd     = atk.fHitEnd;
 			break;
 		}
 	}
@@ -290,17 +332,24 @@ void CState_Attack::Update(CAsylum_Demon& boss, f32_t fTimeDelta)
 	vector_t vRootMotionDelta{};
 	bool_t bFinished = boss.m_pModelCom->Play_Animation(fTimeDelta, &vRootMotionDelta);
 
-	if (boss.m_pTargetTransformCom)
+	const f32_t fProgress = boss.m_pModelCom->Get_CurrentAnimProgress();
+
+	if (boss.m_pTargetTransformCom && fProgress >= m_fSteerStart && fProgress <= m_fSteerEnd)
 	{
-		const f32_t fProgress = boss.m_pModelCom->Get_CurrentAnimProgress();
-		if (fProgress >= m_fSteerStart && fProgress <= m_fSteerEnd)
-		{
-			const f32_t fAngle = boss.m_pTransformCom->Compute_SignedAngleToTarget(boss.m_pTargetTransformCom);
-			f32_t fSteer = max(-fBoss_AttackSteerSpeed * fTimeDelta, min(fBoss_AttackSteerSpeed * fTimeDelta, fAngle));
-			matrix_t matSteer = XMMatrixRotationY(XMConvertToRadians(fSteer));
-			boss.m_pTransformCom->Set_State(STATE::LOOK,  XMVector3Normalize(XMVector3TransformNormal(boss.m_pTransformCom->Get_State(STATE::LOOK),  matSteer)));
-			boss.m_pTransformCom->Set_State(STATE::RIGHT, XMVector3Normalize(XMVector3TransformNormal(boss.m_pTransformCom->Get_State(STATE::RIGHT), matSteer)));
-		}
+		const f32_t fAngle = boss.m_pTransformCom->Compute_SignedAngleToTarget(boss.m_pTargetTransformCom);
+		f32_t fSteer = max(-fBoss_AttackSteerSpeed * fTimeDelta, min(fBoss_AttackSteerSpeed * fTimeDelta, fAngle));
+		matrix_t matSteer = XMMatrixRotationY(XMConvertToRadians(fSteer));
+		boss.m_pTransformCom->Set_State(STATE::LOOK,  XMVector3Normalize(XMVector3TransformNormal(boss.m_pTransformCom->Get_State(STATE::LOOK),  matSteer)));
+		boss.m_pTransformCom->Set_State(STATE::RIGHT, XMVector3Normalize(XMVector3TransformNormal(boss.m_pTransformCom->Get_State(STATE::RIGHT), matSteer)));
+	}
+
+	const bool_t bInHitWindow = fProgress >= m_fHitStart && fProgress <= m_fHitEnd;
+	boss.m_bAttackColliderActive = bInHitWindow;
+
+	if (!m_bHasHit && bInHitWindow)
+	{
+		CGameInstance::Get().Add_HitBox(boss.m_pAttackColliderCom, &boss, fBoss_AttackDamage,
+			[this]() { m_bHasHit = true; });
 	}
 
 	vector_t vWorldDelta = XMVector3TransformNormal(vRootMotionDelta, XMLoadFloat4x4(boss.m_pTransformCom->Get_WorldMatrixPtr()));
@@ -321,7 +370,7 @@ void CState_Appear::Enter(CAsylum_Demon& boss)
 {
 	boss.m_pModelCom->Set_Animation(ETOUI(STATE_ENUM::APPEAR), false);
 
-	constexpr f32_t fMaxFallProbe = 100.f;	/* 건물 위에서 스폰될 수 있으니 충분히 긴 탐색 거리 */
+	constexpr f32_t fMaxFallProbe = 100.f;
 
 	vector_t vPos = boss.m_pTransformCom->Get_State(STATE::POSITION);
 	f32_t fStartY = XMVectorGetY(vPos);
