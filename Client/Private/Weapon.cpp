@@ -65,16 +65,8 @@ HRESULT CWeapon::Render()
 	if (CPlayer::PLAYER_STATE::POTION_HOLD == eState ||
 		CPlayer::PLAYER_STATE::POTION_DRINK == eState ||
 		CPlayer::PLAYER_STATE::POTION_PUT_AWAY == eState ||
-		CPlayer::PLAYER_STATE::LADDER_DOWN_START == eState ||
-		CPlayer::PLAYER_STATE::LADDER_DOWN_1 == eState ||
-		CPlayer::PLAYER_STATE::LADDER_DOWN_2 == eState ||
-		CPlayer::PLAYER_STATE::LADDER_IDLE_1 == eState ||
-		CPlayer::PLAYER_STATE::LADDER_IDLE_2 == eState ||
-		CPlayer::PLAYER_STATE::LADDER_DOWN_END == eState ||
-		CPlayer::PLAYER_STATE::LADDER_UP_1 == eState ||
-		CPlayer::PLAYER_STATE::LADDER_UP_2 == eState ||
-		CPlayer::PLAYER_STATE::LADDER_UP_END_1 == eState ||
-		CPlayer::PLAYER_STATE::LADDER_UP_END_2 == eState)
+		CPlayer::Is_Ladder_State(eState) ||
+		CPlayer::Is_Bonfire_State(eState))
 		return S_OK;
 
 	if (FAILED(Bind_ShaderResources()))
