@@ -96,6 +96,14 @@ void CModel::Set_Animation(uint32_t iAnimIndex, bool_t isLoop)
 
 		m_vPrevRootTranslation = {};
 		m_Animations[iAnimIndex]->Reset();
+
+		/* 새 애니메이션 0프레임의 루트본 회전을 기준값으로 미리 캐시 — 리그마다 바인드 회전이 identity가 아닐 수 있어서
+		   그냥 identity로 리셋하면 전환 즉시 그 바인드 오프셋만큼 허상 델타가 생김 */
+		m_Animations[iAnimIndex]->Update_TransformationMatrix(0.f, m_Bones, isLoop);
+
+		vector_t vClipBaseRotation = m_Bones[m_iRootBoneIndex]->Get_Rotation();
+		XMStoreFloat4(&m_vPrevRootRotation, vClipBaseRotation);
+		XMStoreFloat4(&m_vClipBaseRotation, vClipBaseRotation);
 	}
 
 	m_isAnimLoop        = isLoop;
@@ -143,7 +151,7 @@ HRESULT CModel::Render(uint32_t iMeshIndex)
 	return S_OK;
 }
 
-bool_t CModel::Play_Animation(f32_t fTimeDelta, vector_t* pRootMotionDelta)
+bool_t CModel::Play_Animation(f32_t fTimeDelta, vector_t* pRootMotionDelta, vector_t* pRootMotionRotationDelta)
 {
 	if (m_Animations.empty())
 		return false;
@@ -182,6 +190,19 @@ bool_t CModel::Play_Animation(f32_t fTimeDelta, vector_t* pRootMotionDelta)
 
 		XMStoreFloat4(&m_vPrevRootTranslation, vCurTranslation);
 		m_Bones[m_iRootBoneIndex]->Clear_Translation();
+	}
+
+	if (pRootMotionRotationDelta)
+	{
+		vector_t vCurRotation = m_Bones[m_iRootBoneIndex]->Get_Rotation();
+
+		if (!bFinished)
+			*pRootMotionRotationDelta = XMQuaternionMultiply(XMQuaternionInverse(XMLoadFloat4(&m_vPrevRootRotation)), vCurRotation);
+		else
+			*pRootMotionRotationDelta = XMQuaternionIdentity();
+
+		XMStoreFloat4(&m_vPrevRootRotation, vCurRotation);
+		m_Bones[m_iRootBoneIndex]->Set_Rotation(XMLoadFloat4(&m_vClipBaseRotation));
 	}
 
 	for (auto& pBone : m_Bones)

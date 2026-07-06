@@ -31,6 +31,17 @@ public:
 		m_TransformationMatrix._42 = 0.f;
 		m_TransformationMatrix._43 = 0.f;
 	}
+	vector_t Get_Rotation() const {
+		vector_t vScale, vRotation, vTranslation;
+		XMMatrixDecompose(&vScale, &vRotation, &vTranslation, XMLoadFloat4x4(&m_TransformationMatrix));
+		return vRotation;
+	}
+	void Set_Rotation(fvector_t vRotation) {
+		vector_t vScale, vOldRotation, vTranslation;
+		XMMatrixDecompose(&vScale, &vOldRotation, &vTranslation, XMLoadFloat4x4(&m_TransformationMatrix));
+		XMStoreFloat4x4(&m_TransformationMatrix,
+			XMMatrixScalingFromVector(vScale) * XMMatrixRotationQuaternion(vRotation) * XMMatrixTranslationFromVector(vTranslation));
+	}
 	void Clear_Y_Rotation() {
 		vector_t vScale, vQuat, vTrans;
 		XMMatrixDecompose(&vScale, &vQuat, &vTrans, XMLoadFloat4x4(&m_TransformationMatrix));

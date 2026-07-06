@@ -33,7 +33,7 @@ public:
 
 public:
 	HRESULT Render(uint32_t iMeshIndex);
-	bool_t  Play_Animation(f32_t fTimeDelta, vector_t* pRootMotionDelta = nullptr);
+	bool_t  Play_Animation(f32_t fTimeDelta, vector_t* pRootMotionDelta = nullptr, vector_t* pRootMotionRotationDelta = nullptr);
 	HRESULT Bind_BoneMatrices(shared_ptr<class CShader> pShader, const char_t* pConstantName, uint32_t iMeshIndex);
 	HRESULT Bind_Material(shared_ptr<class CShader> pShader, const char_t* pConstantName, uint32_t iMeshIndex, TEXTURE eType, uint32_t iTextureIndex = 0);
 
@@ -55,6 +55,8 @@ private:
 	bool_t     m_isAnimLoop        = { false };
 	uint32_t   m_iRootBoneIndex    = { 0 };
 	float4_t   m_vPrevRootTranslation = {};
+	float4_t   m_vPrevRootRotation    = { 0.f, 0.f, 0.f, 1.f };
+	float4_t   m_vClipBaseRotation    = { 0.f, 0.f, 0.f, 1.f };	/* 현재 클립 0프레임의 루트본 회전(리그 바인드 오프셋 포함) — 스키닝에는 매 프레임 이 값으로 고정해서 자식 본 체인이 안 틀어지게 함 */
 
 
 	bool_t     m_isBlending        = { false };
