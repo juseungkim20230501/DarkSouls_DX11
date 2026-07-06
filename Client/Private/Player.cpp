@@ -94,38 +94,19 @@ namespace
 	}
 
 	constexpr f32_t fLadderInteractRange = 1.5f;
-
-	shared_ptr<CLadder> Find_Nearby_Ladder(fvector_t vPlayerPos)
-	{
-		for (const auto& pObj : CGameInstance::Get().Get_GameObjects_in_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Object")))
-		{
-			auto pLadder = dynamic_pointer_cast<CLadder>(pObj);
-			if (!pLadder)
-				continue;
-
-			vector_t vLadderPos = pLadder->Get_Transform()->Get_State(STATE::POSITION);
-			vector_t vDeltaXZ = XMVectorSetY(vPlayerPos - vLadderPos, 0.f);
-			if (XMVectorGetX(XMVector3LengthSq(vDeltaXZ)) <= fLadderInteractRange * fLadderInteractRange)
-				return pLadder;
-		}
-
-		return nullptr;
-	}
-
 	constexpr f32_t fBonfireInteractRange = 2.f;
 
-	shared_ptr<CBonfire> Find_Nearby_Bonfire(fvector_t vPlayerPos)
+	template <typename T>
+	shared_ptr<T> Find_Nearby(const shared_ptr<CTransform>& pSelfTransformCom, f32_t fRange)
 	{
 		for (const auto& pObj : CGameInstance::Get().Get_GameObjects_in_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Object")))
 		{
-			auto pBonfire = dynamic_pointer_cast<CBonfire>(pObj);
-			if (!pBonfire)
+			auto pTarget = dynamic_pointer_cast<T>(pObj);
+			if (!pTarget)
 				continue;
 
-			vector_t vBonfirePos = pBonfire->Get_Transform()->Get_State(STATE::POSITION);
-			vector_t vDeltaXZ = XMVectorSetY(vPlayerPos - vBonfirePos, 0.f);
-			if (XMVectorGetX(XMVector3LengthSq(vDeltaXZ)) <= fBonfireInteractRange * fBonfireInteractRange)
-				return pBonfire;
+			if (pSelfTransformCom->Compute_DistanceToTarget(pTarget->Get_Transform()) <= fRange)
+				return pTarget;
 		}
 
 		return nullptr;
@@ -160,6 +141,12 @@ HRESULT CPlayer::Initialize(void* pArg)
 
 	if (FAILED(Ready_PartObjects()))
 		return E_FAIL;
+
+	/* Player Starting POS */
+	//m_pTransformCom->Set_State(STATE::POSITION, XMVectorSet(15.8f, -15.2f, 47.f, 1.f));
+	//m_pTransformCom->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), 270.f);
+
+	//m_iState = ETOUI(PLAYER_STATE::BONFIRE_SIT);
 
 	return S_OK;
 }
@@ -300,197 +287,25 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 
 	if (Is_Ladder_State(static_cast<PLAYER_STATE>(m_iState)))
 	{
-		uint32_t iStateBeforeTransition = m_iState;
-
-		bool_t isDownHeld = 0 != (CGameInstance::Get().Get_DIKeyState(DIK_S) & 0x80);
-		bool_t isUpHeld   = 0 != (CGameInstance::Get().Get_DIKeyState(DIK_W) & 0x80);
-		bool_t isIdleState = (ETOUI(PLAYER_STATE::LADDER_IDLE_1) == m_iState) || (ETOUI(PLAYER_STATE::LADDER_IDLE_2) == m_iState);
-		bool_t isAscendStep = (ETOUI(PLAYER_STATE::LADDER_UP_1) == m_iState) || (ETOUI(PLAYER_STATE::LADDER_UP_2) == m_iState);
-		bool_t isDescendStep = (ETOUI(PLAYER_STATE::LADDER_DOWN_1) == m_iState) || (ETOUI(PLAYER_STATE::LADDER_DOWN_2) == m_iState);
-
-		constexpr f32_t fLadderTopReachThreshold = 0.2f;
-		constexpr f32_t fLadderBottomReachThreshold = 0.8f;
-
-		bool_t isNearTop = isAscendStep && m_pCurrentLadder
-			&& XMVectorGetY(m_pTransformCom->Get_State(STATE::POSITION)) >= XMVectorGetY(m_pCurrentLadder->Get_TopPosition()) - fLadderTopReachThreshold;
-		bool_t isNearBottom = isDescendStep && m_pCurrentLadder
-			&& XMVectorGetY(m_pTransformCom->Get_State(STATE::POSITION)) <= XMVectorGetY(m_pCurrentLadder->Get_BottomPosition()) + fLadderBottomReachThreshold;
-
-		if (isNearTop)
-		{
-			m_iState = (ETOUI(PLAYER_STATE::LADDER_UP_1) == m_iState)
-				? ETOUI(PLAYER_STATE::LADDER_UP_END_1) : ETOUI(PLAYER_STATE::LADDER_UP_END_2);
-		}
-		else if (isNearBottom)
-		{
-			m_iState = (ETOUI(PLAYER_STATE::LADDER_DOWN_1) == m_iState)
-				? ETOUI(PLAYER_STATE::LADDER_DOWN_END_1) : ETOUI(PLAYER_STATE::LADDER_DOWN_END_2);
-		}
-		else if (isIdleState && isDownHeld)
-		{
-			m_iState = (ETOUI(PLAYER_STATE::LADDER_IDLE_1) == m_iState)
-				? ETOUI(PLAYER_STATE::LADDER_DOWN_1) : ETOUI(PLAYER_STATE::LADDER_DOWN_2);
-		}
-		else if (isIdleState && isUpHeld)
-		{
-			m_iState = (ETOUI(PLAYER_STATE::LADDER_IDLE_1) == m_iState)
-				? ETOUI(PLAYER_STATE::LADDER_UP_1) : ETOUI(PLAYER_STATE::LADDER_UP_2);
-		}
-		else if (false == isStillPlaying)
-		{
-			switch (static_cast<PLAYER_STATE>(m_iState))
-			{
-			case PLAYER_STATE::LADDER_DOWN_START:
-				m_iState = isDownHeld ? ETOUI(PLAYER_STATE::LADDER_DOWN_1) : ETOUI(PLAYER_STATE::LADDER_IDLE_1);
-				break;
-
-			case PLAYER_STATE::LADDER_UP_START:
-				m_iState = isUpHeld ? ETOUI(PLAYER_STATE::LADDER_UP_1) : ETOUI(PLAYER_STATE::LADDER_IDLE_1);
-				break;
-
-			case PLAYER_STATE::LADDER_DOWN_1:
-				m_iState = isDownHeld ? ETOUI(PLAYER_STATE::LADDER_DOWN_2) : ETOUI(PLAYER_STATE::LADDER_IDLE_2);
-				break;
-
-			case PLAYER_STATE::LADDER_DOWN_2:
-				m_iState = isDownHeld ? ETOUI(PLAYER_STATE::LADDER_DOWN_1) : ETOUI(PLAYER_STATE::LADDER_IDLE_1);
-				break;
-
-			case PLAYER_STATE::LADDER_UP_1:
-				m_iState = isUpHeld ? ETOUI(PLAYER_STATE::LADDER_UP_2) : ETOUI(PLAYER_STATE::LADDER_IDLE_2);
-				break;
-
-			case PLAYER_STATE::LADDER_UP_2:
-				m_iState = isUpHeld ? ETOUI(PLAYER_STATE::LADDER_UP_1) : ETOUI(PLAYER_STATE::LADDER_IDLE_1);
-				break;
-
-			case PLAYER_STATE::LADDER_UP_END_1:
-			case PLAYER_STATE::LADDER_UP_END_2:
-			case PLAYER_STATE::LADDER_DOWN_END_1:
-			case PLAYER_STATE::LADDER_DOWN_END_2:
-				m_iState = ETOUI(PLAYER_STATE::IDLE);
-				m_pCurrentLadder = nullptr;
-				break;
-			}
-		}
-
-		if (iStateBeforeTransition != m_iState)
-		{
-			m_isSkipNextBlend = true;
-
-			/* 클립이 실제로 바뀌는 경계에서만 이동 기준 벡터를 현재(회전 반영된) 방향으로 재동기화.
-			   LADDER_DOWN_START 재생 "도중"에는 절대 건드리지 않음 — 그 클립 자체는 고정된
-			   진입 시점 기준으로 똑바로 전진하며 도는 것으로 authoring되어 있어서, 도중에 기준을
-			   같이 돌리면 궤적이 호를 그리며 틀어짐(확인됨) */
-			XMStoreFloat4(&m_vLadderRefLook,  m_pTransformCom->Get_State(STATE::LOOK));
-			XMStoreFloat4(&m_vLadderRefRight, m_pTransformCom->Get_State(STATE::RIGHT));
-		}
+		Update_LadderTransitions(isStillPlaying);
 	}
 	else if (Is_Bonfire_State(static_cast<PLAYER_STATE>(m_iState)))
 	{
-		uint32_t iStateBeforeTransition = m_iState;
-
-		bool_t isBonfireIdle = ETOUI(PLAYER_STATE::BONFIRE_IDLE) == m_iState;
-		bool_t isLeaveHeld = isEPressed || bHasMovInput;
-
-		if (isBonfireIdle && isLeaveHeld)
-		{
-			m_iState = ETOUI(PLAYER_STATE::BONFIRE_STAND);
-		}
-		else if (false == isStillPlaying)
-		{
-			switch (static_cast<PLAYER_STATE>(m_iState))
-			{
-			case PLAYER_STATE::BONFIRE_IGNITE:
-				m_iState = ETOUI(PLAYER_STATE::IDLE);
-				m_pCurrentBonfire = nullptr;
-				break;
-
-			case PLAYER_STATE::BONFIRE_SIT:
-				m_iState = ETOUI(PLAYER_STATE::BONFIRE_IDLE);
-				break;
-
-			case PLAYER_STATE::BONFIRE_STAND:
-				m_iState = ETOUI(PLAYER_STATE::IDLE);
-				m_pCurrentBonfire = nullptr;
-				break;
-			}
-		}
-
-		if (iStateBeforeTransition != m_iState)
-			m_isSkipNextBlend = true;
+		Update_BonfireTransitions(isStillPlaying, isEPressed, bHasMovInput);
 	}
 	else if (ETOUI(PLAYER_STATE::FREEFALL) == m_iState)
 	{
 		/* 낙하 중에는 입력으로 상태 전환 금지 — 착지는 Update_Freefall에서만 처리 */
 	}
 	else if (auto pBonfire = (isEPressed && ETOUI(PLAYER_STATE::IDLE) == m_iState)
-		? Find_Nearby_Bonfire(m_pTransformCom->Get_State(STATE::POSITION)) : nullptr)
+		? Find_Nearby<CBonfire>(m_pTransformCom, fBonfireInteractRange) : nullptr)
 	{
-		m_pCurrentBonfire = pBonfire;
-
-		if (pBonfire->Is_Ignited())
-		{
-			m_iState = ETOUI(PLAYER_STATE::BONFIRE_SIT);
-		}
-		else
-		{
-			pBonfire->Set_Ignited(true);
-			m_iState = ETOUI(PLAYER_STATE::BONFIRE_IGNITE);
-		}
+		Enter_Bonfire(pBonfire);
 	}
 	else if (auto pLadder = (isEPressed && ETOUI(PLAYER_STATE::IDLE) == m_iState)
-		? Find_Nearby_Ladder(m_pTransformCom->Get_State(STATE::POSITION)) : nullptr)
+		? Find_Nearby<CLadder>(m_pTransformCom, fLadderInteractRange) : nullptr)
 	{
-		constexpr f32_t fLadderTopMountOffset = -0.275f;
-		constexpr f32_t fLadderBottomMountOffset = 0.65f;
-		constexpr f32_t fLadderTopHeightOffset = 1.25f;
-		constexpr f32_t fLadderBottomHeightOffset = -0.05f;
-
-		auto pLadderTransform = pLadder->Get_Transform();
-		vector_t vLadderLook  = pLadderTransform->Get_State(STATE::LOOK);
-		vector_t vLadderRight = pLadderTransform->Get_State(STATE::RIGHT);
-
-		/* 사다리 진입 시점 플레이어 위치가 바닥/꼭대기 중 어디에 더 가까운지로 오르기/내려가기 시작 애니메이션을 구분 */
-		f32_t fPlayerY   = XMVectorGetY(m_pTransformCom->Get_State(STATE::POSITION));
-		f32_t fDistToTop    = fabsf(fPlayerY - XMVectorGetY(pLadder->Get_TopPosition()));
-		f32_t fDistToBottom = fabsf(fPlayerY - XMVectorGetY(pLadder->Get_BottomPosition()));
-		bool_t isNearLadderBottom = fDistToBottom <= fDistToTop;
-
-		if (isNearLadderBottom)
-		{
-			vector_t vLadderPos = pLadderTransform->Get_State(STATE::POSITION) + vLadderLook * fLadderBottomMountOffset;
-
-			/* LADDER_UP_START는 LADDER_DOWN_START와 달리 baked 회전이 없음(고정 자세) — 사다리 방향을 등지지 않고
-			   처음부터 사다리를 마주보는 반대 방향(-vLadderLook)으로 시작해야 함 */
-			vector_t vFacingLook  = -vLadderLook;
-			vector_t vFacingRight = -vLadderRight;
-
-			XMStoreFloat4(&m_vLadderRefLook,  vFacingLook);
-			XMStoreFloat4(&m_vLadderRefRight, vFacingRight);
-
-			m_pTransformCom->Set_State(STATE::POSITION, XMVectorSetY(vLadderPos, XMVectorGetY(pLadder->Get_BottomPosition()) + fLadderBottomHeightOffset));
-			m_pTransformCom->Set_State(STATE::LOOK,  vFacingLook);
-			m_pTransformCom->Set_State(STATE::RIGHT, vFacingRight);
-
-			m_iState = ETOUI(PLAYER_STATE::LADDER_UP_START);
-		}
-		else
-		{
-			vector_t vLadderPos = pLadderTransform->Get_State(STATE::POSITION) + vLadderLook * fLadderTopMountOffset;
-
-			/* 루트모션 해석 기준은 사다리의 원래(반전 전) 방향으로 고정 — 아래서 LOOK/RIGHT를 시각적으로 반전해도 이동 방향 계산엔 영향 없게 */
-			XMStoreFloat4(&m_vLadderRefLook,  vLadderLook);
-			XMStoreFloat4(&m_vLadderRefRight, vLadderRight);
-
-			m_pTransformCom->Set_State(STATE::POSITION, XMVectorSetY(vLadderPos, XMVectorGetY(pLadder->Get_TopPosition()) + fLadderTopHeightOffset));
-			m_pTransformCom->Set_State(STATE::LOOK,  vLadderLook);
-			m_pTransformCom->Set_State(STATE::RIGHT, vLadderRight);
-
-			m_iState = ETOUI(PLAYER_STATE::LADDER_DOWN_START);
-		}
-
-		m_pCurrentLadder = pLadder;
+		Enter_Ladder(pLadder);
 	}
 	else if (isLBPressed && false == isCancelLocked)
 	{
@@ -560,10 +375,202 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 	}
 }
 
+void CPlayer::Update_LadderTransitions(bool_t isStillPlaying)
+{
+	uint32_t iStateBeforeTransition = m_iState;
+
+	bool_t isDownHeld = 0 != (CGameInstance::Get().Get_DIKeyState(DIK_S) & 0x80);
+	bool_t isUpHeld   = 0 != (CGameInstance::Get().Get_DIKeyState(DIK_W) & 0x80);
+	bool_t isIdleState = (ETOUI(PLAYER_STATE::LADDER_IDLE_1) == m_iState) || (ETOUI(PLAYER_STATE::LADDER_IDLE_2) == m_iState);
+	bool_t isAscendStep = (ETOUI(PLAYER_STATE::LADDER_UP_1) == m_iState) || (ETOUI(PLAYER_STATE::LADDER_UP_2) == m_iState);
+	bool_t isDescendStep = (ETOUI(PLAYER_STATE::LADDER_DOWN_1) == m_iState) || (ETOUI(PLAYER_STATE::LADDER_DOWN_2) == m_iState);
+
+	constexpr f32_t fLadderTopReachThreshold = 0.2f;
+	constexpr f32_t fLadderBottomReachThreshold = 0.8f;
+
+	bool_t isNearTop = isAscendStep && m_pCurrentLadder
+		&& XMVectorGetY(m_pTransformCom->Get_State(STATE::POSITION)) >= XMVectorGetY(m_pCurrentLadder->Get_TopPosition()) - fLadderTopReachThreshold;
+	bool_t isNearBottom = isDescendStep && m_pCurrentLadder
+		&& XMVectorGetY(m_pTransformCom->Get_State(STATE::POSITION)) <= XMVectorGetY(m_pCurrentLadder->Get_BottomPosition()) + fLadderBottomReachThreshold;
+
+	if (isNearTop)
+	{
+		m_iState = (ETOUI(PLAYER_STATE::LADDER_UP_1) == m_iState)
+			? ETOUI(PLAYER_STATE::LADDER_UP_END_1) : ETOUI(PLAYER_STATE::LADDER_UP_END_2);
+	}
+	else if (isNearBottom)
+	{
+		m_iState = (ETOUI(PLAYER_STATE::LADDER_DOWN_1) == m_iState)
+			? ETOUI(PLAYER_STATE::LADDER_DOWN_END_1) : ETOUI(PLAYER_STATE::LADDER_DOWN_END_2);
+	}
+	else if (isIdleState && isDownHeld)
+	{
+		m_iState = (ETOUI(PLAYER_STATE::LADDER_IDLE_1) == m_iState)
+			? ETOUI(PLAYER_STATE::LADDER_DOWN_1) : ETOUI(PLAYER_STATE::LADDER_DOWN_2);
+	}
+	else if (isIdleState && isUpHeld)
+	{
+		m_iState = (ETOUI(PLAYER_STATE::LADDER_IDLE_1) == m_iState)
+			? ETOUI(PLAYER_STATE::LADDER_UP_1) : ETOUI(PLAYER_STATE::LADDER_UP_2);
+	}
+	else if (false == isStillPlaying)
+	{
+		switch (static_cast<PLAYER_STATE>(m_iState))
+		{
+		case PLAYER_STATE::LADDER_DOWN_START:
+			m_iState = isDownHeld ? ETOUI(PLAYER_STATE::LADDER_DOWN_1) : ETOUI(PLAYER_STATE::LADDER_IDLE_1);
+			break;
+
+		case PLAYER_STATE::LADDER_UP_START:
+			m_iState = isUpHeld ? ETOUI(PLAYER_STATE::LADDER_UP_1) : ETOUI(PLAYER_STATE::LADDER_IDLE_1);
+			break;
+
+		case PLAYER_STATE::LADDER_DOWN_1:
+			m_iState = isDownHeld ? ETOUI(PLAYER_STATE::LADDER_DOWN_2) : ETOUI(PLAYER_STATE::LADDER_IDLE_2);
+			break;
+
+		case PLAYER_STATE::LADDER_DOWN_2:
+			m_iState = isDownHeld ? ETOUI(PLAYER_STATE::LADDER_DOWN_1) : ETOUI(PLAYER_STATE::LADDER_IDLE_1);
+			break;
+
+		case PLAYER_STATE::LADDER_UP_1:
+			m_iState = isUpHeld ? ETOUI(PLAYER_STATE::LADDER_UP_2) : ETOUI(PLAYER_STATE::LADDER_IDLE_2);
+			break;
+
+		case PLAYER_STATE::LADDER_UP_2:
+			m_iState = isUpHeld ? ETOUI(PLAYER_STATE::LADDER_UP_1) : ETOUI(PLAYER_STATE::LADDER_IDLE_1);
+			break;
+
+		case PLAYER_STATE::LADDER_UP_END_1:
+		case PLAYER_STATE::LADDER_UP_END_2:
+		case PLAYER_STATE::LADDER_DOWN_END_1:
+		case PLAYER_STATE::LADDER_DOWN_END_2:
+			m_iState = ETOUI(PLAYER_STATE::IDLE);
+			m_pCurrentLadder = nullptr;
+			break;
+		}
+	}
+
+	if (iStateBeforeTransition != m_iState)
+	{
+		m_isSkipNextBlend = true;
+
+		/* 클립이 실제로 바뀌는 경계에서만 이동 기준 벡터를 현재(회전 반영된) 방향으로 재동기화.
+		   LADDER_DOWN_START 재생 "도중"에는 절대 건드리지 않음 — 그 클립 자체는 고정된
+		   진입 시점 기준으로 똑바로 전진하며 도는 것으로 authoring되어 있어서, 도중에 기준을
+		   같이 돌리면 궤적이 호를 그리며 틀어짐(확인됨) */
+		XMStoreFloat4(&m_vLadderRefLook,  m_pTransformCom->Get_State(STATE::LOOK));
+		XMStoreFloat4(&m_vLadderRefRight, m_pTransformCom->Get_State(STATE::RIGHT));
+	}
+}
+
+void CPlayer::Update_BonfireTransitions(bool_t isStillPlaying, bool_t isEPressed, bool_t bHasMovInput)
+{
+	uint32_t iStateBeforeTransition = m_iState;
+
+	bool_t isBonfireIdle = ETOUI(PLAYER_STATE::BONFIRE_IDLE) == m_iState;
+	bool_t isLeaveHeld = isEPressed || bHasMovInput;
+
+	if (isBonfireIdle && isLeaveHeld)
+	{
+		m_iState = ETOUI(PLAYER_STATE::BONFIRE_STAND);
+	}
+	else if (false == isStillPlaying)
+	{
+		switch (static_cast<PLAYER_STATE>(m_iState))
+		{
+		case PLAYER_STATE::BONFIRE_IGNITE:
+			m_iState = ETOUI(PLAYER_STATE::IDLE);
+			m_pCurrentBonfire = nullptr;
+			break;
+
+		case PLAYER_STATE::BONFIRE_SIT:
+			m_iState = ETOUI(PLAYER_STATE::BONFIRE_IDLE);
+			break;
+
+		case PLAYER_STATE::BONFIRE_STAND:
+			m_iState = ETOUI(PLAYER_STATE::IDLE);
+			m_pCurrentBonfire = nullptr;
+			break;
+		}
+	}
+
+	if (iStateBeforeTransition != m_iState)
+		m_isSkipNextBlend = true;
+}
+
+void CPlayer::Enter_Bonfire(shared_ptr<CBonfire> pBonfire)
+{
+	m_pCurrentBonfire = pBonfire;
+
+	if (pBonfire->Is_Ignited())
+	{
+		m_iState = ETOUI(PLAYER_STATE::BONFIRE_SIT);
+	}
+	else
+	{
+		pBonfire->Set_Ignited(true);
+		m_iState = ETOUI(PLAYER_STATE::BONFIRE_IGNITE);
+	}
+}
+
+void CPlayer::Enter_Ladder(shared_ptr<CLadder> pLadder)
+{
+	constexpr f32_t fLadderTopMountOffset = -0.275f;
+	constexpr f32_t fLadderBottomMountOffset = 0.65f;
+	constexpr f32_t fLadderTopHeightOffset = 1.25f;
+	constexpr f32_t fLadderBottomHeightOffset = -0.05f;
+
+	auto pLadderTransform = pLadder->Get_Transform();
+	vector_t vLadderLook  = pLadderTransform->Get_State(STATE::LOOK);
+	vector_t vLadderRight = pLadderTransform->Get_State(STATE::RIGHT);
+
+	/* 사다리 진입 시점 플레이어 위치가 바닥/꼭대기 중 어디에 더 가까운지로 오르기/내려가기 시작 애니메이션을 구분 */
+	f32_t fPlayerY   = XMVectorGetY(m_pTransformCom->Get_State(STATE::POSITION));
+	f32_t fDistToTop    = fabsf(fPlayerY - XMVectorGetY(pLadder->Get_TopPosition()));
+	f32_t fDistToBottom = fabsf(fPlayerY - XMVectorGetY(pLadder->Get_BottomPosition()));
+	bool_t isNearLadderBottom = fDistToBottom <= fDistToTop;
+
+	if (isNearLadderBottom)
+	{
+		vector_t vLadderPos = pLadderTransform->Get_State(STATE::POSITION) + vLadderLook * fLadderBottomMountOffset;
+
+		/* LADDER_UP_START는 LADDER_DOWN_START와 달리 baked 회전이 없음(고정 자세) — 사다리 방향을 등지지 않고
+		   처음부터 사다리를 마주보는 반대 방향(-vLadderLook)으로 시작해야 함 */
+		vector_t vFacingLook  = -vLadderLook;
+		vector_t vFacingRight = -vLadderRight;
+
+		XMStoreFloat4(&m_vLadderRefLook,  vFacingLook);
+		XMStoreFloat4(&m_vLadderRefRight, vFacingRight);
+
+		m_pTransformCom->Set_State(STATE::POSITION, XMVectorSetY(vLadderPos, XMVectorGetY(pLadder->Get_BottomPosition()) + fLadderBottomHeightOffset));
+		m_pTransformCom->Set_State(STATE::LOOK,  vFacingLook);
+		m_pTransformCom->Set_State(STATE::RIGHT, vFacingRight);
+
+		m_iState = ETOUI(PLAYER_STATE::LADDER_UP_START);
+	}
+	else
+	{
+		vector_t vLadderPos = pLadderTransform->Get_State(STATE::POSITION) + vLadderLook * fLadderTopMountOffset;
+
+		/* 루트모션 해석 기준은 사다리의 원래(반전 전) 방향으로 고정 — 아래서 LOOK/RIGHT를 시각적으로 반전해도 이동 방향 계산엔 영향 없게 */
+		XMStoreFloat4(&m_vLadderRefLook,  vLadderLook);
+		XMStoreFloat4(&m_vLadderRefRight, vLadderRight);
+
+		m_pTransformCom->Set_State(STATE::POSITION, XMVectorSetY(vLadderPos, XMVectorGetY(pLadder->Get_TopPosition()) + fLadderTopHeightOffset));
+		m_pTransformCom->Set_State(STATE::LOOK,  vLadderLook);
+		m_pTransformCom->Set_State(STATE::RIGHT, vLadderRight);
+
+		m_iState = ETOUI(PLAYER_STATE::LADDER_DOWN_START);
+	}
+
+	m_pCurrentLadder = pLadder;
+}
+
 void CPlayer::Update_Freefall(f32_t fTimeDelta)
 {
 	constexpr f32_t fGravity = 20.f;
-	constexpr f32_t fLandingSkin = 0.05f;	/* 낙하 시작 직후 같은 표면에 다시 닿아 즉시 착지로 오판되는 것 방지 */
+	constexpr f32_t fLandingSkin = 0.05f;
 
 	m_fFallSpeed += fGravity * fTimeDelta;
 
@@ -895,7 +902,7 @@ HRESULT CPlayer::Ready_Components()
 {
 	/* For.Com_Navigation */
 	CNavigation::NAVIGATION_DESC			NaviDesc{};
-	NaviDesc.iStartCellIndex = 3;
+	NaviDesc.iStartCellIndex = 400;
 	NaviDesc.pTransformCom = m_pTransformCom;
 
 	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Navigation"),

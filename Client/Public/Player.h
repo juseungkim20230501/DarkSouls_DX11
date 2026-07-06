@@ -158,6 +158,10 @@ private:
 
 private:
 	void Update_State(f32_t fTimeDelta);
+	void Update_LadderTransitions(bool_t isStillPlaying);
+	void Update_BonfireTransitions(bool_t isStillPlaying, bool_t isEPressed, bool_t bHasMovInput);
+	void Enter_Ladder(shared_ptr<CLadder> pLadder);
+	void Enter_Bonfire(shared_ptr<CBonfire> pBonfire);
 	void Update_Freefall(f32_t fTimeDelta);
 	void Update_Walk(f32_t fTimeDelta);
 	void Update_Ladder(f32_t fTimeDelta);
