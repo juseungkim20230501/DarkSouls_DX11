@@ -7,6 +7,9 @@
 #include "Asylum_Demon.h"
 #include "Breakable_Floor.h"
 #include "Breakable_Wall.h"
+#include "Bonfire.h"
+#include "Wrecking_Ball.h"
+#include "Ladder.h"
 
 NS_BEGIN(Client)
 
@@ -51,12 +54,33 @@ private:
 	int32_t                                     m_iSelectedBreakableWall = { -1 };
 	CBreakable_Wall::BREAKABLEWALL_DESC         m_InputBreakableWallDesc = {};
 
+	/* For. Object_Bonfire */
+	vector<CBonfire::BONFIRE_DESC>				m_PlacedBonfire;
+	vector<shared_ptr<CBonfire>>				m_PlacedBonfireObjects;
+	int32_t                                     m_iSelectedBonfire = { -1 };
+	CBonfire::BONFIRE_DESC						m_InputBonfireDesc = {};
+
+	/* For. Object_Wrecking_Ball */
+	vector<CWrecking_Ball::WRECKINGBALL_DESC>	m_PlacedWreckingBall;
+	vector<shared_ptr<CWrecking_Ball>>			m_PlacedWreckingBallObjects;
+	int32_t                                     m_iSelectedWreckingBall = { -1 };
+	CWrecking_Ball::WRECKINGBALL_DESC			m_InputWreckingBallDesc = {};
+
+	/* For. Object_Ladder */
+	vector<CLadder::LADDER_DESC>				m_PlacedLadder;
+	vector<shared_ptr<CLadder>>					m_PlacedLadderObjects;
+	int32_t                                     m_iSelectedLadder = { -1 };
+	CLadder::LADDER_DESC						m_InputLadderDesc = {};
+
 private:
 	void Render_Panel_Spawn();
 	void Apply_Transform(shared_ptr<CHollow> pHollow, const CHollow::HOLLOW_DESC& desc);
 	void Apply_Transform(shared_ptr<CAsylum_Demon> pAsylumDemon, const CAsylum_Demon::ASYLUMDEMON_DESC& desc);
 	void Apply_Transform(shared_ptr<CBreakable_Floor> pBreakableFloor, const CBreakable_Floor::BREAKABLEFLOOR_DESC& desc);
 	void Apply_Transform(shared_ptr<CBreakable_Wall> pBreakableWall, const CBreakable_Wall::BREAKABLEWALL_DESC& desc);
+	void Apply_Transform(shared_ptr<CBonfire> pBonfire, const CBonfire::BONFIRE_DESC& desc);
+	void Apply_Transform(shared_ptr<CWrecking_Ball> pWreckingBall, const CWrecking_Ball::WRECKINGBALL_DESC& desc);
+	void Apply_Transform(shared_ptr<CLadder> pLadder, const CLadder::LADDER_DESC& desc);
 
 private:
 	HRESULT Ready_Layer_Camera(const wstring_t& strLayerTag);

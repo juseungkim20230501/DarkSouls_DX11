@@ -3,6 +3,10 @@
 #include "Map.h"
 #include "Breakable_Floor.h"
 #include "Breakable_Wall.h"
+#include "Bonfire.h"
+#include "Wrecking_Ball.h"
+#include "Ladder.h"
+
 #include "Button.h"
 #include "Terrain.h"
 #include "BackGround.h"
@@ -409,16 +413,30 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
         CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Map/m9999B1A18.bin", PreTransformMatrix))))
         return E_FAIL;
 
-    /* For. Prototype_Component_Model_o8510*/
+    /* For. Prototype_Component_Model_o8510 */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_o8510"),
         CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Object/o8510.bin", PreTransformMatrix))))
         return E_FAIL;
 
-    /* For. Prototype_Component_Model_o8520*/
+    /* For. Prototype_Component_Model_o8520 */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_o8520"),
         CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Object/o8520.bin", PreTransformMatrix))))
         return E_FAIL;
 
+    /* For. Prototype_Component_Model_o0200 */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_o0200"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Object/o0200.bin", PreTransformMatrix))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_Model_o8530 */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_o8530"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Object/o8530.bin", PreTransformMatrix))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_Model_o8500 */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_o8500"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Object/o8500.bin", PreTransformMatrix))))
+        return E_FAIL;
 
     lstrcpy(m_szLoadingText, TEXT("Shader Loading..."));
 
@@ -529,6 +547,21 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
     /* For. Porototype_GameObject_Breakable_Wall */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Breakable_Wall"),
         CBreakable_Wall::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Porototype_GameObject_Bonfire */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Bonfire"),
+        CBonfire::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_Wrecking_Ball */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Wrecking_Ball"),
+        CWrecking_Ball::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_Ladder */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Ladder"),
+        CLadder::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     lstrcpy(m_szLoadingText, TEXT("Loading Complete"));
@@ -696,6 +729,21 @@ HRESULT CLoader::Ready_For_Level_Tool()
         CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Object/o8520.bin", PreTransformMatrix))))
         return E_FAIL;
 
+    /* For. Prototype_Component_Model_o0200*/
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_o0200"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Object/o0200.bin", PreTransformMatrix))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_Model_o8530*/
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_o8530"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Object/o8530.bin", PreTransformMatrix))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_Model_o8500*/
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_o8500"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Object/o8500.bin", PreTransformMatrix))))
+        return E_FAIL;
+
     /* For. Prototype_Component_Model_Hollow */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Hollow"),
         CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Hollow/Hollow.bin", PreTransformMatrix))))
@@ -760,6 +808,21 @@ HRESULT CLoader::Ready_For_Level_Tool()
     /* For.Prototype_Component_Collision */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collision"),
         CCollision::Create(m_pDevice, m_pContext, "../Bin/Data/Collision.dat", PreTransformMatrix))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_Collider_AABB */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collider_AABB"),
+        CCollider::Create(m_pDevice, m_pContext, COLLIDER::AABB))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_Collider_OBB */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collider_OBB"),
+        CCollider::Create(m_pDevice, m_pContext, COLLIDER::OBB))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_Collider_Sphere */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collider_Sphere"),
+        CCollider::Create(m_pDevice, m_pContext, COLLIDER::SPHERE))))
         return E_FAIL;
 
     lstrcpy(m_szLoadingText, TEXT("Prototype Loading..."));
@@ -831,6 +894,21 @@ HRESULT CLoader::Ready_For_Level_Tool()
     /* For. Porototype_GameObject_Breakable_Floor */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Breakable_Wall"),
         CBreakable_Wall::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Porototype_GameObject_Bonfire */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Bonfire"),
+        CBonfire::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_Wrecking_Ball */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Wrecking_Ball"),
+        CWrecking_Ball::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_Ladder */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Ladder"),
+        CLadder::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     lstrcpy(m_szLoadingText, TEXT("Loading Complete"));

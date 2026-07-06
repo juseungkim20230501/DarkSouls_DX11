@@ -1,0 +1,52 @@
+#pragma once
+
+#include "Client_Defines.h"
+#include "GameObject.h"
+
+NS_BEGIN(Engine)
+class CShader;
+class CModel;
+class CCollider;
+NS_END
+
+NS_BEGIN(Client)
+
+class CBonfire final : public CGameObject
+{
+public:
+	typedef struct tagBonfireDesc : public CGameObject::GAMEOBJECT_DESC
+	{
+		float3_t vPosition = {};
+		float    fRotation = {};
+		float3_t vScale = { 1.f, 1.f, 1.f };
+	} BONFIRE_DESC;
+
+private:
+	CBonfire(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
+
+public:
+	~CBonfire();
+
+public:
+	virtual HRESULT Initialize_Prototype() override;
+	virtual HRESULT Initialize(void* pArg) override;
+	virtual void Priority_Update(f32_t fTimeDelta) override;
+	virtual void Update(f32_t fTimeDelta) override;
+	virtual void Late_Update(f32_t fTimeDelta) override;
+	virtual HRESULT Render() override;
+
+private:
+	shared_ptr<CShader>            m_pShaderCom = { nullptr };
+	shared_ptr<CModel>             m_pModelCom = { nullptr };
+	shared_ptr<CCollider>		   m_pColliderCom = { nullptr };
+
+private:
+	HRESULT Ready_Components();
+	HRESULT Bind_ShaderResources();
+
+public:
+	static unique_ptr<CBonfire> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
+	virtual shared_ptr<CPrototype> Clone(void* pArg) override;
+};
+
+NS_END

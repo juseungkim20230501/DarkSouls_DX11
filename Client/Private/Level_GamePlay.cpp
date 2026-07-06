@@ -3,6 +3,9 @@
 #include "Map.h"
 #include "Breakable_Floor.h"
 #include "Breakable_Wall.h"
+#include "Bonfire.h"
+#include "Wrecking_Ball.h"
+#include "Ladder.h"
 
 #include "Camera_Player.h"
 #include "Camera_Free.h"
@@ -454,6 +457,79 @@ HRESULT CLevel_GamePlay::Ready_Layer_Object(const wstring_t& strLayerTag)
 	}
 
 	fclose(fp2);
+
+	FILE* fp3 = nullptr;
+	fopen_s(&fp3, "../Bin/Data/Bonfire_Placements.dat", "rb");
+	if (!fp3)
+		return S_OK;
+
+	uint32_t iBonfireCount = 0;
+	fread(&iBonfireCount, sizeof(uint32_t), 1, fp3);
+
+	for (uint32_t i = 0; i < iBonfireCount; ++i)
+	{
+		CBonfire::BONFIRE_DESC desc{};
+		fread(&desc, sizeof(CBonfire::BONFIRE_DESC), 1, fp3);
+
+		shared_ptr<CGameObject> pObj;
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Bonfire"),
+			ETOUI(LEVEL::GAMEPLAY), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp3);
+			return E_FAIL;
+		}
+	}
+
+	fclose(fp3);
+
+	FILE* fp4 = nullptr;
+	fopen_s(&fp4, "../Bin/Data/Wrecking_Ball_Placements.dat", "rb");
+	if (!fp4)
+		return S_OK;
+
+	uint32_t iWreckingBallCount = 0;
+	fread(&iWreckingBallCount, sizeof(uint32_t), 1, fp4);
+
+	for (uint32_t i = 0; i < iWreckingBallCount; ++i)
+	{
+		CWrecking_Ball::WRECKINGBALL_DESC desc{};
+		fread(&desc, sizeof(CWrecking_Ball::WRECKINGBALL_DESC), 1, fp4);
+
+		shared_ptr<CGameObject> pObj;
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Wrecking_Ball"),
+			ETOUI(LEVEL::GAMEPLAY), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp4);
+			return E_FAIL;
+		}
+	}
+
+	fclose(fp4);
+
+	FILE* fp5 = nullptr;
+	fopen_s(&fp5, "../Bin/Data/Ladder_Placements.dat", "rb");
+	if (!fp5)
+		return S_OK;
+
+	uint32_t iLadderCount = 0;
+	fread(&iLadderCount, sizeof(uint32_t), 1, fp5);
+
+	for (uint32_t i = 0; i < iLadderCount; ++i)
+	{
+		CLadder::LADDER_DESC desc{};
+		fread(&desc, sizeof(CLadder::LADDER_DESC), 1, fp5);
+
+		shared_ptr<CGameObject> pObj;
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Ladder"),
+			ETOUI(LEVEL::GAMEPLAY), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp5);
+			return E_FAIL;
+		}
+	}
+
+	fclose(fp5);
+
 	return S_OK;
 }
 

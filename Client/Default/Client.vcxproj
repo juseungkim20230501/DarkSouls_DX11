@@ -24,12 +24,14 @@
     <ClCompile Include="..\Private\Asylum_Demon_States.cpp" />
     <ClCompile Include="..\Private\BackGround.cpp" />
     <ClCompile Include="..\Private\Body_Player.cpp" />
+    <ClCompile Include="..\Private\Bonfire.cpp" />
     <ClCompile Include="..\Private\Breakable_Floor.cpp" />
     <ClCompile Include="..\Private\Breakable_Wall.cpp" />
     <ClCompile Include="..\Private\Button.cpp" />
     <ClCompile Include="..\Private\Camera_Free.cpp" />
     <ClCompile Include="..\Private\Camera_Player.cpp" />
     <ClCompile Include="..\private\Head_Player.cpp" />
+    <ClCompile Include="..\Private\Ladder.cpp" />
     <ClCompile Include="..\Private\Leg_Player.cpp" />
     <ClCompile Include="..\Private\Level_GamePlay.cpp" />
     <ClCompile Include="..\Private\Level_Loading.cpp" />
@@ -44,6 +46,7 @@
     <ClCompile Include="..\Private\Shield.cpp" />
     <ClCompile Include="..\Private\Terrain.cpp" />
     <ClCompile Include="..\Private\Weapon.cpp" />
+    <ClCompile Include="..\Private\Wrecking_Ball.cpp" />
     <ClCompile Include="..\ThirdPartyLib\ImGui\imgui.cpp" />
     <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_demo.cpp" />
     <ClCompile Include="..\ThirdPartyLib\ImGui\imgui_draw.cpp" />
@@ -59,6 +62,7 @@
     <ClInclude Include="..\Public\Asylum_Demon_States.h" />
     <ClInclude Include="..\Public\BackGround.h" />
     <ClInclude Include="..\Public\Body_Player.h" />
+    <ClInclude Include="..\Public\Bonfire.h" />
     <ClInclude Include="..\Public\Breakable_Floor.h" />
     <ClInclude Include="..\Public\Breakable_Wall.h" />
     <ClInclude Include="..\Public\Button.h" />
@@ -67,6 +71,7 @@
     <ClInclude Include="..\Public\Client_Defines.h" />
     <ClInclude Include="..\Public\Client_Enum.h" />
     <ClInclude Include="..\public\Head_Player.h" />
+    <ClInclude Include="..\Public\Ladder.h" />
     <ClInclude Include="..\Public\Leg_Player.h" />
     <ClInclude Include="..\Public\Level_GamePlay.h" />
     <ClInclude Include="..\Public\Level_Loading.h" />
@@ -81,6 +86,7 @@
     <ClInclude Include="..\Public\Shield.h" />
     <ClInclude Include="..\Public\Terrain.h" />
     <ClInclude Include="..\Public\Weapon.h" />
+    <ClInclude Include="..\Public\Wrecking_Ball.h" />
     <ClInclude Include="..\ThirdPartyLib\ImGui\imconfig.h" />
     <ClInclude Include="..\ThirdPartyLib\ImGui\imgui.h" />
     <ClInclude Include="..\ThirdPartyLib\ImGui\imgui_impl_dx11.h" />

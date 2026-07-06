@@ -199,6 +199,91 @@ HRESULT CLevel_Tool::Ready_Layer_Object(const wstring_t& strLayerTag)
 	}
 
 	fclose(fp2);
+
+	FILE* fp3 = nullptr;
+	fopen_s(&fp3, "../Bin/Data/Bonfire_Placements.dat", "rb");
+	if (!fp3)
+		return S_OK;
+
+	uint32_t iBonfireCount = 0;
+	fread(&iBonfireCount, sizeof(uint32_t), 1, fp3);
+
+	for (uint32_t i = 0; i < iBonfireCount; ++i)
+	{
+		CBonfire::BONFIRE_DESC desc{};
+		fread(&desc, sizeof(CBonfire::BONFIRE_DESC), 1, fp3);
+
+		shared_ptr<CGameObject> pObj{};
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(
+			ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Bonfire"),
+			ETOUI(LEVEL::TOOL), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp3);
+			return E_FAIL;
+		}
+
+		m_PlacedBonfire.push_back(desc);
+		m_PlacedBonfireObjects.push_back(dynamic_pointer_cast<CBonfire>(pObj));
+	}
+
+	fclose(fp3);
+
+	FILE* fp4 = nullptr;
+	fopen_s(&fp4, "../Bin/Data/Wrecking_Ball_Placements.dat", "rb");
+	if (!fp4)
+		return S_OK;
+
+	uint32_t iWreckingBallCount = 0;
+	fread(&iWreckingBallCount, sizeof(uint32_t), 1, fp4);
+
+	for (uint32_t i = 0; i < iWreckingBallCount; ++i)
+	{
+		CWrecking_Ball::WRECKINGBALL_DESC desc{};
+		fread(&desc, sizeof(CWrecking_Ball::WRECKINGBALL_DESC), 1, fp4);
+
+		shared_ptr<CGameObject> pObj{};
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(
+			ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Wrecking_Ball"),
+			ETOUI(LEVEL::TOOL), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp4);
+			return E_FAIL;
+		}
+
+		m_PlacedWreckingBall.push_back(desc);
+		m_PlacedWreckingBallObjects.push_back(dynamic_pointer_cast<CWrecking_Ball>(pObj));
+	}
+
+	fclose(fp4);
+
+	FILE* fp5 = nullptr;
+	fopen_s(&fp5, "../Bin/Data/Ladder_Placements.dat", "rb");
+	if (!fp5)
+		return S_OK;
+
+	uint32_t iLadderCount = 0;
+	fread(&iLadderCount, sizeof(uint32_t), 1, fp5);
+
+	for (uint32_t i = 0; i < iLadderCount; ++i)
+	{
+		CLadder::LADDER_DESC desc{};
+		fread(&desc, sizeof(CLadder::LADDER_DESC), 1, fp5);
+
+		shared_ptr<CGameObject> pObj{};
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(
+			ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Ladder"),
+			ETOUI(LEVEL::TOOL), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp5);
+			return E_FAIL;
+		}
+
+		m_PlacedLadder.push_back(desc);
+		m_PlacedLadderObjects.push_back(dynamic_pointer_cast<CLadder>(pObj));
+	}
+
+	fclose(fp5);
+
 	return S_OK;
 }
 
@@ -678,6 +763,281 @@ void CLevel_Tool::Render_Panel_Spawn()
 			ImGui::EndTabItem();
 		}
 
+		if (ImGui::BeginTabItem("Bonfire"))
+		{
+			ImGui::DragFloat3("Position##new", &m_InputBonfireDesc.vPosition.x, 0.1f);
+			ImGui::SliderFloat("Rotation##new", &m_InputBonfireDesc.fRotation, 0.f, 359.f);
+			ImGui::DragFloat3("Scale##new", &m_InputBonfireDesc.vScale.x, 0.01f, 0.01f, 100.f);
+
+			if (ImGui::Button("Add"))
+			{
+				shared_ptr<CGameObject> pObj;
+				CGameInstance::Get().Add_GameObject_to_Layer(
+					ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Bonfire"),
+					ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), &m_InputBonfireDesc, &pObj);
+
+				if (pObj)
+				{
+					m_PlacedBonfire.push_back(m_InputBonfireDesc);
+					m_PlacedBonfireObjects.push_back(dynamic_pointer_cast<CBonfire>(pObj));
+					m_iSelectedBonfire = static_cast<int32_t>(m_PlacedBonfire.size()) - 1;
+				}
+			}
+
+			ImGui::Separator();
+			ImGui::Text("Placed : %d", static_cast<int32_t>(m_PlacedBonfire.size()));
+
+			for (int32_t i = 0; i < static_cast<int32_t>(m_PlacedBonfire.size()); ++i)
+			{
+				const auto& p = m_PlacedBonfire[i];
+				char label[64];
+				sprintf_s(label, "[%d] (%.1f, %.1f, %.1f)", i,
+					p.vPosition.x, p.vPosition.y, p.vPosition.z);
+
+				if (ImGui::Selectable(label, m_iSelectedBonfire == i))
+					m_iSelectedBonfire = i;
+			}
+
+			if (m_iSelectedBonfire >= 0 && m_iSelectedBonfire < static_cast<int32_t>(m_PlacedBonfire.size()))
+			{
+				ImGui::Separator();
+				ImGui::Text("== Transform ==");
+
+				auto& desc     = m_PlacedBonfire[m_iSelectedBonfire];
+				auto  pBonfire = m_PlacedBonfireObjects[m_iSelectedBonfire];
+				bool  bDirty   = false;
+
+				bDirty |= ImGui::DragFloat3("Position##edit", &desc.vPosition.x, 0.1f);
+				bDirty |= ImGui::SliderFloat("Rotation##edit", &desc.fRotation, 0.f, 359.f);
+				bDirty |= ImGui::DragFloat3("Scale##edit", &desc.vScale.x, 0.01f, 0.01f, 100.f);
+
+				if (bDirty && pBonfire)
+					Apply_Transform(pBonfire, desc);
+
+				ImGui::Separator();
+				if (ImGui::Button("Delete##Bonfire"))
+				{
+					if (pBonfire)
+						CGameInstance::Get().Remove_GameObject_from_Layer(ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), pBonfire);
+
+					m_PlacedBonfire.erase(m_PlacedBonfire.begin() + m_iSelectedBonfire);
+					m_PlacedBonfireObjects.erase(m_PlacedBonfireObjects.begin() + m_iSelectedBonfire);
+					m_iSelectedBonfire = -1;
+				}
+			}
+
+			ImGui::Separator();
+			if (ImGui::Button("Save##Bonfire"))
+			{
+				CreateDirectoryA("../Bin/Data", nullptr);
+
+				FILE* fp = nullptr;
+				fopen_s(&fp, "../Bin/Data/Bonfire_Placements.dat", "wb");
+				if (fp)
+				{
+					uint32_t iCount = static_cast<uint32_t>(m_PlacedBonfire.size());
+					fwrite(&iCount, sizeof(uint32_t), 1, fp);
+					fwrite(m_PlacedBonfire.data(), sizeof(CBonfire::BONFIRE_DESC), iCount, fp);
+					fclose(fp);
+				}
+			}
+
+			ImGui::EndTabItem();
+		}
+
+		if (ImGui::BeginTabItem("Wrecking Ball"))
+		{
+			ImGui::DragFloat3("Position##new", &m_InputWreckingBallDesc.vPosition.x, 0.1f);
+			ImGui::SliderFloat("Rotation##new", &m_InputWreckingBallDesc.fRotation, 0.f, 359.f);
+			ImGui::DragFloat3("Scale##new", &m_InputWreckingBallDesc.vScale.x, 0.01f, 0.01f, 100.f);
+
+			if (ImGui::Button("Add"))
+			{
+				shared_ptr<CGameObject> pObj;
+				CGameInstance::Get().Add_GameObject_to_Layer(
+					ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Wrecking_Ball"),
+					ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), &m_InputWreckingBallDesc, &pObj);
+
+				if (pObj)
+				{
+					m_PlacedWreckingBall.push_back(m_InputWreckingBallDesc);
+					m_PlacedWreckingBallObjects.push_back(dynamic_pointer_cast<CWrecking_Ball>(pObj));
+					m_iSelectedWreckingBall = static_cast<int32_t>(m_PlacedWreckingBall.size()) - 1;
+				}
+			}
+
+			ImGui::Separator();
+			ImGui::Text("Placed : %d", static_cast<int32_t>(m_PlacedWreckingBall.size()));
+
+			for (int32_t i = 0; i < static_cast<int32_t>(m_PlacedWreckingBall.size()); ++i)
+			{
+				const auto& p = m_PlacedWreckingBall[i];
+				char label[64];
+				sprintf_s(label, "[%d] (%.1f, %.1f, %.1f)", i,
+					p.vPosition.x, p.vPosition.y, p.vPosition.z);
+
+				if (ImGui::Selectable(label, m_iSelectedWreckingBall == i))
+					m_iSelectedWreckingBall = i;
+			}
+
+			if (m_iSelectedWreckingBall >= 0 && m_iSelectedWreckingBall < static_cast<int32_t>(m_PlacedWreckingBall.size()))
+			{
+				ImGui::Separator();
+				ImGui::Text("== Transform ==");
+
+				auto& desc         = m_PlacedWreckingBall[m_iSelectedWreckingBall];
+				auto  pWreckingBall = m_PlacedWreckingBallObjects[m_iSelectedWreckingBall];
+				bool  bDirty       = false;
+
+				bDirty |= ImGui::DragFloat3("Position##edit", &desc.vPosition.x, 0.1f);
+				bDirty |= ImGui::SliderFloat("Rotation##edit", &desc.fRotation, 0.f, 359.f);
+				bDirty |= ImGui::DragFloat3("Scale##edit", &desc.vScale.x, 0.01f, 0.01f, 100.f);
+
+				if (bDirty && pWreckingBall)
+					Apply_Transform(pWreckingBall, desc);
+
+				if (pWreckingBall)
+				{
+					ImGui::Separator();
+					ImGui::Text("== Animation ==");
+
+					uint32_t iNumAnims = pWreckingBall->Get_NumAnimations();
+					int32_t  iCurAnim  = static_cast<int32_t>(pWreckingBall->Get_CurrentAnimIndex());
+
+					if (ImGui::BeginCombo("Animation##edit",
+						iNumAnims > 0 ? pWreckingBall->Get_AnimationName(iCurAnim) : "None"))
+					{
+						for (uint32_t i = 0; i < iNumAnims; ++i)
+						{
+							bool bSelected = (iCurAnim == static_cast<int32_t>(i));
+							if (ImGui::Selectable(pWreckingBall->Get_AnimationName(i), bSelected))
+								pWreckingBall->Set_AnimationIndex(i);
+
+							if (bSelected)
+								ImGui::SetItemDefaultFocus();
+						}
+
+						ImGui::EndCombo();
+					}
+				}
+
+				ImGui::Separator();
+				if (ImGui::Button("Delete##WreckingBall"))
+				{
+					if (pWreckingBall)
+						CGameInstance::Get().Remove_GameObject_from_Layer(ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), pWreckingBall);
+
+					m_PlacedWreckingBall.erase(m_PlacedWreckingBall.begin() + m_iSelectedWreckingBall);
+					m_PlacedWreckingBallObjects.erase(m_PlacedWreckingBallObjects.begin() + m_iSelectedWreckingBall);
+					m_iSelectedWreckingBall = -1;
+				}
+			}
+
+			ImGui::Separator();
+			if (ImGui::Button("Save##WreckingBall"))
+			{
+				CreateDirectoryA("../Bin/Data", nullptr);
+
+				FILE* fp = nullptr;
+				fopen_s(&fp, "../Bin/Data/Wrecking_Ball_Placements.dat", "wb");
+				if (fp)
+				{
+					uint32_t iCount = static_cast<uint32_t>(m_PlacedWreckingBall.size());
+					fwrite(&iCount, sizeof(uint32_t), 1, fp);
+					fwrite(m_PlacedWreckingBall.data(), sizeof(CWrecking_Ball::WRECKINGBALL_DESC), iCount, fp);
+					fclose(fp);
+				}
+			}
+
+			ImGui::EndTabItem();
+		}
+
+		if (ImGui::BeginTabItem("Ladder"))
+		{
+			ImGui::DragFloat3("Position##new", &m_InputLadderDesc.vPosition.x, 0.1f);
+			ImGui::SliderFloat("Rotation##new", &m_InputLadderDesc.fRotation, 0.f, 359.f);
+			ImGui::DragFloat3("Scale##new", &m_InputLadderDesc.vScale.x, 0.01f, 0.01f, 100.f);
+			ImGui::DragFloat("Height##new", &m_InputLadderDesc.fHeight, 0.1f, 0.1f, 100.f);
+
+			if (ImGui::Button("Add"))
+			{
+				shared_ptr<CGameObject> pObj;
+				CGameInstance::Get().Add_GameObject_to_Layer(
+					ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Ladder"),
+					ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), &m_InputLadderDesc, &pObj);
+
+				if (pObj)
+				{
+					m_PlacedLadder.push_back(m_InputLadderDesc);
+					m_PlacedLadderObjects.push_back(dynamic_pointer_cast<CLadder>(pObj));
+					m_iSelectedLadder = static_cast<int32_t>(m_PlacedLadder.size()) - 1;
+				}
+			}
+
+			ImGui::Separator();
+			ImGui::Text("Placed : %d", static_cast<int32_t>(m_PlacedLadder.size()));
+
+			for (int32_t i = 0; i < static_cast<int32_t>(m_PlacedLadder.size()); ++i)
+			{
+				const auto& p = m_PlacedLadder[i];
+				char label[64];
+				sprintf_s(label, "[%d] (%.1f, %.1f, %.1f)", i,
+					p.vPosition.x, p.vPosition.y, p.vPosition.z);
+
+				if (ImGui::Selectable(label, m_iSelectedLadder == i))
+					m_iSelectedLadder = i;
+			}
+
+			if (m_iSelectedLadder >= 0 && m_iSelectedLadder < static_cast<int32_t>(m_PlacedLadder.size()))
+			{
+				ImGui::Separator();
+				ImGui::Text("== Transform ==");
+
+				auto& desc    = m_PlacedLadder[m_iSelectedLadder];
+				auto  pLadder = m_PlacedLadderObjects[m_iSelectedLadder];
+				bool  bDirty  = false;
+
+				bDirty |= ImGui::DragFloat3("Position##edit", &desc.vPosition.x, 0.1f);
+				bDirty |= ImGui::SliderFloat("Rotation##edit", &desc.fRotation, 0.f, 359.f);
+				bDirty |= ImGui::DragFloat3("Scale##edit", &desc.vScale.x, 0.01f, 0.01f, 100.f);
+
+				if (bDirty && pLadder)
+					Apply_Transform(pLadder, desc);
+
+				if (ImGui::DragFloat("Height##edit", &desc.fHeight, 0.1f, 0.1f, 100.f) && pLadder)
+					pLadder->Set_Height(desc.fHeight);
+
+				ImGui::Separator();
+				if (ImGui::Button("Delete##Ladder"))
+				{
+					if (pLadder)
+						CGameInstance::Get().Remove_GameObject_from_Layer(ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), pLadder);
+
+					m_PlacedLadder.erase(m_PlacedLadder.begin() + m_iSelectedLadder);
+					m_PlacedLadderObjects.erase(m_PlacedLadderObjects.begin() + m_iSelectedLadder);
+					m_iSelectedLadder = -1;
+				}
+			}
+
+			ImGui::Separator();
+			if (ImGui::Button("Save##Ladder"))
+			{
+				CreateDirectoryA("../Bin/Data", nullptr);
+
+				FILE* fp = nullptr;
+				fopen_s(&fp, "../Bin/Data/Ladder_Placements.dat", "wb");
+				if (fp)
+				{
+					uint32_t iCount = static_cast<uint32_t>(m_PlacedLadder.size());
+					fwrite(&iCount, sizeof(uint32_t), 1, fp);
+					fwrite(m_PlacedLadder.data(), sizeof(CLadder::LADDER_DESC), iCount, fp);
+					fclose(fp);
+				}
+			}
+
+			ImGui::EndTabItem();
+		}
+
 		ImGui::EndTabBar();
 	}
 
@@ -714,6 +1074,33 @@ void CLevel_Tool::Apply_Transform(shared_ptr<CBreakable_Floor> pBreakableFloor, 
 void CLevel_Tool::Apply_Transform(shared_ptr<CBreakable_Wall> pBreakableWall, const CBreakable_Wall::BREAKABLEWALL_DESC& desc)
 {
 	auto pTransform = pBreakableWall->Get_Transform();
+	pTransform->Scale(desc.vScale.x, desc.vScale.y, desc.vScale.z);
+	pTransform->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), desc.fRotation);
+	pTransform->Set_State(STATE::POSITION,
+		XMVectorSet(desc.vPosition.x, desc.vPosition.y, desc.vPosition.z, 1.f));
+}
+
+void CLevel_Tool::Apply_Transform(shared_ptr<CBonfire> pBonfire, const CBonfire::BONFIRE_DESC& desc)
+{
+	auto pTransform = pBonfire->Get_Transform();
+	pTransform->Scale(desc.vScale.x, desc.vScale.y, desc.vScale.z);
+	pTransform->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), desc.fRotation);
+	pTransform->Set_State(STATE::POSITION,
+		XMVectorSet(desc.vPosition.x, desc.vPosition.y, desc.vPosition.z, 1.f));
+}
+
+void CLevel_Tool::Apply_Transform(shared_ptr<CWrecking_Ball> pWreckingBall, const CWrecking_Ball::WRECKINGBALL_DESC& desc)
+{
+	auto pTransform = pWreckingBall->Get_Transform();
+	pTransform->Scale(desc.vScale.x, desc.vScale.y, desc.vScale.z);
+	pTransform->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), desc.fRotation);
+	pTransform->Set_State(STATE::POSITION,
+		XMVectorSet(desc.vPosition.x, desc.vPosition.y, desc.vPosition.z, 1.f));
+}
+
+void CLevel_Tool::Apply_Transform(shared_ptr<CLadder> pLadder, const CLadder::LADDER_DESC& desc)
+{
+	auto pTransform = pLadder->Get_Transform();
 	pTransform->Scale(desc.vScale.x, desc.vScale.y, desc.vScale.z);
 	pTransform->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), desc.fRotation);
 	pTransform->Set_State(STATE::POSITION,

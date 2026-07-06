@@ -46,9 +46,6 @@
     <Filter Include="02. GameObjects\Camera">
       <UniqueIdentifier>{b83ebd56-761d-4261-8069-f69511a3e3a0}</UniqueIdentifier>
     </Filter>
-    <Filter Include="02. GameObjects\Camera\Free">
-      <UniqueIdentifier>{d86a8170-48ae-452f-bd4e-c63525a9dd34}</UniqueIdentifier>
-    </Filter>
     <Filter Include="02. GameObjects\Camera\Player">
       <UniqueIdentifier>{0e10b24a-000a-4ac8-bf9b-662b278a66ec}</UniqueIdentifier>
     </Filter>
@@ -105,6 +102,18 @@
     </Filter>
     <Filter Include="02. GameObjects\Boss\Asylum_Demon\State">
       <UniqueIdentifier>{23e69eab-f323-48c3-9aef-79793df4a379}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object\Ladder">
+      <UniqueIdentifier>{3a2b8acb-bd95-48d7-8522-910fc88b9cba}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object\Bonfire">
+      <UniqueIdentifier>{f2521d1c-b43d-4028-9001-e5fc4f26185b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object\Wrecking_Ball">
+      <UniqueIdentifier>{aed9b2c5-f820-4e22-b387-130431ca2082}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Camera\Free">
+      <UniqueIdentifier>{d86a8170-48ae-452f-bd4e-c63525a9dd34}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -206,6 +215,15 @@
     </ClCompile>
     <ClCompile Include="..\Private\Asylum_Demon_States.cpp">
       <Filter>02. GameObjects\Boss\Asylum_Demon\State</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Bonfire.cpp">
+      <Filter>02. GameObjects\Object\Bonfire</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Wrecking_Ball.cpp">
+      <Filter>02. GameObjects\Object\Wrecking_Ball</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Ladder.cpp">
+      <Filter>02. GameObjects\Object\Ladder</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -325,6 +343,15 @@
     </ClInclude>
     <ClInclude Include="..\Public\Asylum_Demon_States.h">
       <Filter>02. GameObjects\Boss\Asylum_Demon\State</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Bonfire.h">
+      <Filter>02. GameObjects\Object\Bonfire</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Wrecking_Ball.h">
+      <Filter>02. GameObjects\Object\Wrecking_Ball</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Ladder.h">
+      <Filter>02. GameObjects\Object\Ladder</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
