@@ -53,6 +53,7 @@ public: /* For. Prototype_Manager */
 public: /* For. Object_Mananger */
 	shared_ptr<CComponent> Get_Component(uint32_t iLevelIndex, const wstring_t& strLayerTag, const wstring_t& strComponentTag, uint32_t iIndex);
 	shared_ptr<CComponent> Get_Component(uint32_t iLevelIndex, const wstring_t& strLayerTag, const wstring_t& strPartTag, const wstring_t& strComponentTag, uint32_t iIndex);
+	const list<shared_ptr<class CGameObject>>& Get_GameObjects_in_Layer(uint32_t iLevelIndex, const wstring_t& strLayerTag);
 	HRESULT Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg = nullptr, shared_ptr<class CGameObject>* ppOut = nullptr);
 	HRESULT Remove_GameObject_from_Layer(uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, const shared_ptr<CGameObject>& pGameObject);
 
@@ -60,8 +61,12 @@ public: /* For. Renderer */
 	HRESULT Add_RenderObject(RENDERGROUP eRenderGroupID, shared_ptr<class CGameObject> pRenderObject);
 
 public: /* For. Collision_Manager */
-	void   Add_Collider(shared_ptr<class CTransform> pTransformCom, f32_t fRadius);
-	bool_t Check_Collision(const shared_ptr<class CTransform>& pSelfTransformCom, fvector_t vProposedPos, f32_t fSelfRadius);
+	void   Add_Collider(shared_ptr<class CTransform> pTransformCom, f32_t fRadius, f32_t fHalfHeight);
+	bool_t Check_Collision(const shared_ptr<class CTransform>& pSelfTransformCom, fvector_t vProposedPos, f32_t fSelfRadius, f32_t fSelfHalfHeight);
+
+public: /* For. Hit_Manager */
+	void   Add_HitBox(shared_ptr<class CCollider> pCollider, void* pOwner, f32_t fDamage, function<void()> OnLanded = nullptr);
+	void   Add_HurtBox(shared_ptr<class CCollider> pCollider, void* pOwner, function<void(f32_t fDamage, void* pAttacker)> OnHit);
 
 public: /* For. PipeLine */
 	void Set_Transform(D3DTS eType, fmatrix_t TransformMatrix);
@@ -82,6 +87,7 @@ private:
 	unique_ptr<class CRenderer> m_pRenderer = { nullptr };
 	unique_ptr<class CPipeLine> m_pPipeLine = { nullptr };
 	unique_ptr<class CCollision_Manager> m_pCollision_Manager = { nullptr };
+	unique_ptr<class CHit_Manager> m_pHit_Manager = { nullptr };
 
 private:
 	float2_t m_vViewportDesc = {};

@@ -9,15 +9,15 @@ CCollision_Manager::~CCollision_Manager()
 {
 }
 
-void CCollision_Manager::Add_Collider(shared_ptr<CTransform> pTransformCom, f32_t fRadius)
+void CCollision_Manager::Add_Collider(shared_ptr<CTransform> pTransformCom, f32_t fRadius, f32_t fHalfHeight)
 {
 	if (!pTransformCom)
 		return;
 
-	m_Colliders.push_back({ pTransformCom, fRadius });
+	m_Colliders.push_back({ pTransformCom, fRadius, fHalfHeight });
 }
 
-bool_t CCollision_Manager::Check_Collision(const shared_ptr<CTransform>& pSelfTransformCom, fvector_t vProposedPos, f32_t fSelfRadius)
+bool_t CCollision_Manager::Check_Collision(const shared_ptr<CTransform>& pSelfTransformCom, fvector_t vProposedPos, f32_t fSelfRadius, f32_t fSelfHalfHeight)
 {
 	for (const auto& Entry : m_Colliders)
 	{
@@ -28,8 +28,15 @@ bool_t CCollision_Manager::Check_Collision(const shared_ptr<CTransform>& pSelfTr
 		vector_t vDelta2D  = XMVectorSetY(vProposedPos - vOtherPos, 0.f);
 		f32_t    fDist     = XMVectorGetX(XMVector3Length(vDelta2D));
 
-		if (fDist < fSelfRadius + Entry.fRadius)
-			return true;
+		if (fDist >= fSelfRadius + Entry.fRadius)
+			continue;
+
+		f32_t fHeightDist = fabsf(XMVectorGetY(vProposedPos) - XMVectorGetY(vOtherPos));
+
+		if (fHeightDist >= fSelfHalfHeight + Entry.fHalfHeight)
+			continue;
+
+		return true;
 	}
 
 	return false;

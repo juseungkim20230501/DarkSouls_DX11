@@ -34,6 +34,7 @@ public:
 	virtual void Update(fmatrix_t WorldMatrix) override;
 	virtual bool_t Intersect(COLLIDER eTargetType, shared_ptr<CBounding> pTargetBounding);
 	virtual f32_t Get_HorizontalRadius() const override;
+	virtual f32_t Get_VerticalHalfHeight() const override;
 
 #ifdef _DEBUG
 public:

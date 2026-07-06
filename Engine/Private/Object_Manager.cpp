@@ -34,6 +34,20 @@ shared_ptr<CComponent> CObject_Manager::Get_Component(uint32_t iLevelIndex, cons
 	return pLayer->Get_Component(strPartTag, strComponentTag, iIndex);
 }
 
+const list<shared_ptr<CGameObject>>& CObject_Manager::Get_GameObjects_in_Layer(uint32_t iLevelIndex, const wstring_t& strLayerTag)
+{
+	static const list<shared_ptr<CGameObject>> EmptyList;
+
+	if (iLevelIndex >= m_iNumLevels)
+		return EmptyList;
+
+	CLayer* pLayer = Find_Layer(iLevelIndex, strLayerTag);
+	if (nullptr == pLayer)
+		return EmptyList;
+
+	return pLayer->Get_GameObjects();
+}
+
 HRESULT CObject_Manager::Initialize(uint32_t iNumLevels)
 {
 	if (m_pLayers)

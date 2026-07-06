@@ -15,6 +15,7 @@ public:
 public:
 	shared_ptr<CComponent> Get_Component(const wstring_t& strComponentTag, uint32_t iIndex);
 	shared_ptr<CComponent> Get_Component(const wstring_t& strPartTag, const wstring_t& strComponentTag, uint32_t iIndex);
+	const list<shared_ptr<CGameObject>>& Get_GameObjects() const { return m_GameObjects; }
 
 public:
 	HRESULT Add_GameObject(shared_ptr<CGameObject> pGameObject);

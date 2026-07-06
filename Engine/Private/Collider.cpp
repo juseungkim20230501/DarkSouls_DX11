@@ -70,6 +70,11 @@ f32_t CCollider::Get_HorizontalRadius() const
 	return m_pBounding->Get_HorizontalRadius();
 }
 
+f32_t CCollider::Get_VerticalHalfHeight() const
+{
+	return m_pBounding->Get_VerticalHalfHeight();
+}
+
 #ifdef _DEBUG
 HRESULT CCollider::Render()
 {

@@ -15,6 +15,7 @@ public:
 public:
 	shared_ptr<CComponent> Get_Component(uint32_t iLevelIndex, const wstring_t& strLayerTag, const wstring_t& strComponentTag, uint32_t iIndex);
 	shared_ptr<CComponent> Get_Component(uint32_t iLevelIndex, const wstring_t& strLayerTag, const wstring_t& strPartTag, const wstring_t& strComponentTag, uint32_t iIndex);
+	const list<shared_ptr<CGameObject>>& Get_GameObjects_in_Layer(uint32_t iLevelIndex, const wstring_t& strLayerTag);
 
 public:
 	HRESULT Initialize(uint32_t iNumLevels);

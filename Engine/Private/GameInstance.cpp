@@ -9,6 +9,7 @@
 #include "Renderer.h"
 #include "PipeLine.h"
 #include "Collision_Manager.h"
+#include "Hit_Manager.h"
 
 CGameInstance::CGameInstance()
 {
@@ -58,6 +59,10 @@ HRESULT CGameInstance::Initialize_Engine(const ENGINE_DESC& EngineDesc, ComPtr<I
 	if (!m_pCollision_Manager)
 		return E_FAIL;
 
+	m_pHit_Manager = CHit_Manager::Create();
+	if (!m_pHit_Manager)
+		return E_FAIL;
+
 	return S_OK;
 }
 
@@ -70,6 +75,8 @@ void CGameInstance::Update_Engine(f32_t fTimeDelta)
 	m_pPipeLine->Update();
 
 	m_pObject_Manager->Update(fTimeDelta);
+	m_pHit_Manager->Check_Hits();
+	m_pHit_Manager->Clear();
 	m_pCollision_Manager->Clear();
 	m_pObject_Manager->Late_Update(fTimeDelta);
 
@@ -174,6 +181,11 @@ shared_ptr<CComponent> CGameInstance::Get_Component(uint32_t iLevelIndex, const 
 	return m_pObject_Manager->Get_Component(iLevelIndex, strLayerTag, strPartTag, strComponentTag, iIndex);
 }
 
+const list<shared_ptr<CGameObject>>& CGameInstance::Get_GameObjects_in_Layer(uint32_t iLevelIndex, const wstring_t& strLayerTag)
+{
+	return m_pObject_Manager->Get_GameObjects_in_Layer(iLevelIndex, strLayerTag);
+}
+
 HRESULT CGameInstance::Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg, shared_ptr<CGameObject>* ppOut)
 {
 	return m_pObject_Manager->Add_GameObject_to_Layer(iPrototypeLevelIndex, strPrototypeTag, iLayerLevelIndex, strLayerTag, pArg, ppOut);
@@ -189,14 +201,24 @@ HRESULT CGameInstance::Add_RenderObject(RENDERGROUP eRenderGroupID, shared_ptr<c
 	return m_pRenderer->Add_RenderObject(eRenderGroupID, pRenderObject);
 }
 
-void CGameInstance::Add_Collider(shared_ptr<CTransform> pTransformCom, f32_t fRadius)
+void CGameInstance::Add_Collider(shared_ptr<CTransform> pTransformCom, f32_t fRadius, f32_t fHalfHeight)
 {
-	m_pCollision_Manager->Add_Collider(pTransformCom, fRadius);
+	m_pCollision_Manager->Add_Collider(pTransformCom, fRadius, fHalfHeight);
 }
 
-bool_t CGameInstance::Check_Collision(const shared_ptr<CTransform>& pSelfTransformCom, fvector_t vProposedPos, f32_t fSelfRadius)
+bool_t CGameInstance::Check_Collision(const shared_ptr<CTransform>& pSelfTransformCom, fvector_t vProposedPos, f32_t fSelfRadius, f32_t fSelfHalfHeight)
 {
-	return m_pCollision_Manager->Check_Collision(pSelfTransformCom, vProposedPos, fSelfRadius);
+	return m_pCollision_Manager->Check_Collision(pSelfTransformCom, vProposedPos, fSelfRadius, fSelfHalfHeight);
+}
+
+void CGameInstance::Add_HitBox(shared_ptr<CCollider> pCollider, void* pOwner, f32_t fDamage, function<void()> OnLanded)
+{
+	m_pHit_Manager->Add_HitBox(pCollider, pOwner, fDamage, OnLanded);
+}
+
+void CGameInstance::Add_HurtBox(shared_ptr<CCollider> pCollider, void* pOwner, function<void(f32_t, void*)> OnHit)
+{
+	m_pHit_Manager->Add_HurtBox(pCollider, pOwner, OnHit);
 }
 
 void CGameInstance::Set_Transform(D3DTS eType, fmatrix_t TransformMatrix)

@@ -198,6 +198,9 @@
     <ClInclude Include="..\Public\Collision_Manager.h">
       <Filter>02. Utility\02. GameObject\Manager</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\Hit_Manager.h">
+      <Filter>02. Utility\02. GameObject\Manager</Filter>
+    </ClInclude>
     <ClInclude Include="..\Public\Layer.h">
       <Filter>02. Utility\02. GameObject\Manager\Layer</Filter>
     </ClInclude>
@@ -327,6 +330,9 @@
       <Filter>02. Utility\02. GameObject\Manager</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Collision_Manager.cpp">
+      <Filter>02. Utility\02. GameObject\Manager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Hit_Manager.cpp">
       <Filter>02. Utility\02. GameObject\Manager</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Layer.cpp">

@@ -23,6 +23,7 @@ public:
 	virtual void Update(fmatrix_t WorldMatrix) PURE;
 	virtual bool_t Intersect(COLLIDER eTargetType, shared_ptr<CBounding> pTargetBounding) PURE;
 	virtual f32_t Get_HorizontalRadius() const PURE;
+	virtual f32_t Get_VerticalHalfHeight() const PURE;
 
 #ifdef _DEBUG
 public:
