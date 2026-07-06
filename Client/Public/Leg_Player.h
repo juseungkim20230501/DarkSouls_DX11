@@ -34,6 +34,7 @@ public:
 
 public:
 	vector_t Get_RootMotionDelta() const { return XMLoadFloat4(&m_vRootMotionDelta); }
+	vector_t Get_RootMotionRotationDelta() const { return XMLoadFloat4(&m_vRootMotionRotationDelta); }
 	f32_t Get_Animation_Progress() const;
 
 private:
@@ -41,6 +42,7 @@ private:
 	shared_ptr<CModel> m_pModelCom = { nullptr };
 	const uint32_t* m_pParentState = { nullptr };
 	float4_t m_vRootMotionDelta = {};
+	float4_t m_vRootMotionRotationDelta = { 0.f, 0.f, 0.f, 1.f };
 
 private:
 	HRESULT Ready_Components();

@@ -11,6 +11,8 @@ NS_END
 
 NS_BEGIN(Client)
 
+class CLadder;
+
 class CPlayer final : public CContainerObject
 {
 public:
@@ -68,10 +70,10 @@ public:
 		LADDER_UP_2,                // a00_7012 사다리 타기 2
 		LADDER_UP_END_1,            // a00_7013 사다리 다 탐 1
 		LADDER_UP_END_2,            // a00_7014 사다리 다 탐 2
-		LADDER_DOWN_1,              // a00_7020 사다리 내려가기 1
-		LADDER_DOWN_2,              // a00_7021 사다리 내려가기 2
-		LADDER_DOWN_END_1,          // a00_7022 사다리 다 내림 1
-		LADDER_DOWN_END_2,          // a00_7023 사다리 다 내림 2
+		LADDER_DOWN_START,          // a00_7020 사다리 내려가기 시작
+		LADDER_DOWN_1,              // a00_7021 사다리 내려가기 1
+		LADDER_DOWN_2,				// a00_7022 사다리 내려가기 2
+		LADDER_DOWN_END,            // a00_7023 사다리 다 내림
 		LADDER_IDLE_1,              // a00_7030 사다리 대기 1
 		LADDER_IDLE_2,              // a00_7040 사다리 대기 2
 		DOOR_OPEN_OUTWARD,          // a00_7110 오른쪽에서 왼쪽으로 문 열기(바깥 방향)
@@ -117,6 +119,7 @@ public:
 	static bool_t Is_Interruptible_State(PLAYER_STATE eState);
 	static PLAYER_STATE Get_NextState(PLAYER_STATE eState);
 	static f32_t Get_CancelThreshold(PLAYER_STATE eState);
+	static bool_t Is_Ladder_State(PLAYER_STATE eState);
 
 private:
 	uint32_t m_iState = {};
@@ -126,7 +129,13 @@ private:
 	bool_t m_isPrevShiftDown = { false };
 	bool_t m_isPrevSpaceDown = { false };
 	bool_t m_isPrevRDown = { false };
+	bool_t m_isPrevEDown = { false };
+	float4_t m_vLadderRefLook = {};
+	float4_t m_vLadderRefRight = {};
+	bool_t m_isSkipNextBlend = { false };
+	shared_ptr<CLadder> m_pCurrentLadder = { nullptr };
 	f32_t m_fSpaceHeldTime = {};
+	f32_t m_fRunRollGrace = {};
 
 private:
 	shared_ptr<CNavigation> m_pNavigationCom = { nullptr };
@@ -136,10 +145,15 @@ private:
 	f32_t m_fFallSpeed = {};
 	f32_t m_fFallStartHeight = {};
 
+	f32_t m_fHP = { 500.f };
+	f32_t m_fAtk = { 10.f };
+	bool_t m_bAttackHasHit = { false };
+
 private:
 	void Update_State(f32_t fTimeDelta);
 	void Update_Freefall(f32_t fTimeDelta);
 	void Update_Walk(f32_t fTimeDelta);
+	void Update_Ladder(f32_t fTimeDelta);
 #ifdef _DEBUG
 	void Update_Debug();
 #endif
@@ -150,6 +164,7 @@ private:
 
 public:
 	void Set_CollisionCom(shared_ptr<CCollision> pCollision) { m_pCollisionCom = pCollision; }
+	void Take_Damage(f32_t fDamage);
 
 public:
 	static unique_ptr<CPlayer> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);

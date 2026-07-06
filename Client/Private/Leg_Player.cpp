@@ -41,10 +41,14 @@ void CLeg_Player::Priority_Update(f32_t fTimeDelta)
 
 void CLeg_Player::Update(f32_t fTimeDelta)
 {
+	bool_t isLadderState = CPlayer::Is_Ladder_State(static_cast<CPlayer::PLAYER_STATE>(*m_pParentState));
+
 	vector_t vRootMotionDelta{};
-	m_pModelCom->Play_Animation(fTimeDelta, &vRootMotionDelta);
+	vector_t vRootMotionRotationDelta = XMQuaternionIdentity();
+	m_pModelCom->Play_Animation(fTimeDelta, &vRootMotionDelta, isLadderState ? &vRootMotionRotationDelta : nullptr);
 
 	XMStoreFloat4(&m_vRootMotionDelta, vRootMotionDelta);
+	XMStoreFloat4(&m_vRootMotionRotationDelta, vRootMotionRotationDelta);
 
 	m_pModelCom->Set_Animation(*m_pParentState, CPlayer::Is_Loop_State(static_cast<CPlayer::PLAYER_STATE>(*m_pParentState)));
 

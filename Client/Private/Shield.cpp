@@ -2,6 +2,8 @@
 
 #include "GameInstance.h"
 
+#include "Player.h"
+
 CShield::CShield(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
     : CPartObject { pDevice, pContext }
 {
@@ -60,6 +62,19 @@ void CShield::Late_Update(f32_t fTimeDelta)
 
 HRESULT CShield::Render()
 {
+    CPlayer::PLAYER_STATE eState = static_cast<CPlayer::PLAYER_STATE>(*m_pParentState);
+    if (CPlayer::PLAYER_STATE::LADDER_DOWN_START == eState ||
+        CPlayer::PLAYER_STATE::LADDER_DOWN_1 == eState ||
+        CPlayer::PLAYER_STATE::LADDER_DOWN_2 == eState ||
+        CPlayer::PLAYER_STATE::LADDER_IDLE_1 == eState ||
+        CPlayer::PLAYER_STATE::LADDER_IDLE_2 == eState ||
+        CPlayer::PLAYER_STATE::LADDER_DOWN_END == eState ||
+        CPlayer::PLAYER_STATE::LADDER_UP_1 == eState ||
+        CPlayer::PLAYER_STATE::LADDER_UP_2 == eState ||
+        CPlayer::PLAYER_STATE::LADDER_UP_END_1 == eState ||
+        CPlayer::PLAYER_STATE::LADDER_UP_END_2 == eState)
+        return S_OK;
+
     if (FAILED(Bind_ShaderResources()))
         return E_FAIL;
 

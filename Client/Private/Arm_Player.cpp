@@ -41,8 +41,11 @@ void CArm_Player::Priority_Update(f32_t fTimeDelta)
 
 void CArm_Player::Update(f32_t fTimeDelta)
 {
+	bool_t isLadderState = CPlayer::Is_Ladder_State(static_cast<CPlayer::PLAYER_STATE>(*m_pParentState));
+
 	vector_t vRootMotionDelta{};
-	if (true == m_pModelCom->Play_Animation(fTimeDelta, &vRootMotionDelta))
+	vector_t vRootMotionRotationDelta = XMQuaternionIdentity();
+	if (true == m_pModelCom->Play_Animation(fTimeDelta, &vRootMotionDelta, isLadderState ? &vRootMotionRotationDelta : nullptr))
 		int a = 10;
 
 	m_pModelCom->Set_Animation(*m_pParentState, CPlayer::Is_Loop_State(static_cast<CPlayer::PLAYER_STATE>(*m_pParentState)));

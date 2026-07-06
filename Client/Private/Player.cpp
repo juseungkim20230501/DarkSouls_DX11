@@ -7,6 +7,7 @@
 
 #include "Weapon.h"
 #include "Shield.h"
+#include "Ladder.h"
 
 namespace
 {
@@ -30,10 +31,22 @@ namespace
 		{ CPlayer::PLAYER_STATE::SHIELD_UP,       { false, true,  0.5f,  CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::PARRY,           { false, false, 0.5f,  CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::BACKSTEP,        { false, false, 0.5f,  CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::RUN_STOP,        { false, false, 0.5f,  CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::ROLL_FORWARD,    { false, false, 0.5f,  CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::JUMP_ROLL,       { false, false, 1.f,  CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::POTION_HOLD,     { false, false, 1.f,   CPlayer::PLAYER_STATE::POTION_DRINK } },
 		{ CPlayer::PLAYER_STATE::POTION_DRINK,    { false, false, 1.f,   CPlayer::PLAYER_STATE::POTION_PUT_AWAY } },
 		{ CPlayer::PLAYER_STATE::POTION_PUT_AWAY, { false, false, 1.f,   CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::LADDER_DOWN_START, { false, false, 1.f, CPlayer::PLAYER_STATE::LADDER_DOWN_1 } },
+		{ CPlayer::PLAYER_STATE::LADDER_DOWN_1,     { false, false, 1.f, CPlayer::PLAYER_STATE::LADDER_DOWN_2 } },
+		{ CPlayer::PLAYER_STATE::LADDER_DOWN_2,     { false, false, 1.f, CPlayer::PLAYER_STATE::LADDER_DOWN_1 } },
+		{ CPlayer::PLAYER_STATE::LADDER_IDLE_1,     { false, false, 1.f, CPlayer::PLAYER_STATE::LADDER_IDLE_2 } },
+		{ CPlayer::PLAYER_STATE::LADDER_IDLE_2,     { false, false, 1.f, CPlayer::PLAYER_STATE::LADDER_IDLE_1 } },
+		{ CPlayer::PLAYER_STATE::LADDER_UP_1,       { false, false, 1.f, CPlayer::PLAYER_STATE::LADDER_UP_2 } },
+		{ CPlayer::PLAYER_STATE::LADDER_UP_2,       { false, false, 1.f, CPlayer::PLAYER_STATE::LADDER_UP_1 } },
+		{ CPlayer::PLAYER_STATE::LADDER_DOWN_END,   { false, false, 1.f, CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::LADDER_UP_END_1,   { false, false, 1.f, CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::LADDER_UP_END_2,   { false, false, 1.f, CPlayer::PLAYER_STATE::IDLE } },
 	};
 
 	const PLAYER_STATE_DATA& Get_PlayerStateData(CPlayer::PLAYER_STATE eState)
@@ -47,6 +60,49 @@ namespace
 		}
 
 		return DefaultData;
+	}
+
+	typedef struct tagPlayerAttackDef
+	{
+		CPlayer::PLAYER_STATE eState;
+		f32_t                 fHitStart;
+		f32_t                 fHitEnd;
+		f32_t                 fDamage;
+	} PLAYER_ATTACK;
+
+	constexpr PLAYER_ATTACK g_PlayerAttacks[] = {
+		{ CPlayer::PLAYER_STATE::ATTACK_1, 0.1f, 0.3f, 1.f },
+		{ CPlayer::PLAYER_STATE::ATTACK_2, 0.1f, 0.3f, 1.1f },
+	};
+
+	const PLAYER_ATTACK* Find_PlayerAttack(CPlayer::PLAYER_STATE eState)
+	{
+		for (const auto& atk : g_PlayerAttacks)
+		{
+			if (atk.eState == eState)
+				return &atk;
+		}
+
+		return nullptr;
+	}
+
+	constexpr f32_t fLadderInteractRange = 1.5f;
+
+	shared_ptr<CLadder> Find_Nearby_Ladder(fvector_t vPlayerPos)
+	{
+		for (const auto& pObj : CGameInstance::Get().Get_GameObjects_in_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Object")))
+		{
+			auto pLadder = dynamic_pointer_cast<CLadder>(pObj);
+			if (!pLadder)
+				continue;
+
+			vector_t vLadderPos = pLadder->Get_Transform()->Get_State(STATE::POSITION);
+			vector_t vDeltaXZ = XMVectorSetY(vPlayerPos - vLadderPos, 0.f);
+			if (XMVectorGetX(XMVector3LengthSq(vDeltaXZ)) <= fLadderInteractRange * fLadderInteractRange)
+				return pLadder;
+		}
+
+		return nullptr;
 	}
 }
 
@@ -86,7 +142,7 @@ void CPlayer::Priority_Update(f32_t fTimeDelta)
 {
 	__super::Priority_Update(fTimeDelta);
 
-	CGameInstance::Get().Add_Collider(m_pTransformCom, m_pColliderCom->Get_HorizontalRadius());
+	CGameInstance::Get().Add_Collider(m_pTransformCom, m_pColliderCom->Get_HorizontalRadius(), m_pColliderCom->Get_VerticalHalfHeight());
 }
 
 void CPlayer::Update(f32_t fTimeDelta)
@@ -99,12 +155,60 @@ void CPlayer::Update(f32_t fTimeDelta)
 
 	__super::Update(fTimeDelta);
 
+	if (m_isSkipNextBlend)
+	{
+		const wchar_t* pPartTags[] = { TEXT("Part_Body"), TEXT("Part_Head"), TEXT("Part_Arm"), TEXT("Part_Leg") };
+		for (const auto* pPartTag : pPartTags)
+		{
+			auto pModel = static_pointer_cast<CModel>(CGameInstance::Get().Get_Component(
+				ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Player"), pPartTag, TEXT("Com_Model"), 0));
+
+			if (pModel)
+				pModel->Skip_Blend();
+		}
+
+		m_isSkipNextBlend = false;
+	}
+
+	if (const PLAYER_ATTACK* pAtk = Find_PlayerAttack(static_cast<PLAYER_STATE>(m_iState)))
+	{
+		auto pArmModel = static_pointer_cast<CModel>(CGameInstance::Get().Get_Component(
+			ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Player"), TEXT("Part_Arm"), TEXT("Com_Model"), 0));
+
+		f32_t fProgress = pArmModel->Get_CurrentAnimProgress();
+
+		if (!m_bAttackHasHit && fProgress >= pAtk->fHitStart && fProgress <= pAtk->fHitEnd)
+		{
+			auto pWeaponCollider = static_pointer_cast<CCollider>(CGameInstance::Get().Get_Component(
+				ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Player"), TEXT("Part_Weapon"), TEXT("Com_Collider_Sphere"), 0));
+
+			CGameInstance::Get().Add_HitBox(pWeaponCollider, this, pAtk->fDamage * m_fAtk,
+				[this]() { m_bAttackHasHit = true; });
+		}
+	}
+
 	if (ETOUI(PLAYER_STATE::FREEFALL) == m_iState)
 		Update_Freefall(fTimeDelta);
+	else if (Is_Ladder_State(static_cast<PLAYER_STATE>(m_iState)))
+		Update_Ladder(fTimeDelta);
 	else
 		Update_Walk(fTimeDelta);
-
+	
 	m_pColliderCom->Update(XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()));
+
+	CGameInstance::Get().Add_HurtBox(m_pColliderCom, this,
+		[this](f32_t fDamage, void*) { Take_Damage(fDamage); });
+}
+
+void CPlayer::Take_Damage(f32_t fDamage)
+{
+	m_fHP = max(0.f, m_fHP - fDamage);
+
+#ifdef _DEBUG
+	wchar_t buf[128];
+	swprintf_s(buf, L"[PLAYER] HIT | DAMAGE=%.1f | HP=%.1f\n", fDamage, m_fHP);
+	OutputDebugStringW(buf);
+#endif
 }
 
 void CPlayer::Update_State(f32_t fTimeDelta)
@@ -123,7 +227,12 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 	bool_t	isRPressed = isRDown && false == m_isPrevRDown;
 	m_isPrevRDown = isRDown;
 
+	bool_t	isEDown = 0 != (CGameInstance::Get().Get_DIKeyState(DIK_E) & 0x80);
+	bool_t	isEPressed = isEDown && false == m_isPrevEDown;
+	m_isPrevEDown = isEDown;
+
 	constexpr f32_t	fSpaceTapThreshold = 0.2f; /* 이보다 짧게 누르면 탭(구르기), 길게 누르고 있으면 홀드(달리기) */
+	constexpr f32_t	fRunRollGraceDuration = 0.25f; /* 달리다 롤을 넣으려고 스페이스를 뗐다 다시 누르는 그 텀 동안 "방금 달리고 있었음"을 기억해두는 시간 */
 	bool_t	isSpaceDown = 0 != (CGameInstance::Get().Get_DIKeyState(DIK_SPACE) & 0x80);
 	bool_t	isSpaceReleased = false == isSpaceDown && m_isPrevSpaceDown;
 	bool_t	isSpaceTap = isSpaceReleased && m_fSpaceHeldTime < fSpaceTapThreshold;
@@ -131,6 +240,7 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 
 	m_fSpaceHeldTime = isSpaceDown ? (m_fSpaceHeldTime + fTimeDelta) : 0.f;
 	m_isPrevSpaceDown = isSpaceDown;
+	m_fRunRollGrace = max(0.f, m_fRunRollGrace - fTimeDelta);
 
 	bool_t	isMustFinish = false == Is_Loop_State(static_cast<PLAYER_STATE>(m_iState)) && false == Is_Interruptible_State(static_cast<PLAYER_STATE>(m_iState));
 	f32_t	fAnimProgress = pLeg->Get_Animation_Progress();
@@ -162,13 +272,112 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 
 	bool_t bHasMovInput = XMVectorGetX(XMVector3LengthSq(vInputDir)) > 0.001f;
 
-	if (ETOUI(PLAYER_STATE::FREEFALL) == m_iState)
+	if (Is_Ladder_State(static_cast<PLAYER_STATE>(m_iState)))
+	{
+		uint32_t iStateBeforeTransition = m_iState;
+
+		bool_t isDownHeld = 0 != (CGameInstance::Get().Get_DIKeyState(DIK_S) & 0x80);
+		bool_t isUpHeld   = 0 != (CGameInstance::Get().Get_DIKeyState(DIK_W) & 0x80);
+		bool_t isIdleState = (ETOUI(PLAYER_STATE::LADDER_IDLE_1) == m_iState) || (ETOUI(PLAYER_STATE::LADDER_IDLE_2) == m_iState);
+		bool_t isAscendStep = (ETOUI(PLAYER_STATE::LADDER_UP_1) == m_iState) || (ETOUI(PLAYER_STATE::LADDER_UP_2) == m_iState);
+
+		/* 사다리 자체가 알고 있는 꼭대기 높이에 발이 닿으면 종료 애니메이션으로 전환 */
+		constexpr f32_t fLadderTopReachThreshold = 0.2f;
+		bool_t isNearTop = isAscendStep && m_pCurrentLadder
+			&& XMVectorGetY(m_pTransformCom->Get_State(STATE::POSITION)) >= XMVectorGetY(m_pCurrentLadder->Get_TopPosition()) - fLadderTopReachThreshold;
+
+		if (isNearTop)
+		{
+			m_iState = (ETOUI(PLAYER_STATE::LADDER_UP_1) == m_iState)
+				? ETOUI(PLAYER_STATE::LADDER_UP_END_1) : ETOUI(PLAYER_STATE::LADDER_UP_END_2);
+		}
+		else if (isIdleState && isDownHeld)
+		{
+			m_iState = (ETOUI(PLAYER_STATE::LADDER_IDLE_1) == m_iState)
+				? ETOUI(PLAYER_STATE::LADDER_DOWN_1) : ETOUI(PLAYER_STATE::LADDER_DOWN_2);
+		}
+		else if (isIdleState && isUpHeld)
+		{
+			m_iState = (ETOUI(PLAYER_STATE::LADDER_IDLE_1) == m_iState)
+				? ETOUI(PLAYER_STATE::LADDER_UP_1) : ETOUI(PLAYER_STATE::LADDER_UP_2);
+		}
+		else if (false == isStillPlaying)
+		{
+			switch (static_cast<PLAYER_STATE>(m_iState))
+			{
+			case PLAYER_STATE::LADDER_DOWN_START:
+				m_iState = isDownHeld ? ETOUI(PLAYER_STATE::LADDER_DOWN_1) : ETOUI(PLAYER_STATE::LADDER_IDLE_1);
+				break;
+
+			case PLAYER_STATE::LADDER_DOWN_1:
+				m_iState = isDownHeld ? ETOUI(PLAYER_STATE::LADDER_DOWN_2) : ETOUI(PLAYER_STATE::LADDER_IDLE_2);
+				break;
+
+			case PLAYER_STATE::LADDER_DOWN_2:
+				m_iState = isDownHeld ? ETOUI(PLAYER_STATE::LADDER_DOWN_1) : ETOUI(PLAYER_STATE::LADDER_IDLE_1);
+				break;
+
+			case PLAYER_STATE::LADDER_UP_1:
+				m_iState = isUpHeld ? ETOUI(PLAYER_STATE::LADDER_UP_2) : ETOUI(PLAYER_STATE::LADDER_IDLE_2);
+				break;
+
+			case PLAYER_STATE::LADDER_UP_2:
+				m_iState = isUpHeld ? ETOUI(PLAYER_STATE::LADDER_UP_1) : ETOUI(PLAYER_STATE::LADDER_IDLE_1);
+				break;
+
+			case PLAYER_STATE::LADDER_UP_END_1:
+			case PLAYER_STATE::LADDER_UP_END_2:
+				m_iState = ETOUI(PLAYER_STATE::IDLE);
+				m_pCurrentLadder = nullptr;
+				break;
+			}
+		}
+
+		if (iStateBeforeTransition != m_iState)
+		{
+			m_isSkipNextBlend = true;
+
+			/* 클립이 실제로 바뀌는 경계에서만 이동 기준 벡터를 현재(회전 반영된) 방향으로 재동기화.
+			   LADDER_DOWN_START 재생 "도중"에는 절대 건드리지 않음 — 그 클립 자체는 고정된
+			   진입 시점 기준으로 똑바로 전진하며 도는 것으로 authoring되어 있어서, 도중에 기준을
+			   같이 돌리면 궤적이 호를 그리며 틀어짐(확인됨) */
+			XMStoreFloat4(&m_vLadderRefLook,  m_pTransformCom->Get_State(STATE::LOOK));
+			XMStoreFloat4(&m_vLadderRefRight, m_pTransformCom->Get_State(STATE::RIGHT));
+		}
+	}
+	else if (ETOUI(PLAYER_STATE::FREEFALL) == m_iState)
 	{
 		/* 낙하 중에는 입력으로 상태 전환 금지 — 착지는 Update_Freefall에서만 처리 */
+	}
+	else if (auto pLadder = (isEPressed && ETOUI(PLAYER_STATE::IDLE) == m_iState)
+		? Find_Nearby_Ladder(m_pTransformCom->Get_State(STATE::POSITION)) : nullptr)
+	{
+		constexpr f32_t fLadderMountOffset = -0.275f;
+		constexpr f32_t fLadderHeightOffset = 1.25f;
+
+		auto pLadderTransform = pLadder->Get_Transform();
+		vector_t vLadderLook  = pLadderTransform->Get_State(STATE::LOOK);
+		vector_t vLadderRight = pLadderTransform->Get_State(STATE::RIGHT);
+
+		/* 루트모션 해석 기준은 사다리의 원래(반전 전) 방향으로 고정 — 아래서 LOOK/RIGHT를 시각적으로 반전해도 이동 방향 계산엔 영향 없게 */
+		XMStoreFloat4(&m_vLadderRefLook,  vLadderLook);
+		XMStoreFloat4(&m_vLadderRefRight, vLadderRight);
+
+		vector_t vLadderPos = pLadderTransform->Get_State(STATE::POSITION) + vLadderLook * fLadderMountOffset;
+
+		m_pTransformCom->Set_State(STATE::POSITION, XMVectorSetY(vLadderPos, XMVectorGetY(pLadder->Get_TopPosition()) + fLadderHeightOffset));
+
+		m_pTransformCom->Set_State(STATE::LOOK,  vLadderLook);
+		m_pTransformCom->Set_State(STATE::RIGHT, vLadderRight);
+
+		m_pCurrentLadder = pLadder;
+
+		m_iState = ETOUI(PLAYER_STATE::LADDER_DOWN_START);
 	}
 	else if (isLBPressed && false == isCancelLocked)
 	{
 		m_iState = (ETOUI(PLAYER_STATE::ATTACK_1) == m_iState) ? ETOUI(PLAYER_STATE::ATTACK_2) : ETOUI(PLAYER_STATE::ATTACK_1);
+		m_bAttackHasHit = false;
 	}
 	else if (isShiftPressed && ETOUI(PLAYER_STATE::SHIELD_UP) == m_iState)
 	{
@@ -178,7 +387,11 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 	{
 		m_iState = ETOUI(PLAYER_STATE::BACKSTEP);
 	}
-	else if (isSpaceTap && (ETOUI(PLAYER_STATE::WALK_FORWARD) == m_iState || ETOUI(PLAYER_STATE::JOG_FORWARD) == m_iState || ETOUI(PLAYER_STATE::RUN_FORWARD) == m_iState))
+	else if (isSpaceTap && 0.f < m_fRunRollGrace)
+	{
+		m_iState = ETOUI(PLAYER_STATE::JUMP_ROLL);
+	}
+	else if (isSpaceTap && (ETOUI(PLAYER_STATE::WALK_FORWARD) == m_iState || ETOUI(PLAYER_STATE::JOG_FORWARD) == m_iState))
 	{
 		m_iState = ETOUI(PLAYER_STATE::ROLL_FORWARD);
 	}
@@ -208,6 +421,9 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 		m_pTransformCom->Set_State(STATE::RIGHT, XMVector3Normalize(XMVector3TransformNormal(m_pTransformCom->Get_State(STATE::RIGHT), matSteer)));
 
 		m_iState = isSpaceHeldLong ? ETOUI(PLAYER_STATE::RUN_FORWARD) : ETOUI(PLAYER_STATE::JOG_FORWARD);
+
+		if (isSpaceHeldLong)
+			m_fRunRollGrace = fRunRollGraceDuration;
 	}
 	else if (isStillPlaying)
 	{
@@ -215,6 +431,10 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 	else if (false == Is_Loop_State(static_cast<PLAYER_STATE>(m_iState)))
 	{
 		m_iState = ETOUI(Get_NextState(static_cast<PLAYER_STATE>(m_iState)));
+	}
+	else if (ETOUI(PLAYER_STATE::RUN_FORWARD) == m_iState)
+	{
+		m_iState = ETOUI(PLAYER_STATE::RUN_STOP);
 	}
 	else
 	{
@@ -326,7 +546,7 @@ void CPlayer::Update_Walk(f32_t fTimeDelta)
 				return true;
 		}
 
-		return CGameInstance::Get().Check_Collision(m_pTransformCom, vPos + vDelta, m_pColliderCom->Get_HorizontalRadius());
+		return CGameInstance::Get().Check_Collision(m_pTransformCom, vPos + vDelta, m_pColliderCom->Get_HorizontalRadius(), m_pColliderCom->Get_VerticalHalfHeight());
 	};
 
 	/* 완전히 막히면 그냥 멈추지 않고, 막히지 않은 축 성분만 살려서 미끄러지듯 이동 */
@@ -387,6 +607,24 @@ void CPlayer::Update_Walk(f32_t fTimeDelta)
 		fFarDist);
 	OutputDebugStringW(buf);
 #endif
+}
+
+void CPlayer::Update_Ladder(f32_t fTimeDelta)
+{
+	auto	pLeg = static_cast<CLeg_Player*>(Find_PartObject(TEXT("Part_Leg")));
+
+	matrix_t matRotDelta = XMMatrixRotationQuaternion(pLeg->Get_RootMotionRotationDelta());
+	m_pTransformCom->Set_State(STATE::LOOK,  XMVector3Normalize(XMVector3TransformNormal(m_pTransformCom->Get_State(STATE::LOOK),  matRotDelta)));
+	m_pTransformCom->Set_State(STATE::RIGHT, XMVector3Normalize(XMVector3TransformNormal(m_pTransformCom->Get_State(STATE::RIGHT), matRotDelta)));
+
+	matrix_t matRootMotionRef = XMMatrixIdentity();
+	matRootMotionRef.r[ETOUI(STATE::RIGHT)] = XMLoadFloat4(&m_vLadderRefRight);
+	matRootMotionRef.r[ETOUI(STATE::UP)]    = XMVectorSet(0.f, 1.f, 0.f, 0.f);
+	matRootMotionRef.r[ETOUI(STATE::LOOK)]  = XMLoadFloat4(&m_vLadderRefLook);
+
+	vector_t vWorldRootMotionDelta = XMVector3TransformNormal(pLeg->Get_RootMotionDelta(), matRootMotionRef);
+	vector_t vPos = m_pTransformCom->Get_State(STATE::POSITION);
+	m_pTransformCom->Set_State(STATE::POSITION, vPos + vWorldRootMotionDelta);
 }
 
 #ifdef _DEBUG
@@ -495,6 +733,27 @@ CPlayer::PLAYER_STATE CPlayer::Get_NextState(PLAYER_STATE eState)
 f32_t CPlayer::Get_CancelThreshold(PLAYER_STATE eState)
 {
 	return Get_PlayerStateData(eState).fCancelThreshold;
+}
+
+bool_t CPlayer::Is_Ladder_State(PLAYER_STATE eState)
+{
+	switch (eState)
+	{
+	case PLAYER_STATE::LADDER_DOWN_START:
+	case PLAYER_STATE::LADDER_DOWN_1:
+	case PLAYER_STATE::LADDER_DOWN_2:
+	case PLAYER_STATE::LADDER_IDLE_1:
+	case PLAYER_STATE::LADDER_IDLE_2:
+	case PLAYER_STATE::LADDER_UP_1:
+	case PLAYER_STATE::LADDER_UP_2:
+	case PLAYER_STATE::LADDER_DOWN_END:
+	case PLAYER_STATE::LADDER_UP_END_1:
+	case PLAYER_STATE::LADDER_UP_END_2:
+		return true;
+
+	default:
+		return false;
+	}
 }
 
 HRESULT CPlayer::Ready_Components()
