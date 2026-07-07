@@ -94,16 +94,17 @@ void CModel::Set_Animation(uint32_t iAnimIndex, bool_t isLoop)
 		m_isBlending    = true;
 		m_fBlendElapsed = 0.f;
 
-		m_vPrevRootTranslation = {};
 		m_Animations[iAnimIndex]->Reset();
 
-		/* 새 애니메이션 0프레임의 루트본 회전을 기준값으로 미리 캐시 — 리그마다 바인드 회전이 identity가 아닐 수 있어서
-		   그냥 identity로 리셋하면 전환 즉시 그 바인드 오프셋만큼 허상 델타가 생김 */
+		/* 새 애니메이션 0프레임의 루트본 회전/이동을 기준값으로 미리 캐시 — 리그마다 바인드 회전/위치가 identity/원점이 아닐 수 있어서
+		   그냥 identity/0으로 리셋하면 전환 즉시 그 바인드 오프셋만큼 허상 델타가 생김 (회전은 이미 이렇게 처리돼있었는데 이동만 누락돼있었음) */
 		m_Animations[iAnimIndex]->Update_TransformationMatrix(0.f, m_Bones, isLoop);
 
 		vector_t vClipBaseRotation = m_Bones[m_iRootBoneIndex]->Get_Rotation();
 		XMStoreFloat4(&m_vPrevRootRotation, vClipBaseRotation);
 		XMStoreFloat4(&m_vClipBaseRotation, vClipBaseRotation);
+
+		XMStoreFloat4(&m_vPrevRootTranslation, m_Bones[m_iRootBoneIndex]->Get_Translation());
 	}
 
 	m_isAnimLoop        = isLoop;
