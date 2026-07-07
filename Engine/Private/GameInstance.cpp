@@ -211,12 +211,12 @@ bool_t CGameInstance::Check_Collision(const shared_ptr<CTransform>& pSelfTransfo
 	return m_pCollision_Manager->Check_Collision(pSelfTransformCom, vProposedPos, fSelfRadius, fSelfHalfHeight);
 }
 
-void CGameInstance::Add_HitBox(shared_ptr<CCollider> pCollider, void* pOwner, f32_t fDamage, function<void()> OnLanded)
+void CGameInstance::Add_HitBox(shared_ptr<CCollider> pCollider, CGameObject* pOwner, f32_t fDamage, function<void(CGameObject*)> OnLanded)
 {
 	m_pHit_Manager->Add_HitBox(pCollider, pOwner, fDamage, OnLanded);
 }
 
-void CGameInstance::Add_HurtBox(shared_ptr<CCollider> pCollider, void* pOwner, function<void(f32_t, void*)> OnHit)
+void CGameInstance::Add_HurtBox(shared_ptr<CCollider> pCollider, CGameObject* pOwner, function<void(f32_t, CGameObject*, float3_t)> OnHit)
 {
 	m_pHit_Manager->Add_HurtBox(pCollider, pOwner, OnHit);
 }

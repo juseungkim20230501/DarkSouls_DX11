@@ -65,8 +65,8 @@ public: /* For. Collision_Manager */
 	bool_t Check_Collision(const shared_ptr<class CTransform>& pSelfTransformCom, fvector_t vProposedPos, f32_t fSelfRadius, f32_t fSelfHalfHeight);
 
 public: /* For. Hit_Manager */
-	void   Add_HitBox(shared_ptr<class CCollider> pCollider, void* pOwner, f32_t fDamage, function<void()> OnLanded = nullptr);
-	void   Add_HurtBox(shared_ptr<class CCollider> pCollider, void* pOwner, function<void(f32_t fDamage, void* pAttacker)> OnHit);
+	void   Add_HitBox(shared_ptr<class CCollider> pCollider, class CGameObject* pOwner, f32_t fDamage, function<void(class CGameObject* pTarget)> OnLanded = nullptr);
+	void   Add_HurtBox(shared_ptr<class CCollider> pCollider, class CGameObject* pOwner, function<void(f32_t fDamage, class CGameObject* pAttacker, float3_t vHitPos)> OnHit);
 
 public: /* For. PipeLine */
 	void Set_Transform(D3DTS eType, fmatrix_t TransformMatrix);

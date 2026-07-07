@@ -75,6 +75,11 @@ f32_t CCollider::Get_VerticalHalfHeight() const
 	return m_pBounding->Get_VerticalHalfHeight();
 }
 
+float3_t CCollider::Get_Position() const
+{
+	return m_pBounding->Get_Position();
+}
+
 #ifdef _DEBUG
 HRESULT CCollider::Render()
 {

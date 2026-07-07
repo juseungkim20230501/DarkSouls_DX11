@@ -108,6 +108,11 @@ f32_t CBounding_AABB::Get_VerticalHalfHeight() const
 	return m_pDesc->Extents.y;
 }
 
+float3_t CBounding_AABB::Get_Position() const
+{
+	return m_pDesc->Center;
+}
+
 shared_ptr<CBounding_AABB> CBounding_AABB::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, const CBounding::BOUNDING_DESC* pArg)
 {
 	auto pInstance = shared_ptr<CBounding_AABB>(new CBounding_AABB(pDevice, pContext));

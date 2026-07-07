@@ -9,7 +9,7 @@ CHit_Manager::~CHit_Manager()
 {
 }
 
-void CHit_Manager::Add_HitBox(shared_ptr<CCollider> pCollider, void* pOwner, f32_t fDamage, function<void()> OnLanded)
+void CHit_Manager::Add_HitBox(shared_ptr<CCollider> pCollider, CGameObject* pOwner, f32_t fDamage, function<void(CGameObject*)> OnLanded)
 {
 	if (!pCollider)
 		return;
@@ -17,7 +17,7 @@ void CHit_Manager::Add_HitBox(shared_ptr<CCollider> pCollider, void* pOwner, f32
 	m_HitBoxes.push_back({ pCollider, pOwner, fDamage, OnLanded });
 }
 
-void CHit_Manager::Add_HurtBox(shared_ptr<CCollider> pCollider, void* pOwner, function<void(f32_t, void*)> OnHit)
+void CHit_Manager::Add_HurtBox(shared_ptr<CCollider> pCollider, CGameObject* pOwner, function<void(f32_t, CGameObject*, float3_t)> OnHit)
 {
 	if (!pCollider)
 		return;
@@ -38,10 +38,10 @@ void CHit_Manager::Check_Hits()
 				continue;
 
 			if (HurtBox.OnHit)
-				HurtBox.OnHit(HitBox.fDamage, HitBox.pOwner);
+				HurtBox.OnHit(HitBox.fDamage, HitBox.pOwner, HitBox.pCollider->Get_Position());
 
 			if (HitBox.OnLanded)
-				HitBox.OnLanded();
+				HitBox.OnLanded(HurtBox.pOwner);
 
 			break;
 		}

@@ -27,6 +27,7 @@ public:
 	virtual bool_t Intersect(COLLIDER eTargetType, shared_ptr<CBounding> pTargetBounding) override;
 	virtual f32_t Get_HorizontalRadius() const override;
 	virtual f32_t Get_VerticalHalfHeight() const override;
+	virtual float3_t Get_Position() const override;
 
 #ifdef _DEBUG
 public:

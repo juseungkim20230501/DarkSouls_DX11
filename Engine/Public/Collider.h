@@ -24,6 +24,7 @@ public:
 	bool_t Intersect(shared_ptr<CCollider> pTargetCollider);
 	f32_t Get_HorizontalRadius() const;
 	f32_t Get_VerticalHalfHeight() const;
+	float3_t Get_Position() const;
 
 #ifdef _DEBUG
 public:
