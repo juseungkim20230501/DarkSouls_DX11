@@ -77,6 +77,22 @@ private:
 	bool_t   m_bHasHit     = { false };
 };
 
+class CState_LandingHit final : public IBossState
+{
+public:
+	void Enter(CAsylum_Demon& boss) override;
+	void Update(CAsylum_Demon& boss, f32_t fTimeDelta) override;
+	void Exit(CAsylum_Demon& boss) override {}
+};
+
+class CState_LookUp final : public IBossState
+{
+public:
+	void Enter(CAsylum_Demon& boss) override;
+	void Update(CAsylum_Demon& boss, f32_t fTimeDelta) override;
+	void Exit(CAsylum_Demon& boss) override {}
+};
+
 class CState_Appear final : public IBossState
 {
 public:

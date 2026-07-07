@@ -88,6 +88,7 @@ public:
 	void Set_CollisionCom(shared_ptr<CCollision> pCollision) { m_pCollisionCom = pCollision; }
 	void Set_TargetTransformCom(shared_ptr<CTransform> pTransform) { m_pTargetTransformCom = pTransform; }
 	void Take_Damage(f32_t fDamage);
+	float3_t Get_HeadPosition() const;
 
 public:
 	virtual HRESULT Initialize_Prototype() override;
@@ -114,6 +115,8 @@ private:
 	friend class CState_Reposition;
 	friend class CState_Attack;
 	friend class CState_Appear;
+	friend class CState_LandingHit;
+	friend class CState_LookUp;
 
 private:
 	bool_t m_isMeeting      = { false };

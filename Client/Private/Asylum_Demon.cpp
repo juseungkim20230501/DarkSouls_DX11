@@ -1,6 +1,7 @@
 #include "Asylum_Demon_States.h"
 
 #include "GameInstance.h"
+#include "Player.h"
 
 CAsylum_Demon::CAsylum_Demon(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CGameObject{ pDevice, pContext }
@@ -65,7 +66,8 @@ HRESULT CAsylum_Demon::Initialize(void* pArg)
 
 	Compute_AppearFallY();
 
-	m_pCurrentState = make_unique<CState_Idle>();
+	//m_pCurrentState = make_unique<CState_Idle>();
+	m_pCurrentState = make_unique<CState_LookUp>();
 	m_pCurrentState->Enter(*this);
 
 	return S_OK;
@@ -94,8 +96,20 @@ void CAsylum_Demon::Update(f32_t fTimeDelta)
 
 	Update_Collider();
 
-	CGameInstance::Get().Add_HurtBox(m_pBodyColliderCom, this,
-		[this](f32_t fDamage, void*) { Take_Damage(fDamage); });
+	auto OnHit = [this](f32_t fDamage, CGameObject* pAttacker, float3_t)
+	{
+		Take_Damage(fDamage);
+
+		auto pPlayer = dynamic_cast<CPlayer*>(pAttacker);
+		if (pPlayer && pPlayer->Is_FallAttacking())
+		{
+			m_isMeeting = true;
+			Change_State(make_unique<CState_LandingHit>());
+		}
+	};
+
+	CGameInstance::Get().Add_HurtBox(m_pBodyColliderCom, this, OnHit);
+	CGameInstance::Get().Add_HurtBox(m_pHeadColliderCom, this, OnHit);
 }
 
 void CAsylum_Demon::Take_Damage(f32_t fDamage)
@@ -107,6 +121,11 @@ void CAsylum_Demon::Take_Damage(f32_t fDamage)
 	swprintf_s(buf, L"[BOSS] 피격 | 데미지=%.1f | 남은 HP=%.1f\n", fDamage, m_fHP);
 	OutputDebugStringW(buf);
 #endif
+}
+
+float3_t CAsylum_Demon::Get_HeadPosition() const
+{
+	return m_pHeadColliderCom->Get_Position();
 }
 
 void CAsylum_Demon::Change_State(unique_ptr<IBossState> pNewState)
@@ -121,7 +140,7 @@ void CAsylum_Demon::Update_Ground(f32_t fTimeDelta)
 {
 	constexpr f32_t fStepHeight = 0.5f;
 	constexpr f32_t fGroundSnapSpeed = 12.f;
-	constexpr f32_t fHardSnapDistance = 0.2f;	/* 이보다 크게 차이나면(실제 지형 변화) 즉시 스냅 — 보간만 쓰면 못 따라잡아 레이캐스트 탐지범위 밖으로 나가 지면을 영영 놓칠 수 있음. 이보다 작은 차이(레이캐스트 노이즈)만 보간해서 덜컹거림 제거 */
+	constexpr f32_t fHardSnapDistance = 0.2f;
 
 	vector_t vPos = m_pTransformCom->Get_State(STATE::POSITION);
 	vector_t vGroundCheckOrigin = vPos + XMVectorSet(0.f, fStepHeight, 0.f, 0.f);
@@ -144,8 +163,8 @@ void CAsylum_Demon::Update_Ground(f32_t fTimeDelta)
 bool_t CAsylum_Demon::Check_Wall(fvector_t vMoveDir, f32_t fMoveDistance)
 {
 	constexpr f32_t fWallCheckHeightLow  = 0.5f;
-	constexpr f32_t fWallCheckHeightHigh = 3.5f;	/* 보스 몸통 콜라이더(Com_Body_Collider_OBB) 높이 3보다 높게 — 진짜 벽과 단차 구분 */
-	constexpr f32_t fWallStopMargin      = 1.5f;	/* 몸통 콜라이더 절반 폭(vSize.x/2 = 1.5)만큼 여유 확보 */
+	constexpr f32_t fWallCheckHeightHigh = 3.5f;
+	constexpr f32_t fWallStopMargin      = 1.5f;
 	constexpr f32_t fHalfBodyWidth       = 1.5f;
 
 	vector_t vPos = m_pTransformCom->Get_State(STATE::POSITION);
@@ -184,7 +203,7 @@ void CAsylum_Demon::Move_WithCollision(fvector_t vWorldDelta)
 		 CGameInstance::Get().Check_Collision(m_pTransformCom, vProposedPos, m_pBodyColliderCom->Get_HorizontalRadius(), m_pBodyColliderCom->Get_VerticalHalfHeight()));
 
 	vector_t vFinalDelta = bBlocked
-		? XMVectorSetY(XMVectorZero(), XMVectorGetY(vWorldDelta))	/* 수평 이동만 막고 Y(착지 보정 등)는 유지 */
+		? XMVectorSetY(XMVectorZero(), XMVectorGetY(vWorldDelta))
 		: vWorldDelta;
 
 	m_pTransformCom->Set_State(STATE::POSITION, vCurPos + vFinalDelta);

@@ -349,7 +349,7 @@ void CState_Attack::Update(CAsylum_Demon& boss, f32_t fTimeDelta)
 	if (!m_bHasHit && bInHitWindow)
 	{
 		CGameInstance::Get().Add_HitBox(boss.m_pAttackColliderCom, &boss, fBoss_AttackDamage,
-			[this]() { m_bHasHit = true; });
+			[this](CGameObject*) { m_bHasHit = true; });
 	}
 
 	vector_t vWorldDelta = XMVector3TransformNormal(vRootMotionDelta, XMLoadFloat4x4(boss.m_pTransformCom->Get_WorldMatrixPtr()));
@@ -362,6 +362,48 @@ void CState_Attack::Update(CAsylum_Demon& boss, f32_t fTimeDelta)
 		boss.Change_State(make_unique<CState_Idle>());
 		return;
 	}
+}
+
+// ─── LandingHit ──────────────────────────────────────────────────────────────
+
+void CState_LandingHit::Enter(CAsylum_Demon& boss)
+{
+	boss.m_pModelCom->Set_Animation(ETOUI(STATE_ENUM::LANDING_ATTACK_HIT), false);
+}
+
+void CState_LandingHit::Update(CAsylum_Demon& boss, f32_t fTimeDelta)
+{
+	vector_t vRootMotionDelta{};
+	bool_t bFinished = boss.m_pModelCom->Play_Animation(fTimeDelta, &vRootMotionDelta);
+
+	vector_t vWorldDelta = XMVector3TransformNormal(vRootMotionDelta, XMLoadFloat4x4(boss.m_pTransformCom->Get_WorldMatrixPtr()));
+	boss.Move_WithCollision(vWorldDelta);
+	boss.Update_Ground(fTimeDelta);
+
+	if (bFinished)
+	{
+		boss.Change_State(make_unique<CState_Idle>());
+		return;
+	}
+}
+
+// ─── LookUpIdle ──────────────────────────────────────────────────────────────
+
+void CState_LookUp::Enter(CAsylum_Demon& boss)
+{
+	boss.m_pTransformCom->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), 0.f);
+	boss.m_pTransformCom->Set_State(STATE::POSITION,
+		XMVectorSet(-3.5f, -2.f, 28.5f, 1.f));
+
+	boss.m_pModelCom->Set_Animation(ETOUI(STATE_ENUM::LOOK_UP), false);
+}
+
+void CState_LookUp::Update(CAsylum_Demon& boss, f32_t fTimeDelta)
+{
+	bool_t bFinished = boss.m_pModelCom->Play_Animation(fTimeDelta);
+
+	if (bFinished)
+		boss.m_pModelCom->Set_Animation(ETOUI(STATE_ENUM::LOOK_UP_IDLE), true);
 }
 
 // ─── Appear ──────────────────────────────────────────────────────────────────
@@ -380,8 +422,6 @@ void CState_Appear::Enter(CAsylum_Demon& boss)
 		? fStartY - fHitDistance
 		: fStartY;
 
-	/* 클립에 박힌 낙하거리(root motion Y 총합)는 CAsylum_Demon::Initialize에서 미리 계산해둔 boss.m_fAppearFallY를 사용.
-	   실제 낙하거리 대비 비율로 Y만 스케일링해서 점프/낙하/착지/가다듬기 구간의 타이밍과 모양은 그대로 유지한다. */
 	m_fFallScale = (0.001f < fabsf(boss.m_fAppearFallY)) ? (fGroundY - fStartY) / boss.m_fAppearFallY : 1.f;
 }
 
