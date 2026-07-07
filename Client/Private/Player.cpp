@@ -9,6 +9,7 @@
 #include "Shield.h"
 #include "Ladder.h"
 #include "Bonfire.h"
+#include "Asylum_Demon.h"
 
 namespace
 {
@@ -38,6 +39,13 @@ namespace
 		{ CPlayer::PLAYER_STATE::LAND_LOW,        { false, false, 1.f,  CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::LAND_MID,        { false, false, 1.f,  CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::LAND_HIGH,       { false, false, 1.f,  CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::FALL_ATTACK_READY, { false, false, 1.f, CPlayer::PLAYER_STATE::FALL_ATTACK } },
+		{ CPlayer::PLAYER_STATE::FALL_ATTACK,       { false, false, 0.1f, CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::FALL_ATTACK_LANDING, { false, false, 1.f, CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::HIT_KNOCKBACK_FRONT, { false, false, 1.f, CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::HIT_KNOCKBACK_BACK,  { false, false, 1.f, CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::HIT_KNOCKBACK_LEFT,  { false, false, 1.f, CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::HIT_KNOCKBACK_RIGHT, { false, false, 1.f, CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::POTION_HOLD,     { false, false, 1.f,   CPlayer::PLAYER_STATE::POTION_DRINK } },
 		{ CPlayer::PLAYER_STATE::POTION_DRINK,    { false, false, 1.f,   CPlayer::PLAYER_STATE::POTION_PUT_AWAY } },
 		{ CPlayer::PLAYER_STATE::POTION_PUT_AWAY, { false, false, 1.f,   CPlayer::PLAYER_STATE::IDLE } },
@@ -83,6 +91,8 @@ namespace
 	constexpr PLAYER_ATTACK g_PlayerAttacks[] = {
 		{ CPlayer::PLAYER_STATE::ATTACK_1, 0.1f, 0.3f, 1.f },
 		{ CPlayer::PLAYER_STATE::ATTACK_2, 0.1f, 0.3f, 1.1f },
+		{ CPlayer::PLAYER_STATE::FALL_ATTACK, 0.1f, 1.f, 2.f }, /* 착지 전까지 마지막 프레임에서 계속 대기하므로 히트윈도우를 넓게 잡음 */
+		{ CPlayer::PLAYER_STATE::FALL_ATTACK_READY, 0.f, 1.f, 2.f }, /* READY 도중 보스를 지나쳐 버리면 FALL_ATTACK 진입 전에 판정 기회가 없음 — READY부터 판정 활성화 */
 	};
 
 	const PLAYER_ATTACK* Find_PlayerAttack(CPlayer::PLAYER_STATE eState)
@@ -100,9 +110,9 @@ namespace
 	constexpr f32_t fBonfireInteractRange = 2.f;
 
 	template <typename T>
-	shared_ptr<T> Find_Nearby(const shared_ptr<CTransform>& pSelfTransformCom, f32_t fRange)
+	shared_ptr<T> Find_Nearby(const shared_ptr<CTransform>& pSelfTransformCom, f32_t fRange, const wchar_t* pLayerTag = TEXT("Layer_Object"))
 	{
-		for (const auto& pObj : CGameInstance::Get().Get_GameObjects_in_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Object")))
+		for (const auto& pObj : CGameInstance::Get().Get_GameObjects_in_Layer(ETOUI(LEVEL::GAMEPLAY), pLayerTag))
 		{
 			auto pTarget = dynamic_pointer_cast<T>(pObj);
 			if (!pTarget)
@@ -165,6 +175,16 @@ void CPlayer::Update(f32_t fTimeDelta)
 {
 #ifdef _DEBUG
 	Update_Debug();
+
+	if (CGameInstance::Get().Get_DIKeyState(DIK_1))
+	{
+		m_vSavePos = m_pTransformCom->Get_State(STATE::POSITION);
+	}
+
+	if (CGameInstance::Get().Get_DIKeyState(DIK_2))
+	{
+		m_pTransformCom->Set_State(STATE::POSITION, m_vSavePos);
+	}
 #endif
 
 	Update_State(fTimeDelta);
@@ -195,15 +215,36 @@ void CPlayer::Update(f32_t fTimeDelta)
 
 		if (!m_bAttackHasHit && fProgress >= pAtk->fHitStart && fProgress <= pAtk->fHitEnd)
 		{
-			auto pWeaponCollider = static_pointer_cast<CCollider>(CGameInstance::Get().Get_Component(
-				ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Player"), TEXT("Part_Weapon"), TEXT("Com_Collider_Sphere"), 0));
+			bool_t isFallAttacking = ETOUI(PLAYER_STATE::FALL_ATTACK) == m_iState || ETOUI(PLAYER_STATE::FALL_ATTACK_READY) == m_iState;
 
-			CGameInstance::Get().Add_HitBox(pWeaponCollider, this, pAtk->fDamage * m_fAtk,
-				[this]() { m_bAttackHasHit = true; });
+			shared_ptr<CCollider> pHitCollider = isFallAttacking
+				? m_pFallAttackColliderCom
+				: static_pointer_cast<CCollider>(CGameInstance::Get().Get_Component(
+					ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Player"), TEXT("Part_Weapon"), TEXT("Com_Collider_Sphere"), 0));
+
+			CGameInstance::Get().Add_HitBox(pHitCollider, this, pAtk->fDamage * m_fAtk,
+				[this](CGameObject* pTarget)
+				{
+					m_bAttackHasHit = true;
+
+					if (ETOUI(PLAYER_STATE::FALL_ATTACK) == m_iState || ETOUI(PLAYER_STATE::FALL_ATTACK_READY) == m_iState)
+					{
+						if (auto pBoss = dynamic_cast<CAsylum_Demon*>(pTarget))
+						{
+							constexpr f32_t fHeadTopOffset = 0.8f;
+
+							float3_t vHeadPos = pBoss->Get_HeadPosition();
+							m_pTransformCom->Set_State(STATE::POSITION,
+								XMVectorSet(vHeadPos.x, vHeadPos.y, vHeadPos.z, 1.f));
+						}
+
+						m_iState = ETOUI(PLAYER_STATE::FALL_ATTACK_LANDING);
+					}
+				});
 		}
 	}
 
-	if (ETOUI(PLAYER_STATE::FREEFALL) == m_iState)
+	if (Is_Falling_State(static_cast<PLAYER_STATE>(m_iState)))
 		Update_Freefall(fTimeDelta);
 	else if (Is_Ladder_State(static_cast<PLAYER_STATE>(m_iState)))
 		Update_Ladder(fTimeDelta);
@@ -211,14 +252,28 @@ void CPlayer::Update(f32_t fTimeDelta)
 		Update_Walk(fTimeDelta);
 	
 	m_pColliderCom->Update(XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()));
+	m_pFallAttackColliderCom->Update(XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()));
 
 	CGameInstance::Get().Add_HurtBox(m_pColliderCom, this,
-		[this](f32_t fDamage, void*) { Take_Damage(fDamage); });
+		[this](f32_t fDamage, CGameObject* pAttacker, float3_t vHitPos) { Take_Damage(fDamage, pAttacker, vHitPos); });
 }
 
-void CPlayer::Take_Damage(f32_t fDamage)
+void CPlayer::Take_Damage(f32_t fDamage, CGameObject* pAttacker, float3_t vHitPos)
 {
 	m_fHP = max(0.f, m_fHP - fDamage);
+
+	if (dynamic_cast<CAsylum_Demon*>(pAttacker))
+	{
+		vector_t vToHit = XMVectorSetY(XMVectorSubtract(XMLoadFloat3(&vHitPos), m_pTransformCom->Get_State(STATE::POSITION)), 0.f);
+
+		f32_t fForward = XMVectorGetX(XMVector3Dot(vToHit, m_pTransformCom->Get_State(STATE::LOOK)));
+		f32_t fRight   = XMVectorGetX(XMVector3Dot(vToHit, m_pTransformCom->Get_State(STATE::RIGHT)));
+
+		if (fabsf(fForward) >= fabsf(fRight))
+			m_iState = ETOUI(0.f <= fForward ? PLAYER_STATE::HIT_KNOCKBACK_FRONT : PLAYER_STATE::HIT_KNOCKBACK_BACK);
+		else
+			m_iState = ETOUI(0.f <= fRight ? PLAYER_STATE::HIT_KNOCKBACK_LEFT : PLAYER_STATE::HIT_KNOCKBACK_RIGHT);
+	}
 
 #ifdef _DEBUG
 	wchar_t buf[128];
@@ -296,9 +351,16 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 	{
 		Update_BonfireTransitions(isStillPlaying, isEPressed, bHasMovInput);
 	}
-	else if (ETOUI(PLAYER_STATE::FREEFALL) == m_iState)
+	else if (Is_Falling_State(static_cast<PLAYER_STATE>(m_iState)))
 	{
-		/* 낙하 중에는 입력으로 상태 전환 금지 — 착지는 Update_Freefall에서만 처리 */
+		/* 낙하 중엔 이동/구르기 등 다른 입력으로 상태 전환 금지 — 착지는 Update_Freefall에서만 처리 */
+		if (ETOUI(PLAYER_STATE::FREEFALL) == m_iState && isLBPressed)
+		{
+			m_iState = ETOUI(PLAYER_STATE::FALL_ATTACK_READY);
+			m_bAttackHasHit = false;
+		}
+		else if (ETOUI(PLAYER_STATE::FALL_ATTACK_READY) == m_iState && false == isStillPlaying)
+			m_iState = ETOUI(PLAYER_STATE::FALL_ATTACK);
 	}
 	else if (auto pBonfire = (isEPressed && ETOUI(PLAYER_STATE::IDLE) == m_iState)
 		? Find_Nearby<CBonfire>(m_pTransformCom, fBonfireInteractRange) : nullptr)
@@ -574,17 +636,36 @@ void CPlayer::Update_Freefall(f32_t fTimeDelta)
 {
 	constexpr f32_t fGravity = 20.f;
 	constexpr f32_t fLandingSkin = 0.05f;
+	constexpr f32_t fWallCheckHeight = 1.f;
+	constexpr f32_t fFallHorizontalDrag = 1.5f;
 
 	m_fFallSpeed += fGravity * fTimeDelta;
 
 	vector_t vPos = m_pTransformCom->Get_State(STATE::POSITION);
+
+	vector_t vHorizontalVelocity = XMLoadFloat3(&m_vFallHorizontalVelocity) * expf(-fFallHorizontalDrag * fTimeDelta);
+	XMStoreFloat3(&m_vFallHorizontalVelocity, vHorizontalVelocity);
+	vector_t vHorizontalDelta = vHorizontalVelocity * fTimeDelta;
+
 	f32_t fStepDistance = m_fFallSpeed * fTimeDelta;
+
+	f32_t fHorizontalDist = XMVectorGetX(XMVector3Length(vHorizontalDelta));
+	if (fHorizontalDist > 0.0001f)
+	{
+		vector_t vDir = XMVector3Normalize(vHorizontalDelta);
+		f32_t fWallHitDist = {};
+		if (m_pCollisionCom->Raycast(vPos + XMVectorSet(0.f, fWallCheckHeight, 0.f, 0.f), vDir, fHorizontalDist, &fWallHitDist))
+		{
+			vHorizontalDelta = XMVectorZero();
+			m_vFallHorizontalVelocity = {};
+		}
+	}
 
 	f32_t fHitDistance = {};
 
 	if (m_pCollisionCom->Raycast(vPos, XMVectorSet(0.f, -1.f, 0.f, 0.f), fStepDistance, &fHitDistance) && fLandingSkin < fHitDistance)
 	{
-		vector_t vLandPos = vPos - XMVectorSet(0.f, fHitDistance, 0.f, 0.f);
+		vector_t vLandPos = vPos + vHorizontalDelta - XMVectorSet(0.f, fHitDistance, 0.f, 0.f);
 		m_pTransformCom->Set_State(STATE::POSITION, vLandPos);
 
 		f32_t fFallDistance = m_fFallStartHeight - XMVectorGetY(vLandPos);
@@ -593,10 +674,11 @@ void CPlayer::Update_Freefall(f32_t fTimeDelta)
 			: ETOUI(PLAYER_STATE::LAND_LOW);
 
 		m_fFallSpeed = 0.f;
+		m_vFallHorizontalVelocity = {};
 	}
 	else
 	{
-		m_pTransformCom->Set_State(STATE::POSITION, vPos - XMVectorSet(0.f, fStepDistance, 0.f, 0.f));
+		m_pTransformCom->Set_State(STATE::POSITION, vPos + vHorizontalDelta - XMVectorSet(0.f, fStepDistance, 0.f, 0.f));
 	}
 }
 
@@ -613,6 +695,13 @@ void CPlayer::Update_Walk(f32_t fTimeDelta)
 
 	vector_t vWorldRootMotionDelta = XMVector3TransformNormal(pLeg->Get_RootMotionDelta(), XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()));
 	vector_t vPos = m_pTransformCom->Get_State(STATE::POSITION);
+
+	if (ETOUI(PLAYER_STATE::FALL_ATTACK_LANDING) == m_iState)
+	{
+		m_pTransformCom->Set_State(STATE::POSITION, vPos + vWorldRootMotionDelta);
+		return;
+	}
+
 	vector_t vMoveDelta2D = XMVectorSetY(vWorldRootMotionDelta, 0.f);
 	f32_t fMoveDistance = XMVectorGetX(XMVector3Length(vMoveDelta2D));
 
@@ -642,6 +731,7 @@ void CPlayer::Update_Walk(f32_t fTimeDelta)
 			m_iState = ETOUI(PLAYER_STATE::FREEFALL);
 			m_fFallSpeed = 0.f;
 			m_fFallStartHeight = XMVectorGetY(vPos);
+			m_vFallHorizontalVelocity = {};
 #ifdef _DEBUG
 			wchar_t buf[256];
 			swprintf_s(buf, L"[FREEFALL-A] 정지 중 지면 미감지 | pos=(%.2f, %.2f, %.2f)\n",
@@ -727,6 +817,14 @@ void CPlayer::Update_Walk(f32_t fTimeDelta)
 	m_iState = ETOUI(PLAYER_STATE::FREEFALL);
 	m_fFallSpeed = 0.f;
 	m_fFallStartHeight = XMVectorGetY(vNewPos);
+
+	constexpr f32_t fMaxFallHorizontalSpeed = 5.f;
+	vector_t vLaunchVelocity = vSlideDelta / fTimeDelta;
+	f32_t fLaunchSpeed = XMVectorGetX(XMVector3Length(vLaunchVelocity));
+	if (fLaunchSpeed > fMaxFallHorizontalSpeed)
+		vLaunchVelocity = vLaunchVelocity * (fMaxFallHorizontalSpeed / fLaunchSpeed);
+
+	XMStoreFloat3(&m_vFallHorizontalVelocity, vLaunchVelocity);
 #ifdef _DEBUG
 	wchar_t buf[256];
 	swprintf_s(buf, L"[FREEFALL-B] 이동 후 절벽 감지 | prev=(%.2f, %.2f, %.2f) -> new=(%.2f, %.2f, %.2f) groundDist=%.2f\n",
@@ -783,6 +881,8 @@ HRESULT CPlayer::Render()
 	//m_pNavigationCom->Render();
 	m_pCollisionCom->Render();
 	m_pColliderCom->Render();
+	if (ETOUI(PLAYER_STATE::FALL_ATTACK) == m_iState || ETOUI(PLAYER_STATE::FALL_ATTACK_READY) == m_iState)
+		m_pFallAttackColliderCom->Render();
 #endif // _DEBUG
 
 	return S_OK;
@@ -886,6 +986,20 @@ bool_t CPlayer::Is_Ladder_State(PLAYER_STATE eState)
 	}
 }
 
+bool_t CPlayer::Is_Falling_State(PLAYER_STATE eState)
+{
+	switch (eState)
+	{
+	case PLAYER_STATE::FREEFALL:
+	case PLAYER_STATE::FALL_ATTACK_READY:
+	case PLAYER_STATE::FALL_ATTACK:
+		return true;
+
+	default:
+		return false;
+	}
+}
+
 bool_t CPlayer::Is_Bonfire_State(PLAYER_STATE eState)
 {
 	switch (eState)
@@ -920,6 +1034,15 @@ HRESULT CPlayer::Ready_Components()
 
 	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collider_OBB"),
 		TEXT("Com_Collider_OBB"), m_pColliderCom, &OBBDesc)))
+		return E_FAIL;
+
+	/* For. Com_FallAttack_Collider_Sphere */
+	CBounding_Sphere::BOUNDING_SPHERE_DESC SphereDesc{};
+	SphereDesc.vCenter = float3_t(0.f, 0.5f, 0.f);
+	SphereDesc.fRadius = 1.f;
+
+	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collider_Sphere"),
+		TEXT("Com_FallAttack_Collider_Sphere"), m_pFallAttackColliderCom, &SphereDesc)))
 		return E_FAIL;
 
 	return S_OK;

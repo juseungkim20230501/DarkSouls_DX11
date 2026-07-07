@@ -126,6 +126,7 @@ public:
 	static f32_t Get_CancelThreshold(PLAYER_STATE eState);
 	static bool_t Is_Ladder_State(PLAYER_STATE eState);
 	static bool_t Is_Bonfire_State(PLAYER_STATE eState);
+	static bool_t Is_Falling_State(PLAYER_STATE eState);
 
 private:
 	uint32_t m_iState = {};
@@ -148,13 +149,20 @@ private:
 	shared_ptr<CNavigation> m_pNavigationCom = { nullptr };
 	shared_ptr<CCollision> m_pCollisionCom = { nullptr };
 	shared_ptr<CCollider> m_pColliderCom = { nullptr };
+	shared_ptr<CCollider> m_pFallAttackColliderCom = { nullptr };
 
 	f32_t m_fFallSpeed = {};
 	f32_t m_fFallStartHeight = {};
+	float3_t m_vFallHorizontalVelocity = {};
 
 	f32_t m_fHP = { 500.f };
 	f32_t m_fAtk = { 10.f };
 	bool_t m_bAttackHasHit = { false };
+
+#ifdef _DEBUG
+	vector_t m_vSavePos = {};
+#endif // _DEBUG
+
 
 private:
 	void Update_State(f32_t fTimeDelta);
@@ -175,7 +183,8 @@ private:
 
 public:
 	void Set_CollisionCom(shared_ptr<CCollision> pCollision) { m_pCollisionCom = pCollision; }
-	void Take_Damage(f32_t fDamage);
+	void Take_Damage(f32_t fDamage, CGameObject* pAttacker, float3_t vHitPos);
+	bool_t Is_FallAttacking() const { return ETOUI(PLAYER_STATE::FALL_ATTACK) == m_iState || ETOUI(PLAYER_STATE::FALL_ATTACK_READY) == m_iState; }
 
 public:
 	static unique_ptr<CPlayer> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
