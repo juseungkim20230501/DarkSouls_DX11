@@ -49,7 +49,7 @@ void CCamera_Player::Update(f32_t fTimeDelta)
 	if (int32_t iMouseY = CGameInstance::Get().Get_DIMouseMove(DIMM::Y))
 		m_fPitch += m_fRotationPerSec * m_fMouseSensor * iMouseY * fTimeDelta;
 
-	constexpr f32_t fPitchLimitDown = XMConvertToRadians(30.f);
+	constexpr f32_t fPitchLimitDown = XMConvertToRadians(45.f);
 	constexpr f32_t fPitchLimitUp   = XMConvertToRadians(20.f);
 
 	if (m_fPitch >  fPitchLimitDown) m_fPitch =  fPitchLimitDown;

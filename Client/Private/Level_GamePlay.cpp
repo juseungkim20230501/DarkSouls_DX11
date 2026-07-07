@@ -79,7 +79,7 @@ HRESULT CLevel_GamePlay::Ready_Layer_Camera(const wstring_t& strLayerTag, const 
 	CameraDesc.vAt = float3_t(0.f, 1.f, 0.f);
 	CameraDesc.fFovY = 50.f;
 	CameraDesc.fNear = 0.1f;
-	CameraDesc.fFar = 1000.f;
+	CameraDesc.fFar = 3000.f;
 	CameraDesc.fRotationPerSec = 90.f;
 	CameraDesc.fMouseSensor = 0.1f;
 	CameraDesc.pPlayerWorldMatrix = pPlayerWorldMatrix;
