@@ -427,8 +427,10 @@ void CState_Appear::Enter(CAsylum_Demon& boss)
 
 void CState_Appear::Update(CAsylum_Demon& boss, f32_t fTimeDelta)
 {
+	constexpr f32_t fAppearSpeedMul = 1.5f;
+
 	vector_t vRootMotionDelta{};
-	bool_t bFinished = boss.m_pModelCom->Play_Animation(fTimeDelta, &vRootMotionDelta);
+	bool_t bFinished = boss.m_pModelCom->Play_Animation(fTimeDelta * fAppearSpeedMul, &vRootMotionDelta);
 
 	vector_t vWorldDelta = XMVector3TransformNormal(vRootMotionDelta, XMLoadFloat4x4(boss.m_pTransformCom->Get_WorldMatrixPtr()));
 	vector_t vScaledDelta = XMVectorSetY(vWorldDelta, XMVectorGetY(vWorldDelta) * m_fFallScale);
@@ -437,7 +439,7 @@ void CState_Appear::Update(CAsylum_Demon& boss, f32_t fTimeDelta)
 
 	if (bFinished)
 	{
-		boss.Update_Ground(fTimeDelta);	/* 부동소수점 누적오차 보정용 최종 스냅 */
+		boss.Update_Ground(fTimeDelta * fAppearSpeedMul);
 		boss.Change_State(make_unique<CState_Idle>());
 		return;
 	}
