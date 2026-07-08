@@ -2,6 +2,7 @@
 
 #include "Client_Defines.h"
 #include "GameObject.h"
+#include "Interactable.h"
 
 NS_BEGIN(Engine)
 class CShader;
@@ -10,7 +11,7 @@ NS_END
 
 NS_BEGIN(Client)
 
-class CLadder final : public CGameObject
+class CLadder final : public CGameObject, public IInteractable
 {
 public:
 	typedef struct tagLadderDesc : public CGameObject::GAMEOBJECT_DESC
@@ -40,6 +41,10 @@ public:
 	void Set_Height(f32_t fHeight) { m_fHeight = fHeight; }
 	vector_t Get_BottomPosition() const { return m_pTransformCom->Get_State(STATE::POSITION); }
 	vector_t Get_TopPosition() const { return m_pTransformCom->Get_State(STATE::POSITION) + XMVectorSet(0.f, m_fHeight, 0.f, 0.f); }
+
+public:
+	virtual f32_t Get_InteractRange() const override { return 1.5f; }
+	virtual void  Interact(CPlayer& player) override;
 
 private:
 	shared_ptr<CShader>            m_pShaderCom = { nullptr };

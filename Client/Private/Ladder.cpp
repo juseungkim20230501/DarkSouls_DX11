@@ -1,6 +1,7 @@
 #include "Ladder.h"
 
 #include "GameInstance.h"
+#include "Player.h"
 
 CLadder::CLadder(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CGameObject { pDevice, pContext }
@@ -100,6 +101,11 @@ HRESULT CLadder::Bind_ShaderResources()
 		return E_FAIL;
 
 	return S_OK;
+}
+
+void CLadder::Interact(CPlayer& player)
+{
+	player.Enter_Ladder(static_pointer_cast<CLadder>(shared_from_this()));
 }
 
 unique_ptr<CLadder> CLadder::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)

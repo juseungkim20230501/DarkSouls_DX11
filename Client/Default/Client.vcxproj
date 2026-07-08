@@ -23,6 +23,7 @@
     <ClCompile Include="..\Private\Asylum_Demon.cpp" />
     <ClCompile Include="..\Private\Asylum_Demon_States.cpp" />
     <ClCompile Include="..\Private\BackGround.cpp" />
+    <ClCompile Include="..\Private\Big_Gate.cpp" />
     <ClCompile Include="..\Private\Body_Player.cpp" />
     <ClCompile Include="..\Private\Bonfire.cpp" />
     <ClCompile Include="..\Private\Breakable_Floor.cpp" />
@@ -30,6 +31,7 @@
     <ClCompile Include="..\Private\Button.cpp" />
     <ClCompile Include="..\Private\Camera_Free.cpp" />
     <ClCompile Include="..\Private\Camera_Player.cpp" />
+    <ClCompile Include="..\Private\Cell_Gate.cpp" />
     <ClCompile Include="..\private\Head_Player.cpp" />
     <ClCompile Include="..\Private\Ladder.cpp" />
     <ClCompile Include="..\Private\Leg_Player.cpp" />
@@ -61,6 +63,7 @@
     <ClInclude Include="..\Public\Asylum_Demon.h" />
     <ClInclude Include="..\Public\Asylum_Demon_States.h" />
     <ClInclude Include="..\Public\BackGround.h" />
+    <ClInclude Include="..\Public\Big_Gate.h" />
     <ClInclude Include="..\Public\Body_Player.h" />
     <ClInclude Include="..\Public\Bonfire.h" />
     <ClInclude Include="..\Public\Breakable_Floor.h" />
@@ -68,9 +71,11 @@
     <ClInclude Include="..\Public\Button.h" />
     <ClInclude Include="..\Public\Camera_Free.h" />
     <ClInclude Include="..\Public\Camera_Player.h" />
+    <ClInclude Include="..\Public\Cell_Gate.h" />
     <ClInclude Include="..\Public\Client_Defines.h" />
     <ClInclude Include="..\Public\Client_Enum.h" />
     <ClInclude Include="..\public\Head_Player.h" />
+    <ClInclude Include="..\Public\Interactable.h" />
     <ClInclude Include="..\Public\Ladder.h" />
     <ClInclude Include="..\Public\Leg_Player.h" />
     <ClInclude Include="..\Public\Level_GamePlay.h" />

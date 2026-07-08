@@ -1,6 +1,7 @@
 #include "Bonfire.h"
 
 #include "GameInstance.h"
+#include "Player.h"
 
 CBonfire::CBonfire(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CGameObject{ pDevice, pContext }
@@ -115,6 +116,11 @@ HRESULT CBonfire::Bind_ShaderResources()
 		return E_FAIL;
 
 	return S_OK;
+}
+
+void CBonfire::Interact(CPlayer& player)
+{
+	player.Enter_Bonfire(static_pointer_cast<CBonfire>(shared_from_this()));
 }
 
 unique_ptr<CBonfire> CBonfire::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)

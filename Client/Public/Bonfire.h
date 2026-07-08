@@ -2,6 +2,7 @@
 
 #include "Client_Defines.h"
 #include "GameObject.h"
+#include "Interactable.h"
 
 NS_BEGIN(Engine)
 class CShader;
@@ -11,7 +12,7 @@ NS_END
 
 NS_BEGIN(Client)
 
-class CBonfire final : public CGameObject
+class CBonfire final : public CGameObject, public IInteractable
 {
 public:
 	typedef struct tagBonfireDesc : public CGameObject::GAMEOBJECT_DESC
@@ -38,6 +39,10 @@ public:
 public:
 	bool_t Is_Ignited() const { return m_isIgnited; }
 	void Set_Ignited(bool_t isIgnited) { m_isIgnited = isIgnited; }
+
+public:
+	virtual f32_t Get_InteractRange() const override { return 2.f; }
+	virtual void  Interact(CPlayer& player) override;
 
 private:
 	shared_ptr<CShader>            m_pShaderCom = { nullptr };

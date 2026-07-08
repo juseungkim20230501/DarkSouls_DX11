@@ -168,8 +168,6 @@ private:
 	void Update_State(f32_t fTimeDelta);
 	void Update_LadderTransitions(bool_t isStillPlaying);
 	void Update_BonfireTransitions(bool_t isStillPlaying, bool_t isEPressed, bool_t bHasMovInput);
-	void Enter_Ladder(shared_ptr<CLadder> pLadder);
-	void Enter_Bonfire(shared_ptr<CBonfire> pBonfire);
 	void Update_Freefall(f32_t fTimeDelta);
 	void Update_Walk(f32_t fTimeDelta);
 	void Update_Ladder(f32_t fTimeDelta);
@@ -185,6 +183,19 @@ public:
 	void Set_CollisionCom(shared_ptr<CCollision> pCollision) { m_pCollisionCom = pCollision; }
 	void Take_Damage(f32_t fDamage, CGameObject* pAttacker, float3_t vHitPos);
 	bool_t Is_FallAttacking() const { return ETOUI(PLAYER_STATE::FALL_ATTACK) == m_iState || ETOUI(PLAYER_STATE::FALL_ATTACK_READY) == m_iState; }
+
+	void Enter_Ladder(shared_ptr<CLadder> pLadder);
+	void Enter_Bonfire(shared_ptr<CBonfire> pBonfire);
+
+	template <typename T>
+	void Enter_Gate(shared_ptr<T> pGate, PLAYER_STATE eOpenState)
+	{
+		if (pGate->Is_Opening())
+			return;
+
+		pGate->Open();
+		m_iState = ETOUI(eOpenState);
+	}
 
 public:
 	static unique_ptr<CPlayer> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);

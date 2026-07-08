@@ -9,6 +9,7 @@
 #include "Shield.h"
 #include "Ladder.h"
 #include "Bonfire.h"
+#include "Interactable.h"
 #include "Asylum_Demon.h"
 
 namespace
@@ -65,6 +66,8 @@ namespace
 		{ CPlayer::PLAYER_STATE::BONFIRE_SIT,       { false, false, 1.f, CPlayer::PLAYER_STATE::BONFIRE_IDLE } },
 		{ CPlayer::PLAYER_STATE::BONFIRE_IDLE,      { true,  false, 1.f, CPlayer::PLAYER_STATE::BONFIRE_IDLE } },
 		{ CPlayer::PLAYER_STATE::BONFIRE_STAND,     { false, false, 1.f, CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::DOOR_OPEN_OUTWARD, { false, false, 1.f, CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::DOOR_OPEN_HEAVY, { false, false, 1.f, CPlayer::PLAYER_STATE::IDLE } },
 	};
 
 	const PLAYER_STATE_DATA& Get_PlayerStateData(CPlayer::PLAYER_STATE eState)
@@ -91,8 +94,8 @@ namespace
 	constexpr PLAYER_ATTACK g_PlayerAttacks[] = {
 		{ CPlayer::PLAYER_STATE::ATTACK_1, 0.1f, 0.3f, 1.f },
 		{ CPlayer::PLAYER_STATE::ATTACK_2, 0.1f, 0.3f, 1.1f },
-		{ CPlayer::PLAYER_STATE::FALL_ATTACK, 0.1f, 1.f, 2.f }, /* 착지 전까지 마지막 프레임에서 계속 대기하므로 히트윈도우를 넓게 잡음 */
-		{ CPlayer::PLAYER_STATE::FALL_ATTACK_READY, 0.f, 1.f, 2.f }, /* READY 도중 보스를 지나쳐 버리면 FALL_ATTACK 진입 전에 판정 기회가 없음 — READY부터 판정 활성화 */
+		{ CPlayer::PLAYER_STATE::FALL_ATTACK, 0.1f, 1.f, 2.f },
+		{ CPlayer::PLAYER_STATE::FALL_ATTACK_READY, 0.f, 1.f, 2.f },
 	};
 
 	const PLAYER_ATTACK* Find_PlayerAttack(CPlayer::PLAYER_STATE eState)
@@ -106,23 +109,32 @@ namespace
 		return nullptr;
 	}
 
-	constexpr f32_t fLadderInteractRange = 1.5f;
-	constexpr f32_t fBonfireInteractRange = 2.f;
-
 	template <typename T>
-	shared_ptr<T> Find_Nearby(const shared_ptr<CTransform>& pSelfTransformCom, f32_t fRange, const wchar_t* pLayerTag = TEXT("Layer_Object"))
+	shared_ptr<T> Find_Nearby(const shared_ptr<CTransform>& pSelfTransformCom, const tchar_t* pLayerTag = TEXT("Layer_Object"))
 	{
+		shared_ptr<T> pNearest = nullptr;
+		f32_t fNearestDist = {};
+
 		for (const auto& pObj : CGameInstance::Get().Get_GameObjects_in_Layer(ETOUI(LEVEL::GAMEPLAY), pLayerTag))
 		{
 			auto pTarget = dynamic_pointer_cast<T>(pObj);
+
 			if (!pTarget)
 				continue;
 
-			if (pSelfTransformCom->Compute_DistanceToTarget(pTarget->Get_Transform()) <= fRange)
-				return pTarget;
+			f32_t fDist = pSelfTransformCom->Compute_DistanceToTarget(pObj->Get_Transform());
+
+			if (fDist > pTarget->Get_InteractRange())
+				continue;
+
+			if (!pNearest || fDist < fNearestDist)
+			{
+				pNearest = pTarget;
+				fNearestDist = fDist;
+			}
 		}
 
-		return nullptr;
+		return pNearest;
 	}
 }
 
@@ -156,10 +168,10 @@ HRESULT CPlayer::Initialize(void* pArg)
 		return E_FAIL;
 
 	/* Player Starting POS */
-	//m_pTransformCom->Set_State(STATE::POSITION, XMVectorSet(15.8f, -15.2f, 47.f, 1.f));
-	//m_pTransformCom->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), 270.f);
+	m_pTransformCom->Set_State(STATE::POSITION, XMVectorSet(15.8f, -15.2f, 47.f, 1.f));
+	m_pTransformCom->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), 270.f);
 
-	//m_iState = ETOUI(PLAYER_STATE::BONFIRE_SIT);
+	m_iState = ETOUI(PLAYER_STATE::BONFIRE_SIT);
 
 	return S_OK;
 }
@@ -362,15 +374,10 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 		else if (ETOUI(PLAYER_STATE::FALL_ATTACK_READY) == m_iState && false == isStillPlaying)
 			m_iState = ETOUI(PLAYER_STATE::FALL_ATTACK);
 	}
-	else if (auto pBonfire = (isEPressed && ETOUI(PLAYER_STATE::IDLE) == m_iState)
-		? Find_Nearby<CBonfire>(m_pTransformCom, fBonfireInteractRange) : nullptr)
+	else if (auto pInteractable = (isEPressed && ETOUI(PLAYER_STATE::IDLE) == m_iState)
+		? Find_Nearby<IInteractable>(m_pTransformCom) : nullptr)
 	{
-		Enter_Bonfire(pBonfire);
-	}
-	else if (auto pLadder = (isEPressed && ETOUI(PLAYER_STATE::IDLE) == m_iState)
-		? Find_Nearby<CLadder>(m_pTransformCom, fLadderInteractRange) : nullptr)
-	{
-		Enter_Ladder(pLadder);
+		pInteractable->Interact(*this);
 	}
 	else if (isLBPressed && false == isCancelLocked)
 	{
@@ -784,7 +791,7 @@ void CPlayer::Update_Walk(f32_t fTimeDelta)
 			vSlideDelta = XMVectorAdd(vSlideDelta, vDeltaZ);
 	}
 
-	if (XMVectorGetX(XMVector3LengthSq(vSlideDelta)) < 0.0001f)
+	if (XMVectorGetX(XMVector3LengthSq(vSlideDelta)) < 0.0001f * 0.0001f)
 		return;
 
 	vector_t vNewPos = vPos + vSlideDelta;

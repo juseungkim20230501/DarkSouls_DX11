@@ -115,6 +115,21 @@
     <Filter Include="02. GameObjects\Camera\Free">
       <UniqueIdentifier>{d86a8170-48ae-452f-bd4e-c63525a9dd34}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. GameObjects\Object\Gate">
+      <UniqueIdentifier>{d4a62c55-f8a1-4545-afd2-1278674caf18}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object\Gate\Cell">
+      <UniqueIdentifier>{6bcefb18-a3aa-43b6-91db-fe4d8a5aeabd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object\Breakable\Floor">
+      <UniqueIdentifier>{3e75923c-11d3-4f43-a5cd-772767141f70}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object\Breakable\Wall">
+      <UniqueIdentifier>{a6e4e2f9-925a-4f11-98b1-c64848b5be12}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object\Gate\Big">
+      <UniqueIdentifier>{09c0a7a3-a93a-469b-9c70-7c6ae0c895ba}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Client.cpp">
@@ -201,12 +216,6 @@
     <ClCompile Include="..\Private\Camera_Player.cpp">
       <Filter>02. GameObjects\Camera\Player</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Breakable_Floor.cpp">
-      <Filter>02. GameObjects\Object\Breakable</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Private\Breakable_Wall.cpp">
-      <Filter>02. GameObjects\Object\Breakable</Filter>
-    </ClCompile>
     <ClCompile Include="..\Private\Shield.cpp">
       <Filter>02. GameObjects\Player\Sheild</Filter>
     </ClCompile>
@@ -224,6 +233,18 @@
     </ClCompile>
     <ClCompile Include="..\Private\Ladder.cpp">
       <Filter>02. GameObjects\Object\Ladder</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Breakable_Floor.cpp">
+      <Filter>02. GameObjects\Object\Breakable\Floor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Breakable_Wall.cpp">
+      <Filter>02. GameObjects\Object\Breakable\Wall</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Cell_Gate.cpp">
+      <Filter>02. GameObjects\Object\Gate\Cell</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Big_Gate.cpp">
+      <Filter>02. GameObjects\Object\Gate\Big</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -329,12 +350,6 @@
     <ClInclude Include="..\Public\Camera_Player.h">
       <Filter>02. GameObjects\Camera\Player</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Breakable_Floor.h">
-      <Filter>02. GameObjects\Object\Breakable</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Public\Breakable_Wall.h">
-      <Filter>02. GameObjects\Object\Breakable</Filter>
-    </ClInclude>
     <ClInclude Include="..\Public\Shield.h">
       <Filter>02. GameObjects\Player\Sheild</Filter>
     </ClInclude>
@@ -350,8 +365,23 @@
     <ClInclude Include="..\Public\Wrecking_Ball.h">
       <Filter>02. GameObjects\Object\Wrecking_Ball</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\Interactable.h">
+      <Filter>02. GameObjects\Object</Filter>
+    </ClInclude>
     <ClInclude Include="..\Public\Ladder.h">
       <Filter>02. GameObjects\Object\Ladder</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Breakable_Floor.h">
+      <Filter>02. GameObjects\Object\Breakable\Floor</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Breakable_Wall.h">
+      <Filter>02. GameObjects\Object\Breakable\Wall</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Cell_Gate.h">
+      <Filter>02. GameObjects\Object\Gate\Cell</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Big_Gate.h">
+      <Filter>02. GameObjects\Object\Gate\Big</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
