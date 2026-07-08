@@ -64,7 +64,9 @@ HRESULT CShield::Render()
 {
     CPlayer::PLAYER_STATE eState = static_cast<CPlayer::PLAYER_STATE>(*m_pParentState);
     if (CPlayer::Is_Ladder_State(eState) ||
-        CPlayer::Is_Bonfire_State(eState))
+        CPlayer::Is_Bonfire_State(eState) ||
+        CPlayer::PLAYER_STATE::DOOR_OPEN_OUTWARD == eState ||
+        CPlayer::PLAYER_STATE::DOOR_OPEN_HEAVY == eState)
         return S_OK;
 
     if (FAILED(Bind_ShaderResources()))

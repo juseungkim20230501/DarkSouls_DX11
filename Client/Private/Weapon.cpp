@@ -65,6 +65,8 @@ HRESULT CWeapon::Render()
 	if (CPlayer::PLAYER_STATE::POTION_HOLD == eState ||
 		CPlayer::PLAYER_STATE::POTION_DRINK == eState ||
 		CPlayer::PLAYER_STATE::POTION_PUT_AWAY == eState ||
+		CPlayer::PLAYER_STATE::DOOR_OPEN_OUTWARD == eState ||
+		CPlayer::PLAYER_STATE::DOOR_OPEN_HEAVY == eState ||
 		CPlayer::Is_Ladder_State(eState) ||
 		CPlayer::Is_Bonfire_State(eState))
 		return S_OK;

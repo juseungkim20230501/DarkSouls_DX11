@@ -10,6 +10,8 @@
 #include "Bonfire.h"
 #include "Wrecking_Ball.h"
 #include "Ladder.h"
+#include "Cell_Gate.h"
+#include "Big_Gate.h"
 
 NS_BEGIN(Client)
 
@@ -72,6 +74,18 @@ private:
 	int32_t                                     m_iSelectedLadder = { -1 };
 	CLadder::LADDER_DESC						m_InputLadderDesc = {};
 
+	/* For. Object_Cell_Gate */
+	vector<CCell_Gate::CELLGATE_DESC>			m_PlacedCellGate;
+	vector<shared_ptr<CCell_Gate>>				m_PlacedCellGateObjects;
+	int32_t                                     m_iSelectedCellGate = { -1 };
+	CCell_Gate::CELLGATE_DESC					m_InputCellGateDesc = {};
+
+	/* For. Object_Big_Gate */
+	vector<CBig_Gate::BIGGATE_DESC>			m_PlacedBigGate;
+	vector<shared_ptr<CBig_Gate>>				m_PlacedBigGateObjects;
+	int32_t                                     m_iSelectedBigGate = { -1 };
+	CBig_Gate::BIGGATE_DESC					m_InputBigGateDesc = {};
+
 private:
 	void Render_Panel_Spawn();
 	void Apply_Transform(shared_ptr<CHollow> pHollow, const CHollow::HOLLOW_DESC& desc);
@@ -81,6 +95,8 @@ private:
 	void Apply_Transform(shared_ptr<CBonfire> pBonfire, const CBonfire::BONFIRE_DESC& desc);
 	void Apply_Transform(shared_ptr<CWrecking_Ball> pWreckingBall, const CWrecking_Ball::WRECKINGBALL_DESC& desc);
 	void Apply_Transform(shared_ptr<CLadder> pLadder, const CLadder::LADDER_DESC& desc);
+	void Apply_Transform(shared_ptr<CCell_Gate> pCellGate, const CCell_Gate::CELLGATE_DESC& desc);
+	void Apply_Transform(shared_ptr<CBig_Gate> pBigGate, const CBig_Gate::BIGGATE_DESC& desc);
 
 private:
 	HRESULT Ready_Layer_Camera(const wstring_t& strLayerTag);

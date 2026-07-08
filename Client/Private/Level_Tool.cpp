@@ -284,6 +284,62 @@ HRESULT CLevel_Tool::Ready_Layer_Object(const wstring_t& strLayerTag)
 
 	fclose(fp5);
 
+	FILE* fp6 = nullptr;
+	fopen_s(&fp6, "../Bin/Data/Cell_Gate_Placements.dat", "rb");
+	if (!fp6)
+		return S_OK;
+
+	uint32_t iCellGateCount = 0;
+	fread(&iCellGateCount, sizeof(uint32_t), 1, fp6);
+
+	for (uint32_t i = 0; i < iCellGateCount; ++i)
+	{
+		CCell_Gate::CELLGATE_DESC desc{};
+		fread(&desc, sizeof(CCell_Gate::CELLGATE_DESC), 1, fp6);
+
+		shared_ptr<CGameObject> pObj{};
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(
+			ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Cell_Gate"),
+			ETOUI(LEVEL::TOOL), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp6);
+			return E_FAIL;
+		}
+
+		m_PlacedCellGate.push_back(desc);
+		m_PlacedCellGateObjects.push_back(dynamic_pointer_cast<CCell_Gate>(pObj));
+	}
+
+	fclose(fp6);
+
+	FILE* fp7 = nullptr;
+	fopen_s(&fp7, "../Bin/Data/Big_Gate_Placements.dat", "rb");
+	if (!fp7)
+		return S_OK;
+
+	uint32_t iBigGateCount = 0;
+	fread(&iBigGateCount, sizeof(uint32_t), 1, fp7);
+
+	for (uint32_t i = 0; i < iBigGateCount; ++i)
+	{
+		CBig_Gate::BIGGATE_DESC desc{};
+		fread(&desc, sizeof(CBig_Gate::BIGGATE_DESC), 1, fp7);
+
+		shared_ptr<CGameObject> pObj{};
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(
+			ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Big_Gate"),
+			ETOUI(LEVEL::TOOL), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp7);
+			return E_FAIL;
+		}
+
+		m_PlacedBigGate.push_back(desc);
+		m_PlacedBigGateObjects.push_back(dynamic_pointer_cast<CBig_Gate>(pObj));
+	}
+
+	fclose(fp7);
+
 	return S_OK;
 }
 
@@ -1038,6 +1094,224 @@ void CLevel_Tool::Render_Panel_Spawn()
 			ImGui::EndTabItem();
 		}
 
+		if (ImGui::BeginTabItem("Cell_Gate"))
+		{
+			ImGui::DragFloat3("Position##new", &m_InputCellGateDesc.vPosition.x, 0.1f);
+			ImGui::SliderFloat("Rotation##new", &m_InputCellGateDesc.fRotation, 0.f, 359.f);
+			ImGui::DragFloat3("Scale##new", &m_InputCellGateDesc.vScale.x, 0.01f, 0.01f, 100.f);
+			ImGui::Checkbox("Mirrored##new", &m_InputCellGateDesc.bMirrored);
+
+			if (ImGui::Button("Add"))
+			{
+				shared_ptr<CGameObject> pObj;
+				CGameInstance::Get().Add_GameObject_to_Layer(
+					ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Cell_Gate"),
+					ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), &m_InputCellGateDesc, &pObj);
+
+				if (pObj)
+				{
+					m_PlacedCellGate.push_back(m_InputCellGateDesc);
+					m_PlacedCellGateObjects.push_back(dynamic_pointer_cast<CCell_Gate>(pObj));
+					m_iSelectedCellGate = static_cast<int32_t>(m_PlacedCellGate.size()) - 1;
+				}
+			}
+
+			ImGui::Separator();
+			ImGui::Text("Placed : %d", static_cast<int32_t>(m_PlacedCellGate.size()));
+
+			for (int32_t i = 0; i < static_cast<int32_t>(m_PlacedCellGate.size()); ++i)
+			{
+				const auto& p = m_PlacedCellGate[i];
+				char label[64];
+				sprintf_s(label, "[%d] (%.1f, %.1f, %.1f)", i,
+					p.vPosition.x, p.vPosition.y, p.vPosition.z);
+
+				if (ImGui::Selectable(label, m_iSelectedCellGate == i))
+					m_iSelectedCellGate = i;
+			}
+
+			if (m_iSelectedCellGate >= 0 && m_iSelectedCellGate < static_cast<int32_t>(m_PlacedCellGate.size()))
+			{
+				ImGui::Separator();
+				ImGui::Text("== Transform ==");
+
+				auto& desc      = m_PlacedCellGate[m_iSelectedCellGate];
+				auto  pCellGate = m_PlacedCellGateObjects[m_iSelectedCellGate];
+				bool  bDirty    = false;
+
+				bDirty |= ImGui::DragFloat3("Position##edit", &desc.vPosition.x, 0.1f);
+				bDirty |= ImGui::SliderFloat("Rotation##edit", &desc.fRotation, 0.f, 359.f);
+				bDirty |= ImGui::DragFloat3("Scale##edit", &desc.vScale.x, 0.01f, 0.01f, 100.f);
+
+				if (bDirty && pCellGate)
+					Apply_Transform(pCellGate, desc);
+
+				if (ImGui::Checkbox("Mirrored##edit", &desc.bMirrored) && pCellGate)
+					pCellGate->Set_Mirrored(desc.bMirrored);
+
+				if (pCellGate)
+				{
+					ImGui::Separator();
+					ImGui::Text("== Animation ==");
+
+					uint32_t iNumAnims = pCellGate->Get_NumAnimations();
+					int32_t  iCurAnim  = static_cast<int32_t>(pCellGate->Get_CurrentAnimIndex());
+
+					if (ImGui::BeginCombo("Animation##edit",
+						iNumAnims > 0 ? pCellGate->Get_AnimationName(iCurAnim) : "None"))
+					{
+						for (uint32_t i = 0; i < iNumAnims; ++i)
+						{
+							bool bSelected = (iCurAnim == static_cast<int32_t>(i));
+							if (ImGui::Selectable(pCellGate->Get_AnimationName(i), bSelected))
+								pCellGate->Set_AnimationIndex(i);
+
+							if (bSelected)
+								ImGui::SetItemDefaultFocus();
+						}
+
+						ImGui::EndCombo();
+					}
+				}
+
+				ImGui::Separator();
+				if (ImGui::Button("Delete##Cell_Gate"))
+				{
+					if (pCellGate)
+						CGameInstance::Get().Remove_GameObject_from_Layer(ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), pCellGate);
+
+					m_PlacedCellGate.erase(m_PlacedCellGate.begin() + m_iSelectedCellGate);
+					m_PlacedCellGateObjects.erase(m_PlacedCellGateObjects.begin() + m_iSelectedCellGate);
+					m_iSelectedCellGate = -1;
+				}
+			}
+
+			ImGui::Separator();
+			if (ImGui::Button("Save##Cell_Gate"))
+			{
+				CreateDirectoryA("../Bin/Data", nullptr);
+
+				FILE* fp = nullptr;
+				fopen_s(&fp, "../Bin/Data/Cell_Gate_Placements.dat", "wb");
+				if (fp)
+				{
+					uint32_t iCount = static_cast<uint32_t>(m_PlacedCellGate.size());
+					fwrite(&iCount, sizeof(uint32_t), 1, fp);
+					fwrite(m_PlacedCellGate.data(), sizeof(CCell_Gate::CELLGATE_DESC), iCount, fp);
+					fclose(fp);
+				}
+			}
+
+			ImGui::EndTabItem();
+		}
+
+		if (ImGui::BeginTabItem("Big_Gate"))
+		{
+			ImGui::DragFloat3("Position##new", &m_InputBigGateDesc.vPosition.x, 0.1f);
+			ImGui::SliderFloat("Rotation##new", &m_InputBigGateDesc.fRotation, 0.f, 359.f);
+			ImGui::DragFloat3("Scale##new", &m_InputBigGateDesc.vScale.x, 0.01f, 0.01f, 100.f);
+
+			if (ImGui::Button("Add"))
+			{
+				shared_ptr<CGameObject> pObj;
+				CGameInstance::Get().Add_GameObject_to_Layer(
+					ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Big_Gate"),
+					ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), &m_InputBigGateDesc, &pObj);
+
+				if (pObj)
+				{
+					m_PlacedBigGate.push_back(m_InputBigGateDesc);
+					m_PlacedBigGateObjects.push_back(dynamic_pointer_cast<CBig_Gate>(pObj));
+					m_iSelectedBigGate = static_cast<int32_t>(m_PlacedBigGate.size()) - 1;
+				}
+			}
+
+			ImGui::Separator();
+			ImGui::Text("Placed : %d", static_cast<int32_t>(m_PlacedBigGate.size()));
+
+			for (int32_t i = 0; i < static_cast<int32_t>(m_PlacedBigGate.size()); ++i)
+			{
+				const auto& p = m_PlacedBigGate[i];
+				char label[64];
+				sprintf_s(label, "[%d] (%.1f, %.1f, %.1f)", i,
+					p.vPosition.x, p.vPosition.y, p.vPosition.z);
+
+				if (ImGui::Selectable(label, m_iSelectedBigGate == i))
+					m_iSelectedBigGate = i;
+			}
+
+			if (m_iSelectedBigGate >= 0 && m_iSelectedBigGate < static_cast<int32_t>(m_PlacedBigGate.size()))
+			{
+				ImGui::Separator();
+				ImGui::Text("== Transform ==");
+
+				auto& desc     = m_PlacedBigGate[m_iSelectedBigGate];
+				auto  pBigGate = m_PlacedBigGateObjects[m_iSelectedBigGate];
+				bool  bDirty   = false;
+
+				bDirty |= ImGui::DragFloat3("Position##edit", &desc.vPosition.x, 0.1f);
+				bDirty |= ImGui::SliderFloat("Rotation##edit", &desc.fRotation, 0.f, 359.f);
+				bDirty |= ImGui::DragFloat3("Scale##edit", &desc.vScale.x, 0.01f, 0.01f, 100.f);
+
+				if (bDirty && pBigGate)
+					Apply_Transform(pBigGate, desc);
+
+				if (pBigGate)
+				{
+					ImGui::Separator();
+					ImGui::Text("== Animation ==");
+
+					uint32_t iNumAnims = pBigGate->Get_NumAnimations();
+					int32_t  iCurAnim  = static_cast<int32_t>(pBigGate->Get_CurrentAnimIndex());
+
+					if (ImGui::BeginCombo("Animation##edit",
+						iNumAnims > 0 ? pBigGate->Get_AnimationName(iCurAnim) : "None"))
+					{
+						for (uint32_t i = 0; i < iNumAnims; ++i)
+						{
+							bool bSelected = (iCurAnim == static_cast<int32_t>(i));
+							if (ImGui::Selectable(pBigGate->Get_AnimationName(i), bSelected))
+								pBigGate->Set_AnimationIndex(i);
+
+							if (bSelected)
+								ImGui::SetItemDefaultFocus();
+						}
+
+						ImGui::EndCombo();
+					}
+				}
+
+				ImGui::Separator();
+				if (ImGui::Button("Delete##Big_Gate"))
+				{
+					if (pBigGate)
+						CGameInstance::Get().Remove_GameObject_from_Layer(ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), pBigGate);
+
+					m_PlacedBigGate.erase(m_PlacedBigGate.begin() + m_iSelectedBigGate);
+					m_PlacedBigGateObjects.erase(m_PlacedBigGateObjects.begin() + m_iSelectedBigGate);
+					m_iSelectedBigGate = -1;
+				}
+			}
+
+			ImGui::Separator();
+			if (ImGui::Button("Save##Big_Gate"))
+			{
+				CreateDirectoryA("../Bin/Data", nullptr);
+
+				FILE* fp = nullptr;
+				fopen_s(&fp, "../Bin/Data/Big_Gate_Placements.dat", "wb");
+				if (fp)
+				{
+					uint32_t iCount = static_cast<uint32_t>(m_PlacedBigGate.size());
+					fwrite(&iCount, sizeof(uint32_t), 1, fp);
+					fwrite(m_PlacedBigGate.data(), sizeof(CBig_Gate::BIGGATE_DESC), iCount, fp);
+					fclose(fp);
+				}
+			}
+
+			ImGui::EndTabItem();
+		}
+
 		ImGui::EndTabBar();
 	}
 
@@ -1105,6 +1379,16 @@ void CLevel_Tool::Apply_Transform(shared_ptr<CLadder> pLadder, const CLadder::LA
 	pTransform->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), desc.fRotation);
 	pTransform->Set_State(STATE::POSITION,
 		XMVectorSet(desc.vPosition.x, desc.vPosition.y, desc.vPosition.z, 1.f));
+}
+
+void CLevel_Tool::Apply_Transform(shared_ptr<CCell_Gate> pCellGate, const CCell_Gate::CELLGATE_DESC& desc)
+{
+	pCellGate->Apply_Transform(desc);
+}
+
+void CLevel_Tool::Apply_Transform(shared_ptr<CBig_Gate> pBigGate, const CBig_Gate::BIGGATE_DESC& desc)
+{
+	pBigGate->Apply_Transform(desc);
 }
 
 void CLevel_Tool::Free()

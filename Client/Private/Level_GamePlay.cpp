@@ -6,6 +6,8 @@
 #include "Bonfire.h"
 #include "Wrecking_Ball.h"
 #include "Ladder.h"
+#include "Cell_Gate.h"
+#include "Big_Gate.h"
 
 #include "Camera_Player.h"
 #include "Camera_Free.h"
@@ -529,6 +531,54 @@ HRESULT CLevel_GamePlay::Ready_Layer_Object(const wstring_t& strLayerTag)
 	}
 
 	fclose(fp5);
+
+	FILE* fp6 = nullptr;
+	fopen_s(&fp6, "../Bin/Data/Cell_Gate_Placements.dat", "rb");
+	if (!fp6)
+		return S_OK;
+
+	uint32_t iCellGateCount = 0;
+	fread(&iCellGateCount, sizeof(uint32_t), 1, fp6);
+
+	for (uint32_t i = 0; i < iCellGateCount; ++i)
+	{
+		CCell_Gate::CELLGATE_DESC desc{};
+		fread(&desc, sizeof(CCell_Gate::CELLGATE_DESC), 1, fp6);
+
+		shared_ptr<CGameObject> pObj;
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Cell_Gate"),
+			ETOUI(LEVEL::GAMEPLAY), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp6);
+			return E_FAIL;
+		}
+	}
+
+	fclose(fp6);
+
+	FILE* fp7 = nullptr;
+	fopen_s(&fp7, "../Bin/Data/Big_Gate_Placements.dat", "rb");
+	if (!fp7)
+		return S_OK;
+
+	uint32_t iBigGateCount = 0;
+	fread(&iBigGateCount, sizeof(uint32_t), 1, fp7);
+
+	for (uint32_t i = 0; i < iBigGateCount; ++i)
+	{
+		CBig_Gate::BIGGATE_DESC desc{};
+		fread(&desc, sizeof(CBig_Gate::BIGGATE_DESC), 1, fp7);
+
+		shared_ptr<CGameObject> pObj;
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Big_Gate"),
+			ETOUI(LEVEL::GAMEPLAY), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp7);
+			return E_FAIL;
+		}
+	}
+
+	fclose(fp7);
 
 	return S_OK;
 }
