@@ -36,9 +36,15 @@ private:
 	shared_ptr<CShader> m_pShaderCom = { nullptr };
 	shared_ptr<CModel>  m_pModelCom  = { nullptr };
 
+	vector<bool>        m_IsGlowMesh;              /* 라이트 샤프트/글로우 카드 메쉬 여부 */
+	bool_t              m_bHasGlow  = { false };
+	bool_t              m_bGlowPass = { false };   /* Render() 호출이 NONBLEND(G버퍼)인지 BLEND(가산)인지 구분 */
+
 private:
 	HRESULT Ready_Components(const wstring_t& strModelPrototypeTag);
 	HRESULT Bind_ShaderResources();
+	HRESULT Render_GBuffer();
+	HRESULT Render_Glow();
 
 public:
 	static unique_ptr<CMap> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);

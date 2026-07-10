@@ -36,6 +36,7 @@ public:
 	bool_t  Play_Animation(f32_t fTimeDelta, vector_t* pRootMotionDelta = nullptr, vector_t* pRootMotionRotationDelta = nullptr);
 	HRESULT Bind_BoneMatrices(shared_ptr<class CShader> pShader, const char_t* pConstantName, uint32_t iMeshIndex);
 	HRESULT Bind_Material(shared_ptr<class CShader> pShader, const char_t* pConstantName, uint32_t iMeshIndex, TEXTURE eType, uint32_t iTextureIndex = 0);
+	const string& Get_MaterialTexturePath(uint32_t iMeshIndex, TEXTURE eType) const;
 
 private:
 	MODEL      m_eType           = { MODEL::END };

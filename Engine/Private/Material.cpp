@@ -26,6 +26,8 @@ HRESULT CMaterial::Initialize(ifstream& file, const char_t* pModelFilePath)
         if ('\0' == MaterialHeader.szTexturePaths[i][0])
             continue;
 
+        m_TexturePaths[i] = MaterialHeader.szTexturePaths[i];
+
         char_t szFileName[MAX_PATH] = {};
         char_t szEXT[MAX_PATH] = {};
         _splitpath_s(MaterialHeader.szTexturePaths[i], nullptr, 0, nullptr, 0, szFileName, MAX_PATH, szEXT, MAX_PATH);

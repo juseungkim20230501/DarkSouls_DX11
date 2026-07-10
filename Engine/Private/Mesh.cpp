@@ -20,7 +20,9 @@ HRESULT CMesh::Initialize_Prototype(MODEL eType, ifstream& file, fmatrix_t PreTr
 	strcpy_s(m_szName, MeshHeader.szName);
 	m_iMaterialIndex = MeshHeader.iMaterialIndex;
 	m_iNumBones      = MeshHeader.iNumBones;
-	m_iVertexStride      = (MODEL::NONANIM == eType) ? sizeof(VTXMESH) : sizeof(VTXANIMMESH);
+	m_iVertexStride      = (MODEL::ANIM == eType) ? sizeof(VTXANIMMESH)
+	                     : (MODEL::MAP  == eType) ? sizeof(VTXMAPMESH)
+	                     : sizeof(VTXMESH);
 	m_iNumVertices       = MeshHeader.iNumVertices;
 	m_iIndexStride       = sizeof(uint32_t);
 	m_iNumIndices        = MeshHeader.iNumIndices;
@@ -30,9 +32,9 @@ HRESULT CMesh::Initialize_Prototype(MODEL eType, ifstream& file, fmatrix_t PreTr
 #pragma endregion
 
 #pragma region VERTEX_BUFFER
-	HRESULT hr = (MODEL::NONANIM == eType)
-		? Ready_VertexBuffer_NonAnim(file, PreTransformMatrix)
-		: Ready_VertexBuffer_Anim(file);
+	HRESULT hr = (MODEL::ANIM == eType) ? Ready_VertexBuffer_Anim(file)
+	           : (MODEL::MAP  == eType) ? Ready_VertexBuffer_Map(file, PreTransformMatrix)
+	           : Ready_VertexBuffer_NonAnim(file, PreTransformMatrix);
 
 	if (FAILED(hr))
 		return E_FAIL;
@@ -87,6 +89,35 @@ HRESULT CMesh::Ready_VertexBuffer_NonAnim(ifstream& file, fmatrix_t PreTransform
 
 	unique_ptr<VTXMESH[]> pVertices = make_unique<VTXMESH[]>(m_iNumVertices);
 	file.read(reinterpret_cast<char*>(pVertices.get()), sizeof(VTXMESH) * m_iNumVertices);
+
+	for (uint32_t i = 0; i < m_iNumVertices; ++i)
+	{
+		XMStoreFloat3(&pVertices[i].vPosition,
+			XMVector3TransformCoord(XMLoadFloat3(&pVertices[i].vPosition), PreTransformMatrix));
+		XMStoreFloat3(&pVertices[i].vNormal,
+			XMVector3TransformNormal(XMLoadFloat3(&pVertices[i].vNormal), PreTransformMatrix));
+		XMStoreFloat3(&pVertices[i].vTangent,
+			XMVector3TransformNormal(XMLoadFloat3(&pVertices[i].vTangent), PreTransformMatrix));
+		XMStoreFloat3(&pVertices[i].vBinormal,
+			XMVector3TransformNormal(XMLoadFloat3(&pVertices[i].vBinormal), PreTransformMatrix));
+	}
+
+	D3D11_SUBRESOURCE_DATA VBData{};
+	VBData.pSysMem = pVertices.get();
+
+	return m_pDevice->CreateBuffer(&VBDesc, &VBData, &m_pVB);
+}
+
+HRESULT CMesh::Ready_VertexBuffer_Map(ifstream& file, fmatrix_t PreTransformMatrix)
+{
+	D3D11_BUFFER_DESC VBDesc{};
+	VBDesc.ByteWidth           = m_iVertexStride * m_iNumVertices;
+	VBDesc.Usage               = D3D11_USAGE_DEFAULT;
+	VBDesc.BindFlags           = D3D11_BIND_VERTEX_BUFFER;
+	VBDesc.StructureByteStride = m_iVertexStride;
+
+	unique_ptr<VTXMAPMESH[]> pVertices = make_unique<VTXMAPMESH[]>(m_iNumVertices);
+	file.read(reinterpret_cast<char*>(pVertices.get()), sizeof(VTXMAPMESH) * m_iNumVertices);
 
 	for (uint32_t i = 0; i < m_iNumVertices; ++i)
 	{

@@ -469,6 +469,11 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
         CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxAnimMesh.hlsl"), VTXANIMMESH::Elements, VTXANIMMESH::iNumElements))))
         return E_FAIL;
 
+    /* For. Prototype_Component_Shader_VtxMapMesh */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Shader_VtxMapMesh"),
+        CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxMapMesh.hlsl"), VTXMAPMESH::Elements, VTXMAPMESH::iNumElements))))
+        return E_FAIL;
+
     lstrcpy(m_szLoadingText, TEXT("Navigation Loading..."));
     /* For.Prototype_Component_Navigation */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Navigation"),
@@ -852,6 +857,11 @@ HRESULT CLoader::Ready_For_Level_Tool()
     /* For. Prototype_Component_Shader_VtxAnimMesh */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Shader_VtxAnimMesh"),
         CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxAnimMesh.hlsl"), VTXANIMMESH::Elements, VTXANIMMESH::iNumElements))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_Shader_VtxMapMesh */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Shader_VtxMapMesh"),
+        CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxMapMesh.hlsl"), VTXMAPMESH::Elements, VTXMAPMESH::iNumElements))))
         return E_FAIL;
 
     /* For.Prototype_Component_Navigation */

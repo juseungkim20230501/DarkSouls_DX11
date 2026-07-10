@@ -130,7 +130,7 @@ bool CModelConverter::Convert(const char* pFBXPath, const char* pOutPath, MODEL 
 {
 	uint32_t iFlag = aiProcess_ConvertToLeftHanded | aiProcessPreset_TargetRealtime_Fast;
 
-	if (MODEL::NONANIM == eType)
+	if (MODEL::ANIM != eType)
 		iFlag |= aiProcess_PreTransformVertices;
 
 	m_pAIScene = m_Importer.ReadFile(pFBXPath, iFlag);
@@ -305,6 +305,25 @@ bool CModelConverter::Ready_Meshes(std::ofstream& file, MODEL eType, const std::
 					<< "): skipped " << iBadVId << " bone weights with out-of-range vertex id" << std::endl;
 
 			file.write(reinterpret_cast<const char*>(vertices.data()), sizeof(VTXANIMMESH) * pAIMesh->mNumVertices);
+		}
+		else if (MODEL::MAP == eType)
+		{
+			for (uint32_t v = 0; v < pAIMesh->mNumVertices; ++v)
+			{
+				VTXMAPMESH vtx{};
+				memcpy(&vtx.vPosition, &pAIMesh->mVertices[v], sizeof(XMFLOAT3));
+				memcpy(&vtx.vNormal,   &pAIMesh->mNormals[v],  sizeof(XMFLOAT3));
+				if (pAIMesh->mTangents)
+				{
+					memcpy(&vtx.vTangent,  &pAIMesh->mTangents[v],   sizeof(XMFLOAT3));
+					memcpy(&vtx.vBinormal, &pAIMesh->mBitangents[v], sizeof(XMFLOAT3));
+				}
+				if (pAIMesh->mTextureCoords[0])
+					memcpy(&vtx.vTexcoord, &pAIMesh->mTextureCoords[0][v], sizeof(XMFLOAT2));
+				if (pAIMesh->mTextureCoords[1])
+					memcpy(&vtx.vTexcoord2, &pAIMesh->mTextureCoords[1][v], sizeof(XMFLOAT2));
+				file.write(reinterpret_cast<const char*>(&vtx), sizeof(VTXMAPMESH));
+			}
 		}
 		else
 		{

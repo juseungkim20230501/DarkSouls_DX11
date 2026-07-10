@@ -22,6 +22,17 @@ namespace Converter
 		XMFLOAT4 vBlendWeights;
 	} VTXANIMMESH;
 
+	// 맵 전용: UV2(라이트맵 좌표) 포함
+	typedef struct tagVertexMapMesh
+	{
+		XMFLOAT3 vPosition;
+		XMFLOAT3 vNormal;
+		XMFLOAT3 vTangent;
+		XMFLOAT3 vBinormal;
+		XMFLOAT2 vTexcoord;
+		XMFLOAT2 vTexcoord2;
+	} VTXMAPMESH;
+
 	typedef struct tagModelHeader
 	{
 		uint32_t iNumMeshes;

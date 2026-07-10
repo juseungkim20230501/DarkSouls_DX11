@@ -32,6 +32,7 @@ private:
 private:
 	HRESULT Ready_VertexBuffer_NonAnim(ifstream& file, fmatrix_t PreTransformMatrix);
 	HRESULT Ready_VertexBuffer_Anim(ifstream& file);
+	HRESULT Ready_VertexBuffer_Map(ifstream& file, fmatrix_t PreTransformMatrix);
 
 public:
 	static shared_ptr<CMesh> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, MODEL eType, ifstream& file, fmatrix_t PreTransformMatrix);

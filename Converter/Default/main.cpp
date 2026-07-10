@@ -8,9 +8,12 @@ int main(int argc, char* argv[])
 {
 	// 단일 변환 (NONANIM): Converter.exe <input.fbx> <output.bin> nonanim
 	// 단일 변환 (ANIM):    Converter.exe <input.fbx> <output.bin> anim [<anim_folder>]
+	// 단일 변환 (MAP):     Converter.exe <input.fbx> <output.bin> map     (UV2/라이트맵 포함)
 	if (argc >= 4 && std::string(argv[1]) != "-upgrade" && std::string(argv[3]) != "navmesh" && std::string(argv[3]) != "collision")
 	{
-		MODEL eType = (std::string(argv[3]) == "anim") ? MODEL::ANIM : MODEL::NONANIM;
+		MODEL eType = (std::string(argv[3]) == "anim") ? MODEL::ANIM
+		            : (std::string(argv[3]) == "map")  ? MODEL::MAP
+		            : MODEL::NONANIM;
 		const char* pAnimFolder = (argc >= 5 && eType == MODEL::ANIM) ? argv[4] : nullptr;
 
 		CModelConverter converter;

@@ -222,6 +222,18 @@ HRESULT CModel::Bind_Material(shared_ptr<class CShader> pShader, const char_t* p
 	return m_Materials[iMaterialIndex]->Bind_Material(pShader, pConstantName, eType, iTextureIndex);
 }
 
+const string& CModel::Get_MaterialTexturePath(uint32_t iMeshIndex, TEXTURE eType) const
+{
+	static const string strEmpty;
+
+	uint32_t iMaterialIndex = m_Meshes[iMeshIndex]->Get_MaterialIndex();
+
+	if (iMaterialIndex >= m_iNumMaterials)
+		return strEmpty;
+
+	return m_Materials[iMaterialIndex]->Get_TexturePath(eType);
+}
+
 HRESULT CModel::Bind_BoneMatrices(shared_ptr<CShader> pShader, const char_t* pConstantName, uint32_t iMeshIndex)
 {
 	return m_Meshes[iMeshIndex]->Bind_BoneMatrices(pShader, pConstantName, m_Bones);

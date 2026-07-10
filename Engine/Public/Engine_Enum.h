@@ -5,7 +5,7 @@ namespace Engine
 {
 	enum class WINMODE { FULL, WIN, END };
 
-	enum class RENDERGROUP { PRIORITY, NONBLEND, BLEND, UI, CURSOR, END };
+	enum class RENDERGROUP { PRIORITY, NONBLEND, NONLIGHT, BLEND, UI, END };
 
 	enum class STATE { RIGHT, UP, LOOK, POSITION, END };
 
@@ -17,7 +17,7 @@ namespace Engine
 
 	enum class LIGHT { DIRECTIONAL, POINT, END };
 
-	enum class MODEL { NONANIM, ANIM, END };
+	enum class MODEL { NONANIM, ANIM, MAP, END };
 
 	enum class TEXTURE { DIFFUSE, NORMAL, SPECULAR, LIGHTMAP, END };
 
