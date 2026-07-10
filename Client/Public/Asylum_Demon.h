@@ -89,6 +89,8 @@ public:
 	void Set_TargetTransformCom(shared_ptr<CTransform> pTransform) { m_pTargetTransformCom = pTransform; }
 	void Take_Damage(f32_t fDamage);
 	float3_t Get_HeadPosition() const;
+	void Trigger_Appear();
+	void Trigger_LookUp();
 
 public:
 	virtual HRESULT Initialize_Prototype() override;

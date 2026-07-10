@@ -2,6 +2,7 @@
 
 #include "GameInstance.h"
 #include "Player.h"
+#include "Asylum_Demon.h"
 
 CBig_Gate::CBig_Gate(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CGameObject{ pDevice, pContext }
@@ -68,7 +69,17 @@ void CBig_Gate::Open()
 		return;
 
 	m_isOpening = true;
-	m_pModelCom->Set_Animation(1, false);
+	m_pModelCom->Set_Animation(ETOUI(GATE_STATE::OPENING), false);
+}
+
+void CBig_Gate::Close()
+{
+	if (!m_isOpening)
+		return;
+
+	m_isOpening = false;
+	m_fCloseBlendElapsed = 0.f;
+	m_pModelCom->Set_Animation(ETOUI(GATE_STATE::CLOSED_IDLE), true);
 }
 
 void CBig_Gate::Apply_Transform(const BIGGATE_DESC& desc)
@@ -87,8 +98,26 @@ void CBig_Gate::Priority_Update(f32_t fTimeDelta)
 
 void CBig_Gate::Update(f32_t fTimeDelta)
 {
+	if (m_isOpening && Has_PlayerPassedThrough())
+	{
+		Close();
+
+		for (const auto& pObj : CGameInstance::Get().Get_GameObjects_in_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Boss")))
+		{
+			if (auto pBoss = dynamic_pointer_cast<CAsylum_Demon>(pObj))
+				pBoss->Trigger_Appear();
+		}
+	}
+
+	constexpr f32_t fCloseBlendDuration = 0.5f;
+
 	if (m_isOpening)
 		m_pModelCom->Play_Animation(fTimeDelta);
+	else if (m_fCloseBlendElapsed >= 0.f && m_fCloseBlendElapsed < fCloseBlendDuration)
+	{
+		m_pModelCom->Play_Animation(fTimeDelta);
+		m_fCloseBlendElapsed += fTimeDelta;
+	}
 
 	if (m_pModelCom->Get_CurrentAnimProgress() <= 0.f)
 		m_pColliderCom->Update(XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()));
@@ -142,8 +171,8 @@ HRESULT CBig_Gate::Ready_Components()
 
 	/* For. Com_Collider_AABB */
 	CBounding_AABB::BOUNDING_AABB_DESC AABBDesc{};
-	AABBDesc.vSize = float3_t(1.5f, 1.8f, 0.2f);
-	AABBDesc.vCenter = float3_t(-AABBDesc.vSize.x * 0.5f, AABBDesc.vSize.y * 0.5f, 0.f);
+	AABBDesc.vSize = float3_t(1.5f, 5.f, 0.2f);
+	AABBDesc.vCenter = float3_t(0.f, AABBDesc.vSize.y * 0.5f, 0.f);
 
 	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collider_AABB"),
 		TEXT("Com_Collider_AABB"), m_pColliderCom, &AABBDesc)))
@@ -167,8 +196,39 @@ HRESULT CBig_Gate::Bind_ShaderResources()
 	return S_OK;
 }
 
+bool_t CBig_Gate::Has_PlayerPassedThrough() const
+{
+	constexpr f32_t fPassThroughWidth    = 1.f;
+	constexpr f32_t fPassThroughDistance = 5.f;
+
+	vector_t vGatePos = m_pTransformCom->Get_State(STATE::POSITION);
+	vector_t vRight   = XMVector3Normalize(m_pTransformCom->Get_State(STATE::RIGHT));
+	vector_t vLook    = XMVector3Normalize(m_pTransformCom->Get_State(STATE::LOOK));
+
+	for (const auto& pObj : CGameInstance::Get().Get_GameObjects_in_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Player")))
+	{
+		vector_t vToPlayer = pObj->Get_Transform()->Get_State(STATE::POSITION) - vGatePos;
+
+		f32_t fLocalRight = XMVectorGetX(XMVector3Dot(vToPlayer, vRight));
+		f32_t fLocalLook  = XMVectorGetX(XMVector3Dot(vToPlayer, vLook));
+
+		if (fabsf(fLocalRight) <= fPassThroughWidth && fLocalLook * m_fEntrySide <= -fPassThroughDistance)
+			return true;
+	}
+
+	return false;
+}
+
 void CBig_Gate::Interact(CPlayer& player)
 {
+	if (!m_isOpening)
+	{
+		vector_t vToPlayer = player.Get_Transform()->Get_State(STATE::POSITION) - m_pTransformCom->Get_State(STATE::POSITION);
+		vector_t vLook     = XMVector3Normalize(m_pTransformCom->Get_State(STATE::LOOK));
+
+		m_fEntrySide = (XMVectorGetX(XMVector3Dot(vToPlayer, vLook)) >= 0.f) ? 1.f : -1.f;
+	}
+
 	player.Enter_Gate(static_pointer_cast<CBig_Gate>(shared_from_this()), CPlayer::PLAYER_STATE::DOOR_OPEN_HEAVY);
 }
 

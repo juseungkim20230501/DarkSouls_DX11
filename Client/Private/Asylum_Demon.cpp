@@ -66,11 +66,25 @@ HRESULT CAsylum_Demon::Initialize(void* pArg)
 
 	Compute_AppearFallY();
 
-	//m_pCurrentState = make_unique<CState_Idle>();
-	m_pCurrentState = make_unique<CState_LookUp>();
+	m_pCurrentState = make_unique<CState_Idle>();
+	//m_pCurrentState = make_unique<CState_LookUp>();
 	m_pCurrentState->Enter(*this);
 
 	return S_OK;
+}
+
+void CAsylum_Demon::Trigger_Appear()
+{
+	if (m_isMeeting)
+		return;
+
+	m_isMeeting = true;
+	Change_State(make_unique<CState_Appear>());
+}
+
+void CAsylum_Demon::Trigger_LookUp()
+{
+	Change_State(make_unique<CState_LookUp>());
 }
 
 void CAsylum_Demon::Priority_Update(f32_t fTimeDelta)
@@ -84,10 +98,7 @@ void CAsylum_Demon::Update(f32_t fTimeDelta)
 	m_bAttackColliderActive = false;
 
 	if (!m_isMeeting && CGameInstance::Get().Get_DIKeyState(DIK_8) & 0x80)
-	{
-		m_isMeeting = true;
-		Change_State(make_unique<CState_Appear>());
-	}
+		Trigger_Appear();
 
 	m_fAttackCooldown = max(0.f, m_fAttackCooldown - fTimeDelta);
 

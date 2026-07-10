@@ -47,6 +47,7 @@ public:
 public:
 	void   Apply_Transform(const BIGGATE_DESC& desc);
 	void   Open();
+	void   Close();
 	bool_t Is_Opening() const { return m_isOpening; }
 
 public:
@@ -54,15 +55,20 @@ public:
 	virtual void  Interact(CPlayer& player) override;
 
 private:
+	enum class GATE_STATE { CLOSED_IDLE, OPENING };
+
 	shared_ptr<CShader>            m_pShaderCom = { nullptr };
 	shared_ptr<CModel>             m_pModelCom = { nullptr };
 	shared_ptr<CCollider>		   m_pColliderCom = { nullptr };
 
 	bool_t                          m_isOpening = { false };
+	f32_t                           m_fEntrySide = { 0.f };
+	f32_t                           m_fCloseBlendElapsed = { -1.f };
 
 private:
 	HRESULT Ready_Components();
 	HRESULT Bind_ShaderResources();
+	bool_t  Has_PlayerPassedThrough() const;
 
 public:
 	static unique_ptr<CBig_Gate> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
