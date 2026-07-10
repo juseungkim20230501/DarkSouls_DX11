@@ -130,6 +130,12 @@
     <Filter Include="02. GameObjects\Object\Gate\Big">
       <UniqueIdentifier>{09c0a7a3-a93a-469b-9c70-7c6ae0c895ba}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. GameObjects\Object\Gate\Shutter">
+      <UniqueIdentifier>{443bdb95-fa01-49d5-bb2b-7c8fadf86e9c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object\NPC">
+      <UniqueIdentifier>{99968308-94c4-4c23-8a77-1c97a9e0f61d}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Client.cpp">
@@ -245,6 +251,12 @@
     </ClCompile>
     <ClCompile Include="..\Private\Big_Gate.cpp">
       <Filter>02. GameObjects\Object\Gate\Big</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Shutter_Gate.cpp">
+      <Filter>02. GameObjects\Object\Gate\Shutter</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Elite_Knight.cpp">
+      <Filter>02. GameObjects\Object\NPC</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -382,6 +394,12 @@
     </ClInclude>
     <ClInclude Include="..\Public\Big_Gate.h">
       <Filter>02. GameObjects\Object\Gate\Big</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Shutter_Gate.h">
+      <Filter>02. GameObjects\Object\Gate\Shutter</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Elite_Knight.h">
+      <Filter>02. GameObjects\Object\NPC</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -8,6 +8,8 @@
 #include "Ladder.h"
 #include "Cell_Gate.h"
 #include "Big_Gate.h"
+#include "Shutter_Gate.h"
+#include "Elite_Knight.h"
 
 #include "Camera_Player.h"
 #include "Camera_Free.h"
@@ -579,6 +581,54 @@ HRESULT CLevel_GamePlay::Ready_Layer_Object(const wstring_t& strLayerTag)
 	}
 
 	fclose(fp7);
+
+	FILE* fp8 = nullptr;
+	fopen_s(&fp8, "../Bin/Data/Shutter_Gate_Placements.dat", "rb");
+	if (!fp8)
+		return S_OK;
+
+	uint32_t iShutterGateCount = 0;
+	fread(&iShutterGateCount, sizeof(uint32_t), 1, fp8);
+
+	for (uint32_t i = 0; i < iShutterGateCount; ++i)
+	{
+		CBig_Gate::BIGGATE_DESC desc{};
+		fread(&desc, sizeof(CShutter_Gate::SHUTTERGATE_DESC), 1, fp8);
+
+		shared_ptr<CGameObject> pObj;
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Shutter_Gate"),
+			ETOUI(LEVEL::GAMEPLAY), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp8);
+			return E_FAIL;
+		}
+	}
+
+	fclose(fp8);
+
+	FILE* fp9 = nullptr;
+	fopen_s(&fp9, "../Bin/Data/Elite_Knight_Placements.dat", "rb");
+	if (!fp9)
+		return S_OK;
+
+	uint32_t iEliteKnightCount = 0;
+	fread(&iEliteKnightCount, sizeof(uint32_t), 1, fp9);
+
+	for (uint32_t i = 0; i < iEliteKnightCount; ++i)
+	{
+		CElite_Knight::ELITEKNIGHT_DESC desc{};
+		fread(&desc, sizeof(CElite_Knight::ELITEKNIGHT_DESC), 1, fp9);
+
+		shared_ptr<CGameObject> pObj;
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Elite_Knight"),
+			ETOUI(LEVEL::GAMEPLAY), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp9);
+			return E_FAIL;
+		}
+	}
+
+	fclose(fp9);
 
 	return S_OK;
 }

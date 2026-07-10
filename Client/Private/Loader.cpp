@@ -8,6 +8,8 @@
 #include "Ladder.h"
 #include "Cell_Gate.h"
 #include "Big_Gate.h"
+#include "Shutter_Gate.h"
+#include "Elite_Knight.h"
 
 #include "Button.h"
 #include "Terrain.h"
@@ -450,6 +452,11 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
         CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Object/o8541.bin", XMMatrixScaling(0.01f, 0.01f, 0.01f)))))
         return E_FAIL;
 
+    /* For. Prototype_Component_Model_o8542 */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_o8542"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Object/o8542.bin", XMMatrixScaling(0.01f, 0.01f, 0.01f)))))
+        return E_FAIL;
+
     lstrcpy(m_szLoadingText, TEXT("Shader Loading..."));
 
     /* For. Prototype_Component_Shader_VtxMesh */
@@ -584,6 +591,16 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
     /* For. Prototype_GameObject_Big_Gate */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Big_Gate"),
         CBig_Gate::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_Shutter_Gate */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Shutter_Gate"),
+        CShutter_Gate::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_Elite_Knight */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Elite_Knight"),
+        CElite_Knight::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     lstrcpy(m_szLoadingText, TEXT("Loading Complete"));
@@ -776,6 +793,11 @@ HRESULT CLoader::Ready_For_Level_Tool()
         CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Object/o8541.bin", XMMatrixScaling(0.01f, 0.01f, 0.01f)))))
         return E_FAIL;
 
+    /* For. Prototype_Component_Model_o8542 */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_o8542"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Object/o8542.bin", XMMatrixScaling(0.01f, 0.01f, 0.01f)))))
+        return E_FAIL;
+
     /* For. Prototype_Component_Model_Hollow */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Hollow"),
         CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Hollow/Hollow.bin", PreTransformMatrix))))
@@ -951,6 +973,16 @@ HRESULT CLoader::Ready_For_Level_Tool()
     /* For. Prototype_GameObject_Big_Gate */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Big_Gate"),
         CBig_Gate::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_Shutter_Gate */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Shutter_Gate"),
+        CShutter_Gate::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_Elite_Knight */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Elite_Knight"),
+        CElite_Knight::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     lstrcpy(m_szLoadingText, TEXT("Loading Complete"));

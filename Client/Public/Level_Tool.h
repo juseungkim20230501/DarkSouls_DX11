@@ -12,6 +12,8 @@
 #include "Ladder.h"
 #include "Cell_Gate.h"
 #include "Big_Gate.h"
+#include "Shutter_Gate.h"
+#include "Elite_Knight.h"
 
 NS_BEGIN(Client)
 
@@ -86,6 +88,18 @@ private:
 	int32_t                                     m_iSelectedBigGate = { -1 };
 	CBig_Gate::BIGGATE_DESC					m_InputBigGateDesc = {};
 
+	/* For. Object_Shutter_Gate */
+	vector<CShutter_Gate::SHUTTERGATE_DESC>	m_PlacedShutterGate;
+	vector<shared_ptr<CShutter_Gate>>			m_PlacedShutterGateObjects;
+	int32_t                                     m_iSelectedShutterGate = { -1 };
+	CShutter_Gate::SHUTTERGATE_DESC			m_InputShutterGateDesc = {};
+
+	/* For. NPC_Elite_Knight */
+	vector<CElite_Knight::ELITEKNIGHT_DESC>	m_PlacedEliteKnight;
+	vector<shared_ptr<CElite_Knight>>			m_PlacedEliteKnightObjects;
+	int32_t                                     m_iSelectedEliteKnight = { -1 };
+	CElite_Knight::ELITEKNIGHT_DESC			m_InputEliteKnightDesc = {};
+
 private:
 	void Render_Panel_Spawn();
 	void Apply_Transform(shared_ptr<CHollow> pHollow, const CHollow::HOLLOW_DESC& desc);
@@ -97,6 +111,8 @@ private:
 	void Apply_Transform(shared_ptr<CLadder> pLadder, const CLadder::LADDER_DESC& desc);
 	void Apply_Transform(shared_ptr<CCell_Gate> pCellGate, const CCell_Gate::CELLGATE_DESC& desc);
 	void Apply_Transform(shared_ptr<CBig_Gate> pBigGate, const CBig_Gate::BIGGATE_DESC& desc);
+	void Apply_Transform(shared_ptr<CShutter_Gate> pShutterGate, const CShutter_Gate::SHUTTERGATE_DESC& desc);
+	void Apply_Transform(shared_ptr<CElite_Knight> pEliteKnight, const CElite_Knight::ELITEKNIGHT_DESC& desc);
 
 private:
 	HRESULT Ready_Layer_Camera(const wstring_t& strLayerTag);

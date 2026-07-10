@@ -32,6 +32,7 @@
     <ClCompile Include="..\Private\Camera_Free.cpp" />
     <ClCompile Include="..\Private\Camera_Player.cpp" />
     <ClCompile Include="..\Private\Cell_Gate.cpp" />
+    <ClCompile Include="..\Private\Elite_Knight.cpp" />
     <ClCompile Include="..\private\Head_Player.cpp" />
     <ClCompile Include="..\Private\Ladder.cpp" />
     <ClCompile Include="..\Private\Leg_Player.cpp" />
@@ -46,6 +47,7 @@
     <ClCompile Include="..\Private\Sequence_Loading.cpp" />
     <ClCompile Include="..\Private\Map.cpp" />
     <ClCompile Include="..\Private\Shield.cpp" />
+    <ClCompile Include="..\Private\Shutter_Gate.cpp" />
     <ClCompile Include="..\Private\Terrain.cpp" />
     <ClCompile Include="..\Private\Weapon.cpp" />
     <ClCompile Include="..\Private\Wrecking_Ball.cpp" />
@@ -74,6 +76,7 @@
     <ClInclude Include="..\Public\Cell_Gate.h" />
     <ClInclude Include="..\Public\Client_Defines.h" />
     <ClInclude Include="..\Public\Client_Enum.h" />
+    <ClInclude Include="..\Public\Elite_Knight.h" />
     <ClInclude Include="..\public\Head_Player.h" />
     <ClInclude Include="..\Public\Interactable.h" />
     <ClInclude Include="..\Public\Ladder.h" />
@@ -89,6 +92,7 @@
     <ClInclude Include="..\Public\Sequence_Loading.h" />
     <ClInclude Include="..\Public\Map.h" />
     <ClInclude Include="..\Public\Shield.h" />
+    <ClInclude Include="..\Public\Shutter_Gate.h" />
     <ClInclude Include="..\Public\Terrain.h" />
     <ClInclude Include="..\Public\Weapon.h" />
     <ClInclude Include="..\Public\Wrecking_Ball.h" />

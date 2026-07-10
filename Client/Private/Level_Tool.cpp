@@ -340,6 +340,62 @@ HRESULT CLevel_Tool::Ready_Layer_Object(const wstring_t& strLayerTag)
 
 	fclose(fp7);
 
+	FILE* fp8 = nullptr;
+	fopen_s(&fp8, "../Bin/Data/Shutter_Gate_Placements.dat", "rb");
+	if (!fp8)
+		return S_OK;
+
+	uint32_t iShutterGateCount = 0;
+	fread(&iShutterGateCount, sizeof(uint32_t), 1, fp8);
+
+	for (uint32_t i = 0; i < iShutterGateCount; ++i)
+	{
+		CShutter_Gate::SHUTTERGATE_DESC desc{};
+		fread(&desc, sizeof(CShutter_Gate::SHUTTERGATE_DESC), 1, fp8);
+
+		shared_ptr<CGameObject> pObj{};
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(
+			ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Shutter_Gate"),
+			ETOUI(LEVEL::TOOL), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp8);
+			return E_FAIL;
+		}
+
+		m_PlacedShutterGate.push_back(desc);
+		m_PlacedShutterGateObjects.push_back(dynamic_pointer_cast<CShutter_Gate>(pObj));
+	}
+
+	fclose(fp8);
+
+	FILE* fp9 = nullptr;
+	fopen_s(&fp9, "../Bin/Data/Elite_Knight_Placements.dat", "rb");
+	if (!fp9)
+		return S_OK;
+
+	uint32_t iEliteKnightCount = 0;
+	fread(&iEliteKnightCount, sizeof(uint32_t), 1, fp9);
+
+	for (uint32_t i = 0; i < iEliteKnightCount; ++i)
+	{
+		CElite_Knight::ELITEKNIGHT_DESC desc{};
+		fread(&desc, sizeof(CElite_Knight::ELITEKNIGHT_DESC), 1, fp9);
+
+		shared_ptr<CGameObject> pObj{};
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(
+			ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Elite_Knight"),
+			ETOUI(LEVEL::TOOL), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp9);
+			return E_FAIL;
+		}
+
+		m_PlacedEliteKnight.push_back(desc);
+		m_PlacedEliteKnightObjects.push_back(dynamic_pointer_cast<CElite_Knight>(pObj));
+	}
+
+	fclose(fp9);
+
 	return S_OK;
 }
 
@@ -1312,6 +1368,195 @@ void CLevel_Tool::Render_Panel_Spawn()
 			ImGui::EndTabItem();
 		}
 
+		if (ImGui::BeginTabItem("Shutter_Gate"))
+		{
+			ImGui::DragFloat3("Position##new", &m_InputShutterGateDesc.vPosition.x, 0.1f);
+			ImGui::SliderFloat("Rotation##new", &m_InputShutterGateDesc.fRotation, 0.f, 359.f);
+			ImGui::DragFloat3("Scale##new", &m_InputShutterGateDesc.vScale.x, 0.01f, 0.01f, 100.f);
+
+			if (ImGui::Button("Add"))
+			{
+				shared_ptr<CGameObject> pObj;
+				CGameInstance::Get().Add_GameObject_to_Layer(
+					ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Shutter_Gate"),
+					ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), &m_InputShutterGateDesc, &pObj);
+
+				if (pObj)
+				{
+					m_PlacedShutterGate.push_back(m_InputShutterGateDesc);
+					m_PlacedShutterGateObjects.push_back(dynamic_pointer_cast<CShutter_Gate>(pObj));
+					m_iSelectedShutterGate = static_cast<int32_t>(m_PlacedShutterGate.size()) - 1;
+				}
+			}
+
+			ImGui::Separator();
+			ImGui::Text("Placed : %d", static_cast<int32_t>(m_PlacedShutterGate.size()));
+
+			for (int32_t i = 0; i < static_cast<int32_t>(m_PlacedShutterGate.size()); ++i)
+			{
+				const auto& p = m_PlacedShutterGate[i];
+				char label[64];
+				sprintf_s(label, "[%d] (%.1f, %.1f, %.1f)", i,
+					p.vPosition.x, p.vPosition.y, p.vPosition.z);
+
+				if (ImGui::Selectable(label, m_iSelectedShutterGate == i))
+					m_iSelectedShutterGate = i;
+			}
+
+			if (m_iSelectedShutterGate >= 0 && m_iSelectedShutterGate < static_cast<int32_t>(m_PlacedShutterGate.size()))
+			{
+				ImGui::Separator();
+				ImGui::Text("== Transform ==");
+
+				auto& desc         = m_PlacedShutterGate[m_iSelectedShutterGate];
+				auto  pShutterGate = m_PlacedShutterGateObjects[m_iSelectedShutterGate];
+				bool  bDirty       = false;
+
+				bDirty |= ImGui::DragFloat3("Position##edit", &desc.vPosition.x, 0.1f);
+				bDirty |= ImGui::SliderFloat("Rotation##edit", &desc.fRotation, 0.f, 359.f);
+				bDirty |= ImGui::DragFloat3("Scale##edit", &desc.vScale.x, 0.01f, 0.01f, 100.f);
+
+				if (bDirty && pShutterGate)
+					Apply_Transform(pShutterGate, desc);
+
+				if (pShutterGate)
+				{
+					ImGui::Separator();
+					ImGui::Text("== Animation ==");
+
+					uint32_t iNumAnims = pShutterGate->Get_NumAnimations();
+					int32_t  iCurAnim  = static_cast<int32_t>(pShutterGate->Get_CurrentAnimIndex());
+
+					if (ImGui::BeginCombo("Animation##edit",
+						iNumAnims > 0 ? pShutterGate->Get_AnimationName(iCurAnim) : "None"))
+					{
+						for (uint32_t i = 0; i < iNumAnims; ++i)
+						{
+							bool bSelected = (iCurAnim == static_cast<int32_t>(i));
+							if (ImGui::Selectable(pShutterGate->Get_AnimationName(i), bSelected))
+								pShutterGate->Set_AnimationIndex(i);
+
+							if (bSelected)
+								ImGui::SetItemDefaultFocus();
+						}
+
+						ImGui::EndCombo();
+					}
+				}
+
+				ImGui::Separator();
+				if (ImGui::Button("Delete##Shutter_Gate"))
+				{
+					if (pShutterGate)
+						CGameInstance::Get().Remove_GameObject_from_Layer(ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), pShutterGate);
+
+					m_PlacedShutterGate.erase(m_PlacedShutterGate.begin() + m_iSelectedShutterGate);
+					m_PlacedShutterGateObjects.erase(m_PlacedShutterGateObjects.begin() + m_iSelectedShutterGate);
+					m_iSelectedShutterGate = -1;
+				}
+			}
+
+			ImGui::Separator();
+			if (ImGui::Button("Save##Shutter_Gate"))
+			{
+				CreateDirectoryA("../Bin/Data", nullptr);
+
+				FILE* fp = nullptr;
+				fopen_s(&fp, "../Bin/Data/Shutter_Gate_Placements.dat", "wb");
+				if (fp)
+				{
+					uint32_t iCount = static_cast<uint32_t>(m_PlacedShutterGate.size());
+					fwrite(&iCount, sizeof(uint32_t), 1, fp);
+					fwrite(m_PlacedShutterGate.data(), sizeof(CShutter_Gate::SHUTTERGATE_DESC), iCount, fp);
+					fclose(fp);
+				}
+			}
+
+			ImGui::EndTabItem();
+		}
+
+		if (ImGui::BeginTabItem("Elite_Knight"))
+		{
+			ImGui::DragFloat3("Position##new", &m_InputEliteKnightDesc.vPosition.x, 0.1f);
+			ImGui::SliderFloat("Rotation##new", &m_InputEliteKnightDesc.fRotation, 0.f, 359.f);
+			ImGui::DragFloat3("Scale##new", &m_InputEliteKnightDesc.vScale.x, 0.01f, 0.01f, 100.f);
+
+			if (ImGui::Button("Add"))
+			{
+				shared_ptr<CGameObject> pObj;
+				CGameInstance::Get().Add_GameObject_to_Layer(
+					ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Elite_Knight"),
+					ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), &m_InputEliteKnightDesc, &pObj);
+
+				if (pObj)
+				{
+					m_PlacedEliteKnight.push_back(m_InputEliteKnightDesc);
+					m_PlacedEliteKnightObjects.push_back(dynamic_pointer_cast<CElite_Knight>(pObj));
+					m_iSelectedEliteKnight = static_cast<int32_t>(m_PlacedEliteKnight.size()) - 1;
+				}
+			}
+
+			ImGui::Separator();
+			ImGui::Text("Placed : %d", static_cast<int32_t>(m_PlacedEliteKnight.size()));
+
+			for (int32_t i = 0; i < static_cast<int32_t>(m_PlacedEliteKnight.size()); ++i)
+			{
+				const auto& p = m_PlacedEliteKnight[i];
+				char label[64];
+				sprintf_s(label, "[%d] (%.1f, %.1f, %.1f)", i,
+					p.vPosition.x, p.vPosition.y, p.vPosition.z);
+
+				if (ImGui::Selectable(label, m_iSelectedEliteKnight == i))
+					m_iSelectedEliteKnight = i;
+			}
+
+			if (m_iSelectedEliteKnight >= 0 && m_iSelectedEliteKnight < static_cast<int32_t>(m_PlacedEliteKnight.size()))
+			{
+				ImGui::Separator();
+				ImGui::Text("== Transform ==");
+
+				auto& desc        = m_PlacedEliteKnight[m_iSelectedEliteKnight];
+				auto  pEliteKnight = m_PlacedEliteKnightObjects[m_iSelectedEliteKnight];
+				bool  bDirty      = false;
+
+				bDirty |= ImGui::DragFloat3("Position##edit", &desc.vPosition.x, 0.1f);
+				bDirty |= ImGui::SliderFloat("Rotation##edit", &desc.fRotation, 0.f, 359.f);
+				bDirty |= ImGui::DragFloat3("Scale##edit", &desc.vScale.x, 0.01f, 0.01f, 100.f);
+
+				if (bDirty && pEliteKnight)
+					Apply_Transform(pEliteKnight, desc);
+
+				ImGui::Separator();
+				if (ImGui::Button("Delete##Elite_Knight"))
+				{
+					if (pEliteKnight)
+						CGameInstance::Get().Remove_GameObject_from_Layer(ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), pEliteKnight);
+
+					m_PlacedEliteKnight.erase(m_PlacedEliteKnight.begin() + m_iSelectedEliteKnight);
+					m_PlacedEliteKnightObjects.erase(m_PlacedEliteKnightObjects.begin() + m_iSelectedEliteKnight);
+					m_iSelectedEliteKnight = -1;
+				}
+			}
+
+			ImGui::Separator();
+			if (ImGui::Button("Save##Elite_Knight"))
+			{
+				CreateDirectoryA("../Bin/Data", nullptr);
+
+				FILE* fp = nullptr;
+				fopen_s(&fp, "../Bin/Data/Elite_Knight_Placements.dat", "wb");
+				if (fp)
+				{
+					uint32_t iCount = static_cast<uint32_t>(m_PlacedEliteKnight.size());
+					fwrite(&iCount, sizeof(uint32_t), 1, fp);
+					fwrite(m_PlacedEliteKnight.data(), sizeof(CElite_Knight::ELITEKNIGHT_DESC), iCount, fp);
+					fclose(fp);
+				}
+			}
+
+			ImGui::EndTabItem();
+		}
+
 		ImGui::EndTabBar();
 	}
 
@@ -1389,6 +1634,20 @@ void CLevel_Tool::Apply_Transform(shared_ptr<CCell_Gate> pCellGate, const CCell_
 void CLevel_Tool::Apply_Transform(shared_ptr<CBig_Gate> pBigGate, const CBig_Gate::BIGGATE_DESC& desc)
 {
 	pBigGate->Apply_Transform(desc);
+}
+
+void CLevel_Tool::Apply_Transform(shared_ptr<CShutter_Gate> pShutterGate, const CShutter_Gate::SHUTTERGATE_DESC& desc)
+{
+	pShutterGate->Apply_Transform(desc);
+}
+
+void CLevel_Tool::Apply_Transform(shared_ptr<CElite_Knight> pEliteKnight, const CElite_Knight::ELITEKNIGHT_DESC& desc)
+{
+	auto pTransform = pEliteKnight->Get_Transform();
+	pTransform->Scale(desc.vScale.x, desc.vScale.y, desc.vScale.z);
+	pTransform->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), desc.fRotation);
+	pTransform->Set_State(STATE::POSITION,
+		XMVectorSet(desc.vPosition.x, desc.vPosition.y, desc.vPosition.z, 1.f));
 }
 
 void CLevel_Tool::Free()
