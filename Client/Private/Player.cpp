@@ -880,18 +880,18 @@ void CPlayer::Late_Update(f32_t fTimeDelta)
 	__super::Late_Update(fTimeDelta);
 
 	CGameInstance::Get().Add_RenderObject(RENDERGROUP::NONBLEND, static_pointer_cast<CGameObject>(shared_from_this()));
+
+#ifdef _DEBUG
+	CGameInstance::Get().Add_DebugComponent(m_pCollisionCom);
+	CGameInstance::Get().Add_DebugComponent(m_pColliderCom);
+
+	if (ETOUI(PLAYER_STATE::FALL_ATTACK) == m_iState || ETOUI(PLAYER_STATE::FALL_ATTACK_READY) == m_iState)
+		CGameInstance::Get().Add_DebugComponent(m_pFallAttackColliderCom);
+#endif // _DEBUG
 }
 
 HRESULT CPlayer::Render()
 {
-#ifdef _DEBUG
-	//m_pNavigationCom->Render();
-	m_pCollisionCom->Render();
-	m_pColliderCom->Render();
-	if (ETOUI(PLAYER_STATE::FALL_ATTACK) == m_iState || ETOUI(PLAYER_STATE::FALL_ATTACK_READY) == m_iState)
-		m_pFallAttackColliderCom->Render();
-#endif // _DEBUG
-
 	return S_OK;
 }
 

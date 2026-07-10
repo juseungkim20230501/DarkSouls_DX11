@@ -50,6 +50,11 @@ void CBonfire::Update(f32_t fTimeDelta)
 void CBonfire::Late_Update(f32_t fTimeDelta)
 {
 	CGameInstance::Get().Add_RenderObject(RENDERGROUP::NONBLEND, static_pointer_cast<CGameObject>(shared_from_this()));
+
+#ifdef _DEBUG
+	CGameInstance::Get().Add_DebugComponent(m_pColliderCom);
+#endif // _DEBUG
+
 }
 
 HRESULT CBonfire::Render()
@@ -62,8 +67,10 @@ HRESULT CBonfire::Render()
 	for (uint32_t i = 0; i < iNumMeshes; ++i)
 	{
 		m_pModelCom->Bind_Material(m_pShaderCom, "g_DiffuseTexture", i, TEXTURE::DIFFUSE, 0);
-		//m_pModelCom->Bind_Material(m_pShaderCom, "g_NormalTexture",    i, TEXTURE::NORMAL,    0);
-		//m_pModelCom->Bind_Material(m_pShaderCom, "g_SpecularTexture",  i, TEXTURE::SPECULAR,  0);
+		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_NormalTexture", i, TEXTURE::NORMAL, 0)))
+			m_pShaderCom->Bind_Texture("g_NormalTexture", nullptr);
+		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_SpecularTexture", i, TEXTURE::SPECULAR, 0)))
+			m_pShaderCom->Bind_Texture("g_SpecularTexture", nullptr);
 
 		if (FAILED(m_pShaderCom->Begin(0)))
 			return E_FAIL;
@@ -71,10 +78,6 @@ HRESULT CBonfire::Render()
 		if (FAILED(m_pModelCom->Render(i)))
 			return E_FAIL;
 	}
-
-#ifdef _DEBUG
-	m_pColliderCom->Render();
-#endif // _DEBUG
 
 	return S_OK;
 }
@@ -111,8 +114,6 @@ HRESULT CBonfire::Bind_ShaderResources()
 	if (FAILED(CGameInstance::Get().Bind_Transform(m_pShaderCom, "g_ViewMatrix", D3DTS::VIEW)))
 		return E_FAIL;
 	if (FAILED(CGameInstance::Get().Bind_Transform(m_pShaderCom, "g_ProjMatrix", D3DTS::PROJ)))
-		return E_FAIL;
-	if (FAILED(CGameInstance::Get().Bind_CamPosition(m_pShaderCom, "g_vCamPosition")))
 		return E_FAIL;
 
 	return S_OK;

@@ -17,7 +17,6 @@ CAsylum_Demon::~CAsylum_Demon()
 {
 }
 
-#ifdef _DEBUG
 uint32_t CAsylum_Demon::Get_NumAnimations() const
 {
 	return m_pModelCom->Get_NumAnimations();
@@ -37,7 +36,6 @@ void CAsylum_Demon::Set_AnimationIndex(uint32_t iAnimIndex)
 {
 	m_pModelCom->Set_Animation(iAnimIndex, true);
 }
-#endif // _DEBUG
 
 HRESULT CAsylum_Demon::Initialize_Prototype()
 {
@@ -252,6 +250,13 @@ void CAsylum_Demon::Compute_AppearFallY()
 void CAsylum_Demon::Late_Update(f32_t fTimeDelta)
 {
 	CGameInstance::Get().Add_RenderObject(RENDERGROUP::NONBLEND, static_pointer_cast<CGameObject>(shared_from_this()));
+
+#ifdef _DEBUG
+	if (m_bAttackColliderActive)
+		CGameInstance::Get().Add_DebugComponent(m_pAttackColliderCom);
+	CGameInstance::Get().Add_DebugComponent(m_pHeadColliderCom);
+	CGameInstance::Get().Add_DebugComponent(m_pBodyColliderCom);
+#endif // _DEBUG
 }
 
 HRESULT CAsylum_Demon::Render()
@@ -266,6 +271,12 @@ HRESULT CAsylum_Demon::Render()
 		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_DiffuseTexture", i, TEXTURE::DIFFUSE, 0)))
 			return E_FAIL;
 
+		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_NormalTexture", i, TEXTURE::NORMAL, 0)))
+			return E_FAIL;
+
+		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_SpecularTexture", i, TEXTURE::SPECULAR, 0)))
+			m_pShaderCom->Bind_Texture("g_SpecularTexture", nullptr);
+
 		if (FAILED(m_pModelCom->Bind_BoneMatrices(m_pShaderCom, "g_BoneMatrices", i)))
 			return E_FAIL;
 
@@ -275,13 +286,6 @@ HRESULT CAsylum_Demon::Render()
 		if (FAILED(m_pModelCom->Render(i)))
 			return E_FAIL;
 	}
-
-#ifdef _DEBUG
-	if (m_bAttackColliderActive)
-		m_pAttackColliderCom->Render();
-	m_pHeadColliderCom->Render();
-	m_pBodyColliderCom->Render();
-#endif // _DEBUG
 
 	return S_OK;
 }
@@ -337,8 +341,6 @@ HRESULT CAsylum_Demon::Bind_ShaderResources()
 	if (FAILED(CGameInstance::Get().Bind_Transform(m_pShaderCom, "g_ViewMatrix", D3DTS::VIEW)))
 		return E_FAIL;
 	if (FAILED(CGameInstance::Get().Bind_Transform(m_pShaderCom, "g_ProjMatrix", D3DTS::PROJ)))
-		return E_FAIL;
-	if (FAILED(CGameInstance::Get().Bind_CamPosition(m_pShaderCom, "g_vCamPosition")))
 		return E_FAIL;
 
 	return S_OK;

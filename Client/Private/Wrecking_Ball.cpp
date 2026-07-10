@@ -11,7 +11,6 @@ CWrecking_Ball::~CWrecking_Ball()
 {
 }
 
-#ifdef _DEBUG
 uint32_t CWrecking_Ball::Get_NumAnimations() const
 {
 	return m_pModelCom->Get_NumAnimations();
@@ -31,7 +30,6 @@ void CWrecking_Ball::Set_AnimationIndex(uint32_t iAnimIndex)
 {
 	m_pModelCom->Set_Animation(iAnimIndex, true);
 }
-#endif // _DEBUG
 
 HRESULT CWrecking_Ball::Initialize_Prototype()
 {
@@ -96,6 +94,10 @@ void CWrecking_Ball::Play()
 void CWrecking_Ball::Late_Update(f32_t fTimeDelta)
 {
 	CGameInstance::Get().Add_RenderObject(RENDERGROUP::NONBLEND, static_pointer_cast<CGameObject>(shared_from_this()));
+
+#ifdef _DEBUG
+	CGameInstance::Get().Add_DebugComponent(m_pColliderCom);
+#endif // _DEBUG
 }
 
 HRESULT CWrecking_Ball::Render()
@@ -110,6 +112,12 @@ HRESULT CWrecking_Ball::Render()
 		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_DiffuseTexture", i, TEXTURE::DIFFUSE, 0)))
 			return E_FAIL;
 
+		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_NormalTexture", i, TEXTURE::NORMAL, 0)))
+			return E_FAIL;
+
+		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_SpecularTexture", i, TEXTURE::SPECULAR, 0)))
+			m_pShaderCom->Bind_Texture("g_SpecularTexture", nullptr);
+
 		if (FAILED(m_pModelCom->Bind_BoneMatrices(m_pShaderCom, "g_BoneMatrices", i)))
 			return E_FAIL;
 
@@ -119,10 +127,6 @@ HRESULT CWrecking_Ball::Render()
 		if (FAILED(m_pModelCom->Render(i)))
 			return E_FAIL;
 	}
-
-#ifdef _DEBUG
-	m_pColliderCom->Render();
-#endif // _DEBUG
 
 	return S_OK;
 }
@@ -159,8 +163,6 @@ HRESULT CWrecking_Ball::Bind_ShaderResources()
 	if (FAILED(CGameInstance::Get().Bind_Transform(m_pShaderCom, "g_ViewMatrix", D3DTS::VIEW)))
 		return E_FAIL;
 	if (FAILED(CGameInstance::Get().Bind_Transform(m_pShaderCom, "g_ProjMatrix", D3DTS::PROJ)))
-		return E_FAIL;
-	if (FAILED(CGameInstance::Get().Bind_CamPosition(m_pShaderCom, "g_vCamPosition")))
 		return E_FAIL;
 
 	return S_OK;

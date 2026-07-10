@@ -10,7 +10,6 @@ CHollow::~CHollow()
 {
 }
 
-#ifdef _DEBUG
 uint32_t CHollow::Get_NumAnimations() const
 {
 	return m_pModelCom->Get_NumAnimations();
@@ -30,7 +29,6 @@ void CHollow::Set_AnimationIndex(uint32_t iAnimIndex)
 {
 	m_pModelCom->Set_Animation(iAnimIndex, true);
 }
-#endif // _DEBUG
 
 HRESULT CHollow::Initialize_Prototype()
 {
@@ -104,6 +102,12 @@ HRESULT CHollow::Render()
 		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_DiffuseTexture", i, TEXTURE::DIFFUSE, 0)))
 			return E_FAIL;
 
+		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_NormalTexture", i, TEXTURE::NORMAL, 0)))
+			return E_FAIL;
+
+		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_SpecularTexture", i, TEXTURE::SPECULAR, 0)))
+			m_pShaderCom->Bind_Texture("g_SpecularTexture", nullptr);
+
 		if (FAILED(m_pModelCom->Bind_BoneMatrices(m_pShaderCom, "g_BoneMatrices", i)))
 			return E_FAIL;
 
@@ -141,8 +145,6 @@ HRESULT CHollow::Bind_ShaderResources()
 	if (FAILED(CGameInstance::Get().Bind_Transform(m_pShaderCom, "g_ViewMatrix", D3DTS::VIEW)))
 		return E_FAIL;
 	if (FAILED(CGameInstance::Get().Bind_Transform(m_pShaderCom, "g_ProjMatrix", D3DTS::PROJ)))
-		return E_FAIL;
-	if (FAILED(CGameInstance::Get().Bind_CamPosition(m_pShaderCom, "g_vCamPosition")))
 		return E_FAIL;
 
 	return S_OK;

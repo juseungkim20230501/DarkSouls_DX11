@@ -12,7 +12,6 @@ CCell_Gate::~CCell_Gate()
 {
 }
 
-#ifdef _DEBUG
 uint32_t CCell_Gate::Get_NumAnimations() const
 {
 	return m_pModelCom->Get_NumAnimations();
@@ -33,7 +32,6 @@ void CCell_Gate::Set_AnimationIndex(uint32_t iAnimIndex)
 	m_pModelCom->Set_Animation(iAnimIndex, true);
 	m_isOpening = true;
 }
-#endif // _DEBUG
 
 HRESULT CCell_Gate::Initialize_Prototype()
 {
@@ -113,6 +111,10 @@ void CCell_Gate::Update(f32_t fTimeDelta)
 void CCell_Gate::Late_Update(f32_t fTimeDelta)
 {
 	CGameInstance::Get().Add_RenderObject(RENDERGROUP::NONBLEND, static_pointer_cast<CGameObject>(shared_from_this()));
+
+#ifdef _DEBUG
+	CGameInstance::Get().Add_DebugComponent(m_pColliderCom);
+#endif // _DEBUG
 }
 
 HRESULT CCell_Gate::Render()
@@ -126,6 +128,12 @@ HRESULT CCell_Gate::Render()
 	{
 		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_DiffuseTexture", i, TEXTURE::DIFFUSE, 0)))
 			return E_FAIL;
+
+		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_NormalTexture", i, TEXTURE::NORMAL, 0)))
+			m_pShaderCom->Bind_Texture("g_NormalTexture", nullptr);
+
+		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_SpecularTexture", i, TEXTURE::SPECULAR, 0)))
+			m_pShaderCom->Bind_Texture("g_SpecularTexture", nullptr);
 
 		if (FAILED(m_pModelCom->Bind_BoneMatrices(m_pShaderCom, "g_BoneMatrices", i)))
 			return E_FAIL;
@@ -142,10 +150,6 @@ HRESULT CCell_Gate::Render()
 		if (m_isMirrored)
 			m_pContext->RSSetState(nullptr);
 	}
-
-#ifdef _DEBUG
-	m_pColliderCom->Render();
-#endif // _DEBUG
 
 	return S_OK;
 }
@@ -196,8 +200,6 @@ HRESULT CCell_Gate::Bind_ShaderResources()
 	if (FAILED(CGameInstance::Get().Bind_Transform(m_pShaderCom, "g_ViewMatrix", D3DTS::VIEW)))
 		return E_FAIL;
 	if (FAILED(CGameInstance::Get().Bind_Transform(m_pShaderCom, "g_ProjMatrix", D3DTS::PROJ)))
-		return E_FAIL;
-	if (FAILED(CGameInstance::Get().Bind_CamPosition(m_pShaderCom, "g_vCamPosition")))
 		return E_FAIL;
 
 	return S_OK;

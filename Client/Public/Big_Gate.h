@@ -28,13 +28,11 @@ private:
 public:
 	~CBig_Gate();
 
-#ifdef _DEBUG
 public:
 	uint32_t      Get_NumAnimations() const;
 	uint32_t      Get_CurrentAnimIndex() const;
 	const char_t* Get_AnimationName(uint32_t iAnimIndex) const;
 	void          Set_AnimationIndex(uint32_t iAnimIndex);
-#endif // _DEBUG
 
 public:
 	virtual HRESULT Initialize_Prototype() override;

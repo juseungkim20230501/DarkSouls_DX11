@@ -76,13 +76,11 @@ private:
 public:
 	~CAsylum_Demon();
 
-#ifdef _DEBUG
 public:
 	uint32_t      Get_NumAnimations() const;
 	uint32_t      Get_CurrentAnimIndex() const;
 	const char_t* Get_AnimationName(uint32_t iAnimIndex) const;
 	void          Set_AnimationIndex(uint32_t iAnimIndex);
-#endif // _DEBUG
 
 public:
 	void Set_CollisionCom(shared_ptr<CCollision> pCollision) { m_pCollisionCom = pCollision; }

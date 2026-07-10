@@ -63,6 +63,10 @@ void CElite_Knight::Update(f32_t fTimeDelta)
 void CElite_Knight::Late_Update(f32_t fTimeDelta)
 {
 	__super::Late_Update(fTimeDelta);
+
+#ifdef _DEBUG
+	CGameInstance::Get().Add_DebugComponent(m_pColliderCom);
+#endif // _DEBUG
 }
 
 HRESULT CElite_Knight::Render()
