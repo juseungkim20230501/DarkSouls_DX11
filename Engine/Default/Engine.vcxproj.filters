@@ -160,6 +160,9 @@
     <Filter Include="02. Utility\07. Fonts\Manager">
       <UniqueIdentifier>{1bfad725-14e1-4406-b01a-94dc9ec6debd}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. Utility\08. RenderTargets\Manager">
+      <UniqueIdentifier>{bfdd2133-205d-4354-8406-d918639397cf}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Public\Engine_Defines.h">
@@ -324,6 +327,12 @@
     <ClInclude Include="..\Public\Font_Manager.h">
       <Filter>02. Utility\07. Fonts\Manager</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\RenderTarget.h">
+      <Filter>02. Utility\08. RenderTargets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Target_Manager.h">
+      <Filter>02. Utility\08. RenderTargets\Manager</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Private\GameInstance.cpp">
@@ -470,6 +479,12 @@
     <ClCompile Include="..\Private\Font_Manager.cpp">
       <Filter>02. Utility\07. Fonts\Manager</Filter>
     </ClCompile>
+    <ClCompile Include="..\Private\RenderTarget.cpp">
+      <Filter>02. Utility\08. RenderTargets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Target_Manager.cpp">
+      <Filter>02. Utility\08. RenderTargets\Manager</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="..\Bin\ShaderFiles\Engine_Shader_Defines.hlsli">
@@ -478,6 +493,9 @@
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="..\Bin\ShaderFiles\Shader_Cell.hlsl">
+      <Filter>03. ShaderFiles</Filter>
+    </FxCompile>
+    <FxCompile Include="..\Bin\ShaderFiles\Shader_Deferred.hlsl">
       <Filter>03. ShaderFiles</Filter>
     </FxCompile>
   </ItemGroup>

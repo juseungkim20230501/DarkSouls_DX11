@@ -12,6 +12,7 @@
 #include "Hit_Manager.h"
 #include "Light_Manager.h"
 #include "Font_Manager.h"
+#include "Target_Manager.h"
 
 CGameInstance::CGameInstance()
 {
@@ -31,6 +32,10 @@ HRESULT CGameInstance::Initialize_Engine(const ENGINE_DESC& EngineDesc, ComPtr<I
 
 	m_pInput_Device = CInput_Device::Create(EngineDesc.hInst, EngineDesc.hWnd);
 	if (!m_pInput_Device)
+		return E_FAIL;
+
+	m_pTarget_Manager = CTarget_Manager::Create(pOutDevice, pOutContext);
+	if (!m_pTarget_Manager)
 		return E_FAIL;
 
 	m_pRenderer = CRenderer::Create(pOutDevice, pOutContext);
@@ -211,6 +216,13 @@ HRESULT CGameInstance::Add_RenderObject(RENDERGROUP eRenderGroupID, shared_ptr<c
 	return m_pRenderer->Add_RenderObject(eRenderGroupID, pRenderObject);
 }
 
+#ifdef _DEBUG
+HRESULT CGameInstance::Add_DebugComponent(shared_ptr<class CComponent> pDebugComponent)
+{
+	return m_pRenderer->Add_DebugComponent(pDebugComponent);
+}
+#endif
+
 void CGameInstance::Add_Collider(shared_ptr<CTransform> pTransformCom, f32_t fRadius, f32_t fHalfHeight)
 {
 	m_pCollision_Manager->Add_Collider(pTransformCom, fRadius, fHalfHeight);
@@ -266,8 +278,68 @@ HRESULT CGameInstance::Bind_InverseTransform(shared_ptr<class CShader> pShader, 
 	return m_pPipeLine->Bind_InverseTransform(pShader, pConstantName, eType);
 }
 
+HRESULT CGameInstance::Add_Light(const LIGHT_DESC& LightDesc)
+{
+	return m_pLight_Manager->Add_Light(LightDesc);
+}
+
+HRESULT CGameInstance::Render_Lights(shared_ptr<class CShader> pShader, shared_ptr<class CVIBuffer_Rect> pVIBuffer)
+{
+	return m_pLight_Manager->Render_Lights(pShader, pVIBuffer);
+}
+
+HRESULT CGameInstance::Add_Font(const wstring& strFontTag, const tchar_t* pFontFilePath)
+{
+	return m_pFont_Manager->Add_Font(strFontTag, pFontFilePath);
+}
+
+void CGameInstance::Draw_Text(const wstring& strFontTag, const tchar_t* pText, const float2_t& vPosition, fvector_t vColor, f32_t fRotation, const float2_t& vOrigin, f32_t fScale)
+{
+	return m_pFont_Manager->Draw(strFontTag, pText, vPosition, vColor, fRotation, vOrigin, fScale);
+}
+
+HRESULT CGameInstance::Add_RenderTarget(const wstring_t& strTargetTag, uint32_t iWidth, uint32_t iHeight, DXGI_FORMAT ePixelFormat, const float4_t& vClearColor)
+{
+	return m_pTarget_Manager->Add_RenderTarget(strTargetTag, iWidth, iHeight, ePixelFormat, vClearColor);
+}
+
+HRESULT CGameInstance::Add_MRT(const wstring_t& strMRTTag, const wstring_t& strTargetTag)
+{
+	return m_pTarget_Manager->Add_MRT(strMRTTag, strTargetTag);
+}
+
+HRESULT CGameInstance::Begin_MRT(const wstring_t& strMRTTag)
+{
+	return m_pTarget_Manager->Begin_MRT(strMRTTag);
+}
+
+HRESULT CGameInstance::End_MRT()
+{
+	return m_pTarget_Manager->End_MRT();
+}
+
+HRESULT CGameInstance::Bind_RT_SRV(const wstring_t& strTargetTag, shared_ptr<class CShader> pShader, const char_t* pConstantName)
+{
+	return m_pTarget_Manager->Bind_SRV(strTargetTag, pShader, pConstantName);
+}
+
+#ifdef _DEBUG
+
+HRESULT CGameInstance::Ready_RT_DebugDesc(const wstring_t& strTargetTag, f32_t fX, f32_t fY, f32_t fSizeX, f32_t fSizeY)
+{
+	return m_pTarget_Manager->Ready_DebugDesc(strTargetTag, fX, fY, fSizeX, fSizeY);
+}
+
+HRESULT CGameInstance::Render_MRT(const wstring_t& strMRTTag, shared_ptr<class CShader> pShader, shared_ptr<class CVIBuffer_Rect> pVIBuffer)
+{
+	return m_pTarget_Manager->Render_MRT(strMRTTag, pShader, pVIBuffer);
+}
+
+#endif
+
 void CGameInstance::Release_Engine()
 {
+	m_pTarget_Manager.reset();
 	m_pFont_Manager.reset();
 	m_pLight_Manager.reset();
 	m_pHit_Manager.reset();

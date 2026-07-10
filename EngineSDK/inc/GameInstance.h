@@ -59,6 +59,9 @@ public: /* For. Object_Mananger */
 
 public: /* For. Renderer */
 	HRESULT Add_RenderObject(RENDERGROUP eRenderGroupID, shared_ptr<class CGameObject> pRenderObject);
+#ifdef _DEBUG
+	HRESULT Add_DebugComponent(shared_ptr<class CComponent> pDebugComponent);
+#endif
 
 public: /* For. Collision_Manager */
 	void   Add_Collider(shared_ptr<class CTransform> pTransformCom, f32_t fRadius, f32_t fHalfHeight);
@@ -85,6 +88,19 @@ public: /* For.Font_Manager */
 	HRESULT Add_Font(const wstring& strFontTag, const tchar_t* pFontFilePath);
 	void Draw_Text(const wstring& strFontTag, const tchar_t* pText, const float2_t& vPosition, fvector_t vColor = Colors::White, f32_t fRotation = 0.f, const float2_t& vOrigin = float2_t(0.f, 0.f), f32_t fScale = 1.f);
 
+public: /* For.Target_Manager */
+	HRESULT Add_RenderTarget(const wstring_t& strTargetTag, uint32_t iWidth, uint32_t iHeight, DXGI_FORMAT ePixelFormat, const float4_t& vClearColor);
+	HRESULT Add_MRT(const wstring_t& strMRTTag, const wstring_t& strTargetTag);
+	HRESULT Begin_MRT(const wstring_t& strMRTTag);
+	HRESULT End_MRT();
+	HRESULT Bind_RT_SRV(const wstring_t& strTargetTag, shared_ptr<class CShader> pShader, const char_t* pConstantName);
+
+#ifdef _DEBUG
+public:
+	HRESULT Ready_RT_DebugDesc(const wstring_t& strTargetTag, f32_t fX, f32_t fY, f32_t fSizeX, f32_t fSizeY);
+	HRESULT Render_MRT(const wstring_t& strMRTTag, shared_ptr<class CShader> pShader, shared_ptr<class CVIBuffer_Rect> pVIBuffer);
+#endif
+
 private:
 	unique_ptr<class CTimer_Manager> m_pTimer_Manager = { nullptr };
 	unique_ptr<class CGraphic_Device> m_pGraphic_Device = { nullptr };
@@ -98,6 +114,7 @@ private:
 	unique_ptr<class CHit_Manager> m_pHit_Manager = { nullptr };
 	unique_ptr<class CLight_Manager> m_pLight_Manager = { nullptr };
 	unique_ptr<class CFont_Manager> m_pFont_Manager = { nullptr };
+	unique_ptr<class CTarget_Manager> m_pTarget_Manager = { nullptr };
 
 private:
 	float2_t m_vViewportDesc = {};

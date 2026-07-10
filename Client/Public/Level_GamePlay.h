@@ -28,6 +28,7 @@ private:
 	shared_ptr<CCollision> m_pCollision = { nullptr };
 
 private:
+	HRESULT Ready_Lights();
 	HRESULT Ready_Layer_Camera(const wstring_t& strLayerTag, const float4x4_t* pPlayerWorldMatrix);
 	HRESULT Ready_Layer_BackGround(const wstring_t& strLayerTag);
 	HRESULT Ready_Layer_Player(const wstring_t& strLayerTag, const float4x4_t** ppOutPlayerWorldMatrix);

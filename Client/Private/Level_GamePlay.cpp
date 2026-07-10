@@ -35,6 +35,9 @@ HRESULT CLevel_GamePlay::Initialize()
 	if (FAILED(__super::Initialize()))
 		return E_FAIL;
 
+	if (FAILED(Ready_Lights()))
+		return E_FAIL;
+
 	if (FAILED(Ready_Layer_BackGround(TEXT("Layer_Map"))))
 		return E_FAIL;
 
@@ -72,6 +75,21 @@ HRESULT CLevel_GamePlay::Render()
 #ifdef _DEBUG
 	SetWindowText(g_hWnd, TEXT("Level GamePlay"));
 #endif
+
+	return S_OK;
+}
+
+HRESULT CLevel_GamePlay::Ready_Lights()
+{
+	LIGHT_DESC			LightDesc{};
+	LightDesc.eType = LIGHT::DIRECTIONAL;
+	LightDesc.vDirection = float4_t(1.f, -1.f, -1.f, 0.f);
+	LightDesc.vDiffuse = float4_t(1.f, 1.f, 1.f, 1.f);
+	LightDesc.vAmbient = float4_t(0.4f, 0.4f, 0.4f, 1.f);
+	LightDesc.vSpecular = float4_t(1.f, 1.f, 1.f, 1.f);
+
+	if (FAILED(CGameInstance::Get().Add_Light(LightDesc)))
+		return E_FAIL;
 
 	return S_OK;
 }
