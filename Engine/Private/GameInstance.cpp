@@ -10,6 +10,8 @@
 #include "PipeLine.h"
 #include "Collision_Manager.h"
 #include "Hit_Manager.h"
+#include "Light_Manager.h"
+#include "Font_Manager.h"
 
 CGameInstance::CGameInstance()
 {
@@ -61,6 +63,14 @@ HRESULT CGameInstance::Initialize_Engine(const ENGINE_DESC& EngineDesc, ComPtr<I
 
 	m_pHit_Manager = CHit_Manager::Create();
 	if (!m_pHit_Manager)
+		return E_FAIL;
+
+	m_pLight_Manager = CLight_Manager::Create();
+	if (!m_pLight_Manager)
+		return E_FAIL;
+	
+	m_pFont_Manager = CFont_Manager::Create(pOutDevice, pOutContext);
+	if (!m_pFont_Manager)
 		return E_FAIL;
 
 	return S_OK;
@@ -258,11 +268,16 @@ HRESULT CGameInstance::Bind_InverseTransform(shared_ptr<class CShader> pShader, 
 
 void CGameInstance::Release_Engine()
 {
+	m_pFont_Manager.reset();
+	m_pLight_Manager.reset();
+	m_pHit_Manager.reset();
+	m_pCollision_Manager.reset();
 	m_pPipeLine.reset();
 	m_pRenderer.reset();
 	m_pObject_Manager.reset();
 	m_pPrototype_Manager.reset();
 	m_pLevel_Manager.reset();
 	m_pTimer_Manager.reset();
+	m_pInput_Device.reset();
 	m_pGraphic_Device.reset();
 }

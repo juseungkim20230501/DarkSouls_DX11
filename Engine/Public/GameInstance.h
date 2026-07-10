@@ -77,6 +77,14 @@ public: /* For. PipeLine */
 	HRESULT Bind_Transform(shared_ptr<class CShader> pShader, const char_t* pConstantName, D3DTS eType);
 	HRESULT Bind_InverseTransform(shared_ptr<class CShader> pShader, const char_t* pConstantName, D3DTS eType);
 
+public: /* For. Light */
+	HRESULT Add_Light(const LIGHT_DESC& LightDesc);
+	HRESULT Render_Lights(shared_ptr<class CShader> pShader, shared_ptr<class CVIBuffer_Rect> pVIBuffer);
+
+public: /* For.Font_Manager */
+	HRESULT Add_Font(const wstring& strFontTag, const tchar_t* pFontFilePath);
+	void Draw_Text(const wstring& strFontTag, const tchar_t* pText, const float2_t& vPosition, fvector_t vColor = Colors::White, f32_t fRotation = 0.f, const float2_t& vOrigin = float2_t(0.f, 0.f), f32_t fScale = 1.f);
+
 private:
 	unique_ptr<class CTimer_Manager> m_pTimer_Manager = { nullptr };
 	unique_ptr<class CGraphic_Device> m_pGraphic_Device = { nullptr };
@@ -88,6 +96,8 @@ private:
 	unique_ptr<class CPipeLine> m_pPipeLine = { nullptr };
 	unique_ptr<class CCollision_Manager> m_pCollision_Manager = { nullptr };
 	unique_ptr<class CHit_Manager> m_pHit_Manager = { nullptr };
+	unique_ptr<class CLight_Manager> m_pLight_Manager = { nullptr };
+	unique_ptr<class CFont_Manager> m_pFont_Manager = { nullptr };
 
 private:
 	float2_t m_vViewportDesc = {};

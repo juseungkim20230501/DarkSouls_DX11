@@ -145,6 +145,21 @@
     <Filter Include="02. Utility\04. Component\Collider\DebugDraw">
       <UniqueIdentifier>{eacbb996-fd0e-4a4a-9ef1-3e1c3a7d85ac}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. Utility\06. Lights">
+      <UniqueIdentifier>{b0a5653a-a6b3-4541-8816-11cdf6529202}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\06. Lights\Manager">
+      <UniqueIdentifier>{54fcc474-538d-42bd-9a57-ad7d28cfcbff}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\07. Fonts">
+      <UniqueIdentifier>{20fde098-0ad3-49ff-84ae-a25d61b3c3d3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\08. RenderTargets">
+      <UniqueIdentifier>{f3f2417a-4c8d-4cc2-8a8a-d732f7fa7046}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\07. Fonts\Manager">
+      <UniqueIdentifier>{1bfad725-14e1-4406-b01a-94dc9ec6debd}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Public\Engine_Defines.h">
@@ -297,6 +312,18 @@
     <ClInclude Include="..\Public\Bounding_Sphere.h">
       <Filter>02. Utility\04. Component\Collider\Bounding\Sphere</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\Light_Manager.h">
+      <Filter>02. Utility\06. Lights\Manager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Light.h">
+      <Filter>02. Utility\06. Lights</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\CustomFont.h">
+      <Filter>02. Utility\07. Fonts</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Font_Manager.h">
+      <Filter>02. Utility\07. Fonts\Manager</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Private\GameInstance.cpp">
@@ -430,6 +457,18 @@
     </ClCompile>
     <ClCompile Include="..\Private\Bounding_Sphere.cpp">
       <Filter>02. Utility\04. Component\Collider\Bounding\Sphere</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Light_Manager.cpp">
+      <Filter>02. Utility\06. Lights\Manager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Light.cpp">
+      <Filter>02. Utility\06. Lights</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\CustomFont.cpp">
+      <Filter>02. Utility\07. Fonts</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Font_Manager.cpp">
+      <Filter>02. Utility\07. Fonts\Manager</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

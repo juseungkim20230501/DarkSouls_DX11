@@ -28,5 +28,7 @@ namespace Engine
 	enum class CELLFLAG { DEFAULT, EXIT, FLOOR_BENEATH_WALL, WALL, DOOR, LADDER, DEGENERATE, LARGE_SPACE, BLOCK_EXIT, END };
 
 	enum class COLLIDER { AABB, OBB, SPHERE, END };
+
+	enum class DEFERRED { DEBUG, DIRECTIONAL, POINT, COMBINED, END };
 }
 #endif // Engine_Enum_h__

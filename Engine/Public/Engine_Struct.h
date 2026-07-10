@@ -18,7 +18,8 @@ namespace Engine
 	{
 		LIGHT eType;
 		XMFLOAT4 vDirection;
-
+		XMFLOAT4 vPosition;
+		float fRange;
 		XMFLOAT4 vDiffuse, vAmbient, vSpecular;
 	} LIGHT_DESC;
 
