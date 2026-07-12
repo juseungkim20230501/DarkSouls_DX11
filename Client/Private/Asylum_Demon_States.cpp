@@ -413,13 +413,18 @@ void CState_Appear::Enter(CAsylum_Demon& boss)
 	boss.m_pModelCom->Set_Animation(ETOUI(STATE_ENUM::APPEAR), false);
 
 	constexpr f32_t fMaxFallProbe = 100.f;
+	/* 스폰 발판 위에 서 있는 상태라 발끝 높이에서 쏘면 발판 표면에 거리 0으로 히트함 (Debug/Release 부동소수점 차이로
+	   히트 여부가 갈렸음) — 발판 표면 아래에서 쏘아 착지할 아레나 바닥을 잡는다 */
+	constexpr f32_t fProbeStartOffset = 0.1f;
 
 	vector_t vPos = boss.m_pTransformCom->Get_State(STATE::POSITION);
 	f32_t fStartY = XMVectorGetY(vPos);
 
+	vector_t vProbeOrigin = vPos - XMVectorSet(0.f, fProbeStartOffset, 0.f, 0.f);
+
 	f32_t fHitDistance = {};
-	f32_t fGroundY = boss.m_pCollisionCom->Raycast(vPos, XMVectorSet(0.f, -1.f, 0.f, 0.f), fMaxFallProbe, &fHitDistance)
-		? fStartY - fHitDistance
+	f32_t fGroundY = boss.m_pCollisionCom->Raycast(vProbeOrigin, XMVectorSet(0.f, -1.f, 0.f, 0.f), fMaxFallProbe, &fHitDistance)
+		? (fStartY - fProbeStartOffset) - fHitDistance
 		: fStartY;
 
 	m_fFallScale = (0.001f < fabsf(boss.m_fAppearFallY)) ? (fGroundY - fStartY) / boss.m_fAppearFallY : 1.f;
