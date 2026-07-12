@@ -106,7 +106,7 @@ PS_OUT PS_MAIN(PS_IN In)
     vector vMtrlSpecular = g_SpecularTexture.Sample(LinearSampler, In.vTexcoord);
 
     Out.vDiffuse = vMtrlDiffuse;
-    Out.vNormal = vector((vNormal * 0.5f) + 0.5f, vMtrlSpecular.r);
+    Out.vNormal = vector((vNormal * 0.5f) + 0.5f, vMtrlSpecular.g);
     Out.vDepth = vector(In.vProjPos.z / In.vProjPos.w, In.vProjPos.w / 3000.f, 0.f, 0.f);
     Out.vLightMap = vector(0.f, 0.f, 0.f, 0.f);
 
