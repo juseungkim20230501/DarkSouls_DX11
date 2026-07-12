@@ -136,6 +136,9 @@
     <Filter Include="02. GameObjects\Object\NPC">
       <UniqueIdentifier>{99968308-94c4-4c23-8a77-1c97a9e0f61d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. GameObjects\Monster\State">
+      <UniqueIdentifier>{c085fc40-00e6-48cf-8957-9d7f0bdffcc2}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Client.cpp">
@@ -257,6 +260,9 @@
     </ClCompile>
     <ClCompile Include="..\Private\Elite_Knight.cpp">
       <Filter>02. GameObjects\Object\NPC</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Hollow_States.cpp">
+      <Filter>02. GameObjects\Monster\State</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -400,6 +406,9 @@
     </ClInclude>
     <ClInclude Include="..\Public\Elite_Knight.h">
       <Filter>02. GameObjects\Object\NPC</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Hollow_States.h">
+      <Filter>02. GameObjects\Monster\State</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

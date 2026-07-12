@@ -199,7 +199,7 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
 
     /* For. Prototype_Component_Model_Hollow */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Hollow"),
-        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Hollow/Hollow.bin", PreTransformMatrix))))
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Hollow/c2500.bin", PreTransformMatrix))))
         return E_FAIL;
 
     /* For. Prototype_Component_Model_m0000B1A18 */
@@ -805,7 +805,7 @@ HRESULT CLoader::Ready_For_Level_Tool()
 
     /* For. Prototype_Component_Model_Hollow */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Hollow"),
-        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Hollow/Hollow.bin", PreTransformMatrix))))
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Hollow/c2500.bin", PreTransformMatrix))))
         return E_FAIL;
 
     /* For. Prototype_Component_Model_Asylum_Demon */

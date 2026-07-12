@@ -376,12 +376,19 @@ HRESULT CLevel_GamePlay::Ready_Layer_Monster(const wstring_t& strLayerTag)
 		CHollow::HOLLOW_DESC desc{};
 		fread(&desc, sizeof(CHollow::HOLLOW_DESC), 1, fp);
 
+		shared_ptr<CGameObject> pObj;
 		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Hollow"),
-			ETOUI(LEVEL::GAMEPLAY), strLayerTag, &desc)))
+			ETOUI(LEVEL::GAMEPLAY), strLayerTag, &desc, &pObj)))
 		{
 			fclose(fp);
 			return E_FAIL;
 		}
+
+		auto pHollow = dynamic_pointer_cast<CHollow>(pObj);
+		if (m_pCollision)
+			pHollow->Set_CollisionCom(m_pCollision);
+		if (m_pPlayer)
+			pHollow->Set_TargetTransformCom(m_pPlayer->Get_Transform());
 	}
 
 	fclose(fp);
