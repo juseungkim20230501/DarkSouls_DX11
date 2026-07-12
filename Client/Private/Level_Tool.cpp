@@ -34,6 +34,9 @@ HRESULT CLevel_Tool::Initialize()
 	ImGui_ImplWin32_Init(g_hWnd);
 	ImGui_ImplDX11_Init(m_pDevice.Get(), m_pContext.Get());
 
+	if (FAILED(Ready_Lights()))
+		return E_FAIL;
+
 	if (FAILED(Ready_Layer_Camera(TEXT("Layer_Camera"))))
 		return E_FAIL;
 
@@ -71,6 +74,21 @@ HRESULT CLevel_Tool::Render()
 
 	ImGui::Render();
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+
+	return S_OK;
+}
+
+HRESULT CLevel_Tool::Ready_Lights()
+{
+	LIGHT_DESC			LightDesc{};
+	LightDesc.eType = LIGHT::DIRECTIONAL;
+	LightDesc.vDirection = float4_t(1.f, -1.f, -1.f, 0.f);
+	LightDesc.vDiffuse = float4_t(1.f, 1.f, 1.f, 1.f);
+	LightDesc.vAmbient = float4_t(0.4f, 0.4f, 0.4f, 1.f);
+	LightDesc.vSpecular = float4_t(1.f, 1.f, 1.f, 1.f);
+
+	if (FAILED(CGameInstance::Get().Add_Light(LightDesc)))
+		return E_FAIL;
 
 	return S_OK;
 }

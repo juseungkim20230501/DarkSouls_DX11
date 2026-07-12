@@ -115,6 +115,7 @@ private:
 	void Apply_Transform(shared_ptr<CElite_Knight> pEliteKnight, const CElite_Knight::ELITEKNIGHT_DESC& desc);
 
 private:
+	HRESULT Ready_Lights();
 	HRESULT Ready_Layer_Camera(const wstring_t& strLayerTag);
 	HRESULT Ready_Layer_Map(const wstring_t& strLayerTag);
 	HRESULT Ready_Layer_BackGround(const wstring_t& strLayerTag);
