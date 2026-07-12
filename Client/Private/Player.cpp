@@ -527,10 +527,6 @@ void CPlayer::Update_LadderTransitions(bool_t isStillPlaying)
 	{
 		m_isSkipNextBlend = true;
 
-		/* 클립이 실제로 바뀌는 경계에서만 이동 기준 벡터를 현재(회전 반영된) 방향으로 재동기화.
-		   LADDER_DOWN_START 재생 "도중"에는 절대 건드리지 않음 — 그 클립 자체는 고정된
-		   진입 시점 기준으로 똑바로 전진하며 도는 것으로 authoring되어 있어서, 도중에 기준을
-		   같이 돌리면 궤적이 호를 그리며 틀어짐(확인됨) */
 		XMStoreFloat4(&m_vLadderRefLook,  m_pTransformCom->Get_State(STATE::LOOK));
 		XMStoreFloat4(&m_vLadderRefRight, m_pTransformCom->Get_State(STATE::RIGHT));
 	}
@@ -597,7 +593,6 @@ void CPlayer::Enter_Ladder(shared_ptr<CLadder> pLadder)
 	vector_t vLadderLook  = pLadderTransform->Get_State(STATE::LOOK);
 	vector_t vLadderRight = pLadderTransform->Get_State(STATE::RIGHT);
 
-	/* 사다리 진입 시점 플레이어 위치가 바닥/꼭대기 중 어디에 더 가까운지로 오르기/내려가기 시작 애니메이션을 구분 */
 	f32_t fPlayerY   = XMVectorGetY(m_pTransformCom->Get_State(STATE::POSITION));
 	f32_t fDistToTop    = fabsf(fPlayerY - XMVectorGetY(pLadder->Get_TopPosition()));
 	f32_t fDistToBottom = fabsf(fPlayerY - XMVectorGetY(pLadder->Get_BottomPosition()));
@@ -607,8 +602,6 @@ void CPlayer::Enter_Ladder(shared_ptr<CLadder> pLadder)
 	{
 		vector_t vLadderPos = pLadderTransform->Get_State(STATE::POSITION) + vLadderLook * fLadderBottomMountOffset;
 
-		/* LADDER_UP_START는 LADDER_DOWN_START와 달리 baked 회전이 없음(고정 자세) — 사다리 방향을 등지지 않고
-		   처음부터 사다리를 마주보는 반대 방향(-vLadderLook)으로 시작해야 함 */
 		vector_t vFacingLook  = -vLadderLook;
 		vector_t vFacingRight = -vLadderRight;
 
@@ -625,7 +618,6 @@ void CPlayer::Enter_Ladder(shared_ptr<CLadder> pLadder)
 	{
 		vector_t vLadderPos = pLadderTransform->Get_State(STATE::POSITION) + vLadderLook * fLadderTopMountOffset;
 
-		/* 루트모션 해석 기준은 사다리의 원래(반전 전) 방향으로 고정 — 아래서 LOOK/RIGHT를 시각적으로 반전해도 이동 방향 계산엔 영향 없게 */
 		XMStoreFloat4(&m_vLadderRefLook,  vLadderLook);
 		XMStoreFloat4(&m_vLadderRefRight, vLadderRight);
 
@@ -691,12 +683,12 @@ void CPlayer::Update_Freefall(f32_t fTimeDelta)
 
 void CPlayer::Update_Walk(f32_t fTimeDelta)
 {
-	constexpr f32_t fStepHeight = 0.5f;			/* 이 높이차까지는 계단/경사로 보고 스냅, 넘으면 낙하 */
-	constexpr f32_t fMaxFallCheckDistance = 50.f;	/* 절벽에서 떨어지기 전, 아래에 바닥이 있는지 미리 확인하는 최대 거리 */
-	constexpr f32_t fWallCheckHeight = 0.5f;		/* 계단 리저 높이보다 충분히 위(허리)에서 검사 — 낮게 잡으면 계단도 벽으로 오인 */
-	constexpr f32_t fWallCheckHeightHigh = 2.f;	/* 머리 위쪽 — 계단은 이 높이엔 아무것도 없어서 여기서 안 막힘. 허리 높이만으로 판단하면 margin을 넉넉히 잡을 때 먼 계단 단까지 닿아 벽으로 오인함 */
-	constexpr f32_t fWallStopMargin = 0.5f;		/* 벽에서 멈추는 여유거리 — 무기 클리핑은 허용하되(원작도 그럼) 팔다리가 벽을 뚫지 않을 정도로 확보 */
-	constexpr f32_t fHalfShoulderWidth = 0.25f;	/* 중심선 레이 하나만 쏘면 벽에 비스듬히 붙을 때(벽이 이동방향과 거의 나란할 때) 어깨 쪽이 못 걸리고 파묻힘 — 좌우 어깨 위치에서도 같이 검사 */
+	constexpr f32_t fStepHeight = 0.5f;
+	constexpr f32_t fMaxFallCheckDistance = 50.f;
+	constexpr f32_t fWallCheckHeight = 0.5f;
+	constexpr f32_t fWallCheckHeightHigh = 2.f;
+	constexpr f32_t fWallStopMargin = 0.5f;
+	constexpr f32_t fHalfShoulderWidth = 0.25f;
 
 	auto	pLeg = static_cast<CLeg_Player*>(Find_PartObject(TEXT("Part_Leg")));
 
@@ -712,7 +704,6 @@ void CPlayer::Update_Walk(f32_t fTimeDelta)
 	vector_t vMoveDelta2D = XMVectorSetY(vWorldRootMotionDelta, 0.f);
 	f32_t fMoveDistance = XMVectorGetX(XMVector3Length(vMoveDelta2D));
 
-	// Havok 캡슐 근사 멀티 프로브(5점) — 정지/이동 공유
 	constexpr f32_t fProbeExt    = 0.2f;
 	constexpr f32_t fProbeRange  = 2.f * fStepHeight + 0.5f;
 	const vector_t vProbeOffsets[5] = {
@@ -749,7 +740,6 @@ void CPlayer::Update_Walk(f32_t fTimeDelta)
 		return;
 	}
 
-	/* 이동 방향(또는 부분 성분)이 벽/오브젝트에 막히는지 검사 */
 	auto IsMoveBlocked = [&](vector_t vDelta) -> bool_t
 	{
 		f32_t fDist = XMVectorGetX(XMVector3Length(vDelta));
@@ -774,7 +764,6 @@ void CPlayer::Update_Walk(f32_t fTimeDelta)
 		return CGameInstance::Get().Check_Collision(m_pTransformCom, vPos + vDelta, m_pColliderCom->Get_HorizontalRadius(), m_pColliderCom->Get_VerticalHalfHeight());
 	};
 
-	/* 완전히 막히면 그냥 멈추지 않고, 막히지 않은 축 성분만 살려서 미끄러지듯 이동 */
 	vector_t vSlideDelta = XMVectorZero();
 	if (false == IsMoveBlocked(vMoveDelta2D))
 	{

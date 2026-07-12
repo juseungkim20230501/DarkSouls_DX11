@@ -413,8 +413,6 @@ void CState_Appear::Enter(CAsylum_Demon& boss)
 	boss.m_pModelCom->Set_Animation(ETOUI(STATE_ENUM::APPEAR), false);
 
 	constexpr f32_t fMaxFallProbe = 100.f;
-	/* 스폰 발판 위에 서 있는 상태라 발끝 높이에서 쏘면 발판 표면에 거리 0으로 히트함 (Debug/Release 부동소수점 차이로
-	   히트 여부가 갈렸음) — 발판 표면 아래에서 쏘아 착지할 아레나 바닥을 잡는다 */
 	constexpr f32_t fProbeStartOffset = 0.1f;
 
 	vector_t vPos = boss.m_pTransformCom->Get_State(STATE::POSITION);
