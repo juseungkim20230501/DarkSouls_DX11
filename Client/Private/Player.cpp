@@ -247,7 +247,7 @@ void CPlayer::Update(f32_t fTimeDelta)
 
 							float3_t vHeadPos = pBoss->Get_HeadPosition();
 							m_pTransformCom->Set_State(STATE::POSITION,
-								XMVectorSet(vHeadPos.x, vHeadPos.y, vHeadPos.z, 1.f));
+								XMVectorSet(vHeadPos.x, vHeadPos.y, vHeadPos.z + fHeadTopOffset, 1.f));
 						}
 
 						m_iState = ETOUI(PLAYER_STATE::FALL_ATTACK_LANDING);
