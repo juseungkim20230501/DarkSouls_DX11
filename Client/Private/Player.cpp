@@ -882,7 +882,17 @@ void CPlayer::Late_Update(f32_t fTimeDelta)
 	CGameInstance::Get().Add_RenderObject(RENDERGROUP::NONBLEND, static_pointer_cast<CGameObject>(shared_from_this()));
 
 #ifdef _DEBUG
-	CGameInstance::Get().Add_DebugComponent(m_pCollisionCom);
+	static bool_t s_isShowCollisionMesh = false;
+	static bool_t s_isPrevF1Down = false;
+
+	bool_t isF1Down = 0 != (CGameInstance::Get().Get_DIKeyState(DIK_F1) & 0x80);
+	if (isF1Down && false == s_isPrevF1Down)
+		s_isShowCollisionMesh = !s_isShowCollisionMesh;
+	s_isPrevF1Down = isF1Down;
+
+	if (s_isShowCollisionMesh)
+		CGameInstance::Get().Add_DebugComponent(m_pCollisionCom);
+
 	CGameInstance::Get().Add_DebugComponent(m_pColliderCom);
 
 	if (ETOUI(PLAYER_STATE::FALL_ATTACK) == m_iState || ETOUI(PLAYER_STATE::FALL_ATTACK_READY) == m_iState)
