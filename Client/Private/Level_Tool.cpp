@@ -515,10 +515,20 @@ void CLevel_Tool::Render_Panel_Spawn()
 			ImGui::SliderFloat("Rotation##new", &m_InputHollowDesc.fRotation, 0.f, 359.f);
 			ImGui::DragFloat3("Scale##new",    &m_InputHollowDesc.vScale.x,    0.01f, 0.01f, 100.f);
 
-			const char* variantNames[] = { "KNIFE", "CLUB", "BOW" };
+			const char* variantNames[] = { "NORMAL", "KNIFE", "CLUB", "BOW" };
 			int32_t iVariant = static_cast<int32_t>(m_InputHollowDesc.eVariant);
-			if (ImGui::Combo("Variant##new", &iVariant, variantNames, 3))
+			if (ImGui::Combo("Variant##new", &iVariant, variantNames, 4))
 				m_InputHollowDesc.eVariant = static_cast<CHollow::VARIANT>(iVariant);
+
+			if (m_InputHollowDesc.eVariant == CHollow::VARIANT::NORMAL)
+			{
+				const char* moanNames[] = { "MOAN_KNEEL", "MOAN_STAND" };
+				int32_t iMoan = (m_InputHollowDesc.eMoanAnim == CHollow::HOLLOW_STATE::MOAN_STAND) ? 1 : 0;
+				if (ImGui::Combo("Moan##new", &iMoan, moanNames, 2))
+					m_InputHollowDesc.eMoanAnim = iMoan
+						? CHollow::HOLLOW_STATE::MOAN_STAND
+						: CHollow::HOLLOW_STATE::MOAN_KNEEL;
+			}
 
 			if (ImGui::Button("Add"))
 			{
