@@ -874,6 +874,9 @@ void CPlayer::Update_Walk(f32_t fTimeDelta)
 
 	if (ETOUI(PLAYER_STATE::FALL_ATTACK_LANDING) == m_iState)
 	{
+		constexpr f32_t fLandingFallScale = 1.15f;
+
+		vWorldRootMotionDelta = XMVectorSetY(vWorldRootMotionDelta, XMVectorGetY(vWorldRootMotionDelta) * fLandingFallScale);
 		m_pTransformCom->Set_State(STATE::POSITION, vPos + vWorldRootMotionDelta);
 		return;
 	}
