@@ -2,6 +2,7 @@
 
 #include "Client_Defines.h"
 #include "GameObject.h"
+#include "LockOn_Target.h"
 
 NS_BEGIN(Engine)
 class CShader;
@@ -13,7 +14,7 @@ NS_END
 NS_BEGIN(Client)
 class IBossState;
 
-class CAsylum_Demon final : public CGameObject
+class CAsylum_Demon final : public CGameObject, public ILockOnTarget
 {
 public:
 	typedef struct tagAsylumDemonDesc : public CGameObject::GAMEOBJECT_DESC
@@ -89,6 +90,10 @@ public:
 	float3_t Get_HeadPosition() const;
 	void Trigger_Appear();
 	void Trigger_LookUp();
+
+public:
+	virtual float3_t Get_LockOnPosition() override;
+	virtual bool_t   Is_LockOnDead() const override { return m_fHP <= 0.f; }
 
 public:
 	virtual HRESULT Initialize_Prototype() override;

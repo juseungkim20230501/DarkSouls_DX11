@@ -13,6 +13,7 @@ NS_BEGIN(Client)
 
 class CLadder;
 class CBonfire;
+class ILockOnTarget;
 
 class CPlayer final : public CContainerObject
 {
@@ -137,6 +138,7 @@ private:
 	bool_t m_isPrevSpaceDown = { false };
 	bool_t m_isPrevRDown = { false };
 	bool_t m_isPrevEDown = { false };
+	bool_t m_isPrevWheelDown = { false };
 	float4_t m_vLadderRefLook = {};
 	float4_t m_vLadderRefRight = {};
 	bool_t m_isSkipNextBlend = { false };
@@ -159,6 +161,10 @@ private:
 	f32_t m_fAtk = { 10.f };
 	bool_t m_bAttackHasHit = { false };
 
+	shared_ptr<ILockOnTarget> m_pLockOnTarget = { nullptr };
+	float4_t m_vLockOnPoint = {};
+	bool_t m_isAligningToCamera = { false };	/* 락온 시도 실패 시 몸을 카메라 방향으로 돌리는 중 */
+
 #ifdef _DEBUG
 	vector_t m_vSavePos = {};
 #endif // _DEBUG
@@ -166,6 +172,10 @@ private:
 
 private:
 	void Update_State(f32_t fTimeDelta);
+	void Update_LockOn(f32_t fTimeDelta);
+	void Try_LockOn();
+	void Face_LockOnTarget(f32_t fTimeDelta);
+	f32_t Steer_Facing(fvector_t vTargetLook, f32_t fTimeDelta);
 	void Update_LadderTransitions(bool_t isStillPlaying);
 	void Update_BonfireTransitions(bool_t isStillPlaying, bool_t isEPressed, bool_t bHasMovInput);
 	void Update_Freefall(f32_t fTimeDelta);
@@ -180,10 +190,11 @@ private:
 	HRESULT Ready_Components();
 
 public:
+	const float4_t* Get_LockOnPointPtr() const { return &m_vLockOnPoint; }
 	void Set_CollisionCom(shared_ptr<CCollision> pCollision) { m_pCollisionCom = pCollision; }
 	void Take_Damage(f32_t fDamage, CGameObject* pAttacker, float3_t vHitPos);
 	bool_t Is_FallAttacking() const { return ETOUI(PLAYER_STATE::FALL_ATTACK) == m_iState || ETOUI(PLAYER_STATE::FALL_ATTACK_READY) == m_iState; }
-
+	
 	void Enter_Ladder(shared_ptr<CLadder> pLadder);
 	void Enter_Bonfire(shared_ptr<CBonfire> pBonfire);
 

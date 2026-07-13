@@ -105,6 +105,7 @@ HRESULT CLevel_GamePlay::Ready_Layer_Camera(const wstring_t& strLayerTag, const 
 	CameraDesc.fRotationPerSec = 90.f;
 	CameraDesc.fMouseSensor = 0.1f;
 	CameraDesc.pPlayerWorldMatrix = pPlayerWorldMatrix;
+	CameraDesc.pLockOnPoint = m_pPlayer ? m_pPlayer->Get_LockOnPointPtr() : nullptr;
 	CameraDesc.fDistance = 3.f;
 	CameraDesc.fHeight = 1.5f;
 	CameraDesc.pCollisionCom = m_pCollision;

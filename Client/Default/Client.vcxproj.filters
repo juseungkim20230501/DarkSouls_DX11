@@ -386,6 +386,9 @@
     <ClInclude Include="..\Public\Interactable.h">
       <Filter>02. GameObjects\Object</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\LockOn_Target.h">
+      <Filter>02. GameObjects\Monster</Filter>
+    </ClInclude>
     <ClInclude Include="..\Public\Ladder.h">
       <Filter>02. GameObjects\Object\Ladder</Filter>
     </ClInclude>

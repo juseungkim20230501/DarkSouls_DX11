@@ -137,6 +137,15 @@ float3_t CAsylum_Demon::Get_HeadPosition() const
 	return m_pHeadColliderCom->Get_Position();
 }
 
+float3_t CAsylum_Demon::Get_LockOnPosition()
+{
+	constexpr f32_t fLockOnHeight = 2.f;
+
+	float3_t vPoint{};
+	XMStoreFloat3(&vPoint, m_pTransformCom->Get_State(STATE::POSITION) + XMVectorSet(0.f, fLockOnHeight, 0.f, 0.f));
+	return vPoint;
+}
+
 void CAsylum_Demon::Change_State(unique_ptr<IBossState> pNewState)
 {
 	if (m_pCurrentState) m_pCurrentState->Exit(*this);

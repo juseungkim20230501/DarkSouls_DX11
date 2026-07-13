@@ -2,6 +2,7 @@
 
 #include "Client_Defines.h"
 #include "GameObject.h"
+#include "LockOn_Target.h"
 
 NS_BEGIN(Engine)
 class CShader;
@@ -13,7 +14,7 @@ NS_END
 NS_BEGIN(Client)
 class IHollowState;
 
-class CHollow final : public CGameObject
+class CHollow final : public CGameObject, public ILockOnTarget
 {
 public:
 	enum class VARIANT { NORMAL, KNIFE, CLUB, BOW };
@@ -102,6 +103,10 @@ public:
 	void Set_CollisionCom(shared_ptr<CCollision> pCollision) { m_pCollisionCom = pCollision; }
 	void Set_TargetTransformCom(shared_ptr<CTransform> pTransform) { m_pTargetTransformCom = pTransform; }
 	void Take_Damage(f32_t fDamage);
+
+public:
+	virtual float3_t Get_LockOnPosition() override;
+	virtual bool_t   Is_LockOnDead() const override { return m_isDead; }
 
 public:
 	virtual HRESULT Initialize_Prototype() override;

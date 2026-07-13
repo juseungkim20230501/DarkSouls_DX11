@@ -81,6 +81,7 @@
     <ClInclude Include="..\public\Head_Player.h" />
     <ClInclude Include="..\Public\Interactable.h" />
     <ClInclude Include="..\Public\Ladder.h" />
+    <ClInclude Include="..\Public\LockOn_Target.h" />
     <ClInclude Include="..\Public\Leg_Player.h" />
     <ClInclude Include="..\Public\Level_GamePlay.h" />
     <ClInclude Include="..\Public\Level_Loading.h" />

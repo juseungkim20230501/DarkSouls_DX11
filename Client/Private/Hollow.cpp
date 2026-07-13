@@ -111,6 +111,15 @@ void CHollow::Update(f32_t fTimeDelta)
 	}
 }
 
+float3_t CHollow::Get_LockOnPosition()
+{
+	constexpr f32_t fLockOnHeight = 1.f;
+
+	float3_t vPoint{};
+	XMStoreFloat3(&vPoint, m_pTransformCom->Get_State(STATE::POSITION) + XMVectorSet(0.f, fLockOnHeight, 0.f, 0.f));
+	return vPoint;
+}
+
 void CHollow::Take_Damage(f32_t fDamage)
 {
 	if (m_isDead)

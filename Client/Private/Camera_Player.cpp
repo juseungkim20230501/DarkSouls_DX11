@@ -22,6 +22,7 @@ HRESULT CCamera_Player::Initialize(void* pArg)
 
 	m_fMouseSensor = pDesc->fMouseSensor;
 	m_pPlayerWorldMatrix = pDesc->pPlayerWorldMatrix;
+	m_pLockOnPoint = pDesc->pLockOnPoint;
 	m_fDistance = pDesc->fDistance;
 	m_fHeight = pDesc->fHeight;
 	m_fRotationPerSec = XMConvertToRadians(pDesc->fRotationPerSec);
@@ -43,11 +44,37 @@ void CCamera_Player::Priority_Update(f32_t fTimeDelta)
 
 void CCamera_Player::Update(f32_t fTimeDelta)
 {
-	if (int32_t iMouseX = CGameInstance::Get().Get_DIMouseMove(DIMM::X))
-		m_fYaw += m_fRotationPerSec * m_fMouseSensor * iMouseX * fTimeDelta;
+	vector_t vPivot = XMLoadFloat4x4(m_pPlayerWorldMatrix).r[ETOUI(STATE::POSITION)] + XMVectorSet(0.f, m_fHeight, 0.f, 0.f);
 
-	if (int32_t iMouseY = CGameInstance::Get().Get_DIMouseMove(DIMM::Y))
-		m_fPitch += m_fRotationPerSec * m_fMouseSensor * iMouseY * fTimeDelta;
+	if (m_pLockOnPoint && m_pLockOnPoint->w > 0.f)
+	{
+		/* 락온 중 — 마우스 무시, 피벗→락온점 방향에서 목표 yaw/pitch를 역산해 부드럽게 추종 */
+		constexpr f32_t fLockOnFollowSpeed = 8.f;
+
+		vector_t vDir = XMVector3Normalize(XMLoadFloat4(m_pLockOnPoint) - vPivot);
+
+		f32_t fTargetYaw   = atan2f(XMVectorGetX(vDir), XMVectorGetZ(vDir));
+		f32_t fTargetPitch = -asinf(XMVectorGetY(vDir));
+
+		f32_t fYawDiff = fTargetYaw - m_fYaw;
+		while (fYawDiff >  XM_PI) fYawDiff -= XM_2PI;
+		while (fYawDiff < -XM_PI) fYawDiff += XM_2PI;
+
+		f32_t fLerp = min(1.f, fLockOnFollowSpeed * fTimeDelta);
+		m_fYaw   += fYawDiff * fLerp;
+		m_fPitch += (fTargetPitch - m_fPitch) * fLerp;
+
+		if (m_fYaw >  XM_PI) m_fYaw -= XM_2PI;
+		if (m_fYaw < -XM_PI) m_fYaw += XM_2PI;
+	}
+	else
+	{
+		if (int32_t iMouseX = CGameInstance::Get().Get_DIMouseMove(DIMM::X))
+			m_fYaw += m_fRotationPerSec * m_fMouseSensor * iMouseX * fTimeDelta;
+
+		if (int32_t iMouseY = CGameInstance::Get().Get_DIMouseMove(DIMM::Y))
+			m_fPitch += m_fRotationPerSec * m_fMouseSensor * iMouseY * fTimeDelta;
+	}
 
 	constexpr f32_t fPitchLimitDown = XMConvertToRadians(45.f);
 	constexpr f32_t fPitchLimitUp   = XMConvertToRadians(20.f);
@@ -60,7 +87,6 @@ void CCamera_Player::Update(f32_t fTimeDelta)
 	m_pTransformCom->Set_State(STATE::UP,    mRot.r[1]);
 	m_pTransformCom->Set_State(STATE::LOOK,  mRot.r[2]);
 
-	vector_t vPivot = XMLoadFloat4x4(m_pPlayerWorldMatrix).r[ETOUI(STATE::POSITION)] + XMVectorSet(0.f, m_fHeight, 0.f, 0.f);
 	vector_t vLook  = XMVector3Normalize(m_pTransformCom->Get_State(STATE::LOOK));
 
 	f32_t fCamDistance = m_fDistance;

@@ -10,6 +10,7 @@
 #include "Ladder.h"
 #include "Bonfire.h"
 #include "Interactable.h"
+#include "LockOn_Target.h"
 #include "Asylum_Demon.h"
 
 namespace
@@ -36,6 +37,9 @@ namespace
 		{ CPlayer::PLAYER_STATE::BACKSTEP,        { false, false, 0.5f,  CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::RUN_STOP,        { false, false, 0.5f,  CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::ROLL_FORWARD,    { false, false, 0.5f,  CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::ROLL_BACKWARD,   { false, false, 0.5f,  CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::ROLL_LEFT,       { false, false, 0.5f,  CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::ROLL_RIGHT,      { false, false, 0.5f,  CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::JUMP_ROLL,       { false, false, 1.f,  CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::LAND_LOW,        { false, false, 1.f,  CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::LAND_MID,        { false, false, 1.f,  CPlayer::PLAYER_STATE::IDLE } },
@@ -199,6 +203,7 @@ void CPlayer::Update(f32_t fTimeDelta)
 	}
 #endif
 
+	Update_LockOn(fTimeDelta);
 	Update_State(fTimeDelta);
 
 	__super::Update(fTimeDelta);
@@ -292,6 +297,141 @@ void CPlayer::Take_Damage(f32_t fDamage, CGameObject* pAttacker, float3_t vHitPo
 	swprintf_s(buf, L"[PLAYER] HIT | DAMAGE=%.1f | HP=%.1f\n", fDamage, m_fHP);
 	OutputDebugStringW(buf);
 #endif
+}
+
+void CPlayer::Update_LockOn(f32_t fTimeDelta)
+{
+	constexpr f32_t fLockOnBreakRange = 25.f;
+
+	bool_t isWheelDown = 0 != (CGameInstance::Get().Get_DIMouseState(DIM::WHEEL) & 0x80);
+	bool_t isWheelPressed = isWheelDown && false == m_isPrevWheelDown;
+	m_isPrevWheelDown = isWheelDown;
+
+	if (isWheelPressed)
+	{
+		if (m_pLockOnTarget)
+			m_pLockOnTarget.reset();
+		else
+			Try_LockOn();
+	}
+
+	if (m_pLockOnTarget)
+	{
+		float3_t vPoint = m_pLockOnTarget->Get_LockOnPosition();
+		vector_t vToPoint = XMLoadFloat3(&vPoint) - m_pTransformCom->Get_State(STATE::POSITION);
+
+		if (m_pLockOnTarget->Is_LockOnDead() ||
+			XMVectorGetX(XMVector3Length(vToPoint)) > fLockOnBreakRange)
+			m_pLockOnTarget.reset();
+		else
+			m_vLockOnPoint = float4_t(vPoint.x, vPoint.y, vPoint.z, 1.f);
+	}
+
+	if (!m_pLockOnTarget)
+		m_vLockOnPoint.w = 0.f;
+
+	if (m_isAligningToCamera)
+	{
+		if (m_pLockOnTarget ||
+			Is_Ladder_State(static_cast<PLAYER_STATE>(m_iState)) ||
+			Is_Bonfire_State(static_cast<PLAYER_STATE>(m_iState)) ||
+			Is_Falling_State(static_cast<PLAYER_STATE>(m_iState)))
+		{
+			m_isAligningToCamera = false;
+		}
+		else
+		{
+			matrix_t matViewInv = XMLoadFloat4x4(CGameInstance::Get().Get_InverseTransform(D3DTS::VIEW));
+			vector_t vCamLook = XMVector3Normalize(XMVectorSetY(matViewInv.r[ETOUI(STATE::LOOK)], 0.f));
+
+			if (fabsf(Steer_Facing(vCamLook, fTimeDelta)) < 1.f)
+				m_isAligningToCamera = false;
+		}
+	}
+}
+
+void CPlayer::Try_LockOn()
+{
+	constexpr f32_t fLockOnRange     = 20.f;
+	constexpr f32_t fLockOnFovDegree = 35.f;
+
+	matrix_t matViewInv = XMLoadFloat4x4(CGameInstance::Get().Get_InverseTransform(D3DTS::VIEW));
+	vector_t vCamPos  = matViewInv.r[ETOUI(STATE::POSITION)];
+	vector_t vCamLook = XMVector3Normalize(matViewInv.r[ETOUI(STATE::LOOK)]);
+
+	vector_t vPlayerPos = m_pTransformCom->Get_State(STATE::POSITION);
+
+	shared_ptr<ILockOnTarget> pBest = nullptr;
+	f32_t fBestCos = cosf(XMConvertToRadians(fLockOnFovDegree));
+
+	const tchar_t* pLayerTags[] = { TEXT("Layer_Monster"), TEXT("Layer_Boss") };
+
+	for (const auto* pLayerTag : pLayerTags)
+	{
+		for (const auto& pObj : CGameInstance::Get().Get_GameObjects_in_Layer(ETOUI(LEVEL::GAMEPLAY), pLayerTag))
+		{
+			auto pTarget = dynamic_pointer_cast<ILockOnTarget>(pObj);
+			if (!pTarget || pTarget->Is_LockOnDead())
+				continue;
+
+			float3_t vPointRaw = pTarget->Get_LockOnPosition();
+			vector_t vPoint = XMVectorSetW(XMLoadFloat3(&vPointRaw), 1.f);
+
+			if (XMVectorGetX(XMVector3Length(vPoint - vPlayerPos)) > fLockOnRange)
+				continue;
+
+			f32_t fCos = XMVectorGetX(XMVector3Dot(vCamLook, XMVector3Normalize(vPoint - vCamPos)));
+			if (fCos <= fBestCos)
+				continue;
+
+			if (m_pCollisionCom)
+			{
+				vector_t vEye = vPlayerPos + XMVectorSet(0.f, 1.5f, 0.f, 0.f);
+				vector_t vToPoint = vPoint - vEye;
+				f32_t fToPointDist = XMVectorGetX(XMVector3Length(vToPoint));
+
+				f32_t fHitDistance = {};
+				if (fToPointDist > 0.001f &&
+					m_pCollisionCom->Raycast(vEye, XMVector3Normalize(vToPoint), fToPointDist, &fHitDistance))
+					continue;
+			}
+
+			fBestCos = fCos;
+			pBest = pTarget;
+		}
+	}
+
+	m_pLockOnTarget = pBest;
+	m_isAligningToCamera = (nullptr == pBest);
+}
+
+void CPlayer::Face_LockOnTarget(f32_t fTimeDelta)
+{
+	vector_t vToTarget = XMVectorSetY(XMLoadFloat4(&m_vLockOnPoint) - m_pTransformCom->Get_State(STATE::POSITION), 0.f);
+
+	if (XMVectorGetX(XMVector3LengthSq(vToTarget)) < 0.0001f)
+		return;
+
+	Steer_Facing(XMVector3Normalize(vToTarget), fTimeDelta);
+}
+
+f32_t CPlayer::Steer_Facing(fvector_t vTargetLook, f32_t fTimeDelta)
+{
+	vector_t vCurLook = XMVector3Normalize(XMVectorSetY(m_pTransformCom->Get_State(STATE::LOOK), 0.f));
+
+	f32_t fDot   = XMVectorGetX(XMVector3Dot(vCurLook, vTargetLook));
+	f32_t fCross = XMVectorGetY(XMVector3Cross(vCurLook, vTargetLook));
+	f32_t fAngle = XMConvertToDegrees(acosf(max(-1.f, min(1.f, fDot))));
+	fAngle = (fCross < 0.f) ? -fAngle : fAngle;
+
+	constexpr f32_t fFacingSteerSpeed = 720.f;
+	f32_t fSteer = max(-fFacingSteerSpeed * fTimeDelta, min(fFacingSteerSpeed * fTimeDelta, fAngle));
+	matrix_t matSteer = XMMatrixRotationY(XMConvertToRadians(fSteer));
+
+	m_pTransformCom->Set_State(STATE::LOOK,  XMVector3Normalize(XMVector3TransformNormal(m_pTransformCom->Get_State(STATE::LOOK),  matSteer)));
+	m_pTransformCom->Set_State(STATE::RIGHT, XMVector3Normalize(XMVector3TransformNormal(m_pTransformCom->Get_State(STATE::RIGHT), matSteer)));
+
+	return fAngle;
 }
 
 void CPlayer::Update_State(f32_t fTimeDelta)
@@ -396,9 +536,25 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 	{
 		m_iState = ETOUI(PLAYER_STATE::JUMP_ROLL);
 	}
-	else if (isSpaceTap && (ETOUI(PLAYER_STATE::WALK_FORWARD) == m_iState || ETOUI(PLAYER_STATE::JOG_FORWARD) == m_iState))
+	else if (isSpaceTap && (ETOUI(PLAYER_STATE::WALK_FORWARD) == m_iState || ETOUI(PLAYER_STATE::JOG_FORWARD) == m_iState ||
+		ETOUI(PLAYER_STATE::JOG_BACKWARD) == m_iState || ETOUI(PLAYER_STATE::JOG_LEFT) == m_iState || ETOUI(PLAYER_STATE::JOG_RIGHT) == m_iState))
 	{
-		m_iState = ETOUI(PLAYER_STATE::ROLL_FORWARD);
+		if (m_vLockOnPoint.w > 0.f && bHasMovInput)
+		{
+			/* 락온 중엔 입력 방향을 정면 기준 4방으로 스냅해 방향별 구르기 선택 */
+			vector_t vLook  = XMVector3Normalize(XMVectorSetY(m_pTransformCom->Get_State(STATE::LOOK),  0.f));
+			vector_t vRight = XMVector3Normalize(XMVectorSetY(m_pTransformCom->Get_State(STATE::RIGHT), 0.f));
+			vector_t vDir   = XMVector3Normalize(vInputDir);
+
+			f32_t fForward = XMVectorGetX(XMVector3Dot(vDir, vLook));
+			f32_t fRight   = XMVectorGetX(XMVector3Dot(vDir, vRight));
+
+			m_iState = (fabsf(fForward) >= fabsf(fRight))
+				? ETOUI(0.f <= fForward ? PLAYER_STATE::ROLL_FORWARD : PLAYER_STATE::ROLL_BACKWARD)
+				: ETOUI(0.f <= fRight ? PLAYER_STATE::ROLL_RIGHT : PLAYER_STATE::ROLL_LEFT);
+		}
+		else
+			m_iState = ETOUI(PLAYER_STATE::ROLL_FORWARD);
 	}
 	else if (false == isCancelLocked && (CGameInstance::Get().Get_DIMouseState(DIM::RB) & 0x80))
 	{
@@ -410,25 +566,43 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 	}
 	else if (bHasMovInput)
 	{
-		vector_t vTargetLook = XMVector3Normalize(vInputDir);
-		vector_t vCurLook = XMVector3Normalize(XMVectorSetY(m_pTransformCom->Get_State(STATE::LOOK), 0.f));
+		if (m_vLockOnPoint.w > 0.f && false == isSpaceHeldLong)
+		{
+			Face_LockOnTarget(fTimeDelta);
 
-		f32_t fDot   = XMVectorGetX(XMVector3Dot(vCurLook, vTargetLook));
-		f32_t fCross = XMVectorGetY(XMVector3Cross(vCurLook, vTargetLook));
-		f32_t fAngle = XMConvertToDegrees(acosf(max(-1.f, min(1.f, fDot))));
-		fAngle = (fCross < 0.f) ? -fAngle : fAngle;
+			vector_t vLook  = XMVector3Normalize(XMVectorSetY(m_pTransformCom->Get_State(STATE::LOOK),  0.f));
+			vector_t vRight = XMVector3Normalize(XMVectorSetY(m_pTransformCom->Get_State(STATE::RIGHT), 0.f));
+			vector_t vDir   = XMVector3Normalize(vInputDir);
 
-		constexpr f32_t fFacingSteerSpeed = 720.f;
-		f32_t fSteer = max(-fFacingSteerSpeed * fTimeDelta, min(fFacingSteerSpeed * fTimeDelta, fAngle));
-		matrix_t matSteer = XMMatrixRotationY(XMConvertToRadians(fSteer));
+			f32_t fForward = XMVectorGetX(XMVector3Dot(vDir, vLook));
+			f32_t fRight   = XMVectorGetX(XMVector3Dot(vDir, vRight));
 
-		m_pTransformCom->Set_State(STATE::LOOK,  XMVector3Normalize(XMVector3TransformNormal(m_pTransformCom->Get_State(STATE::LOOK),  matSteer)));
-		m_pTransformCom->Set_State(STATE::RIGHT, XMVector3Normalize(XMVector3TransformNormal(m_pTransformCom->Get_State(STATE::RIGHT), matSteer)));
+			m_iState = (fabsf(fForward) >= fabsf(fRight))
+				? ETOUI(0.f <= fForward ? PLAYER_STATE::JOG_FORWARD : PLAYER_STATE::JOG_BACKWARD)
+				: ETOUI(0.f <= fRight ? PLAYER_STATE::JOG_RIGHT : PLAYER_STATE::JOG_LEFT);
+		}
+		else
+		{
+			vector_t vTargetLook = XMVector3Normalize(vInputDir);
+			vector_t vCurLook = XMVector3Normalize(XMVectorSetY(m_pTransformCom->Get_State(STATE::LOOK), 0.f));
 
-		m_iState = isSpaceHeldLong ? ETOUI(PLAYER_STATE::RUN_FORWARD) : ETOUI(PLAYER_STATE::JOG_FORWARD);
+			f32_t fDot   = XMVectorGetX(XMVector3Dot(vCurLook, vTargetLook));
+			f32_t fCross = XMVectorGetY(XMVector3Cross(vCurLook, vTargetLook));
+			f32_t fAngle = XMConvertToDegrees(acosf(max(-1.f, min(1.f, fDot))));
+			fAngle = (fCross < 0.f) ? -fAngle : fAngle;
 
-		if (isSpaceHeldLong)
-			m_fRunRollGrace = fRunRollGraceDuration;
+			constexpr f32_t fFacingSteerSpeed = 720.f;
+			f32_t fSteer = max(-fFacingSteerSpeed * fTimeDelta, min(fFacingSteerSpeed * fTimeDelta, fAngle));
+			matrix_t matSteer = XMMatrixRotationY(XMConvertToRadians(fSteer));
+
+			m_pTransformCom->Set_State(STATE::LOOK,  XMVector3Normalize(XMVector3TransformNormal(m_pTransformCom->Get_State(STATE::LOOK),  matSteer)));
+			m_pTransformCom->Set_State(STATE::RIGHT, XMVector3Normalize(XMVector3TransformNormal(m_pTransformCom->Get_State(STATE::RIGHT), matSteer)));
+
+			m_iState = isSpaceHeldLong ? ETOUI(PLAYER_STATE::RUN_FORWARD) : ETOUI(PLAYER_STATE::JOG_FORWARD);
+
+			if (isSpaceHeldLong)
+				m_fRunRollGrace = fRunRollGraceDuration;
+		}
 	}
 	else if (isStillPlaying)
 	{
@@ -445,6 +619,9 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 	{
 		m_iState = ETOUI(PLAYER_STATE::IDLE);
 	}
+
+	if (m_vLockOnPoint.w > 0.f && ETOUI(PLAYER_STATE::IDLE) == m_iState)
+		Face_LockOnTarget(fTimeDelta);
 }
 
 void CPlayer::Update_LadderTransitions(bool_t isStillPlaying)

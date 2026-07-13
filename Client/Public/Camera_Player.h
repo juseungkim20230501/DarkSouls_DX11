@@ -15,6 +15,7 @@ public:
 	typedef struct tagCameraPlayerDesc: public CCamera::CAMERA_DESC
 	{
 		const float4x4_t* pPlayerWorldMatrix = { nullptr };
+		const float4_t*   pLockOnPoint = { nullptr };	/* 플레이어의 락온 지점 (w > 0 이면 락온 중) */
 		f32_t fMouseSensor;
 		f32_t fDistance;
 		f32_t fHeight;
@@ -38,6 +39,7 @@ public:
 private:
 	f32_t m_fMouseSensor = {};
 	const float4x4_t* m_pPlayerWorldMatrix = { nullptr };
+	const float4_t*   m_pLockOnPoint = { nullptr };
 	f32_t m_fDistance = {};
 	f32_t m_fHeight = {};
 	f32_t m_fRotationPerSec = {};
