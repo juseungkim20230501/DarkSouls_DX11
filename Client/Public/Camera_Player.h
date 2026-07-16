@@ -36,6 +36,9 @@ public:
 	virtual void Late_Update(f32_t fTimeDelta) override;
 	virtual HRESULT Render() override;
 
+public:
+	void Set_ZoneOverride(f32_t fDistance, f32_t fPitchLimitDown);
+
 private:
 	f32_t m_fMouseSensor = {};
 	const float4x4_t* m_pPlayerWorldMatrix = { nullptr };
@@ -46,6 +49,13 @@ private:
 	f32_t m_fYaw = {};
 	f32_t m_fPitch = {};
 	shared_ptr<CCollision> m_pCollisionCom = { nullptr };
+
+private:
+	bool_t m_isZoneOverrideActive = { false };
+	f32_t  m_fZoneOverrideDistance = {};
+	f32_t  m_fZoneOverridePitchLimitDown = {};
+	f32_t  m_fCurDistance = {};
+	f32_t  m_fCurPitchLimitDown = {};
 
 public:
 	static unique_ptr<CCamera_Player> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);

@@ -35,7 +35,17 @@ HRESULT CCamera_Player::Initialize(void* pArg)
 	m_fYaw   = atan2f(XMVectorGetX(vLook), XMVectorGetZ(vLook));
 	m_fPitch = -asinf(XMVectorGetY(vLook));
 
+	m_fCurDistance        = m_fDistance;
+	m_fCurPitchLimitDown  = XMConvertToRadians(45.f);
+
 	return S_OK;
+}
+
+void CCamera_Player::Set_ZoneOverride(f32_t fDistance, f32_t fPitchLimitDown)
+{
+	m_isZoneOverrideActive        = true;
+	m_fZoneOverrideDistance       = fDistance;
+	m_fZoneOverridePitchLimitDown = fPitchLimitDown;
 }
 
 void CCamera_Player::Priority_Update(f32_t fTimeDelta)
@@ -48,7 +58,6 @@ void CCamera_Player::Update(f32_t fTimeDelta)
 
 	if (m_pLockOnPoint && m_pLockOnPoint->w > 0.f)
 	{
-		/* 락온 중 — 마우스 무시, 피벗→락온점 방향에서 목표 yaw/pitch를 역산해 부드럽게 추종 */
 		constexpr f32_t fLockOnFollowSpeed = 8.f;
 
 		vector_t vDir = XMVector3Normalize(XMLoadFloat4(m_pLockOnPoint) - vPivot);
@@ -76,11 +85,20 @@ void CCamera_Player::Update(f32_t fTimeDelta)
 			m_fPitch += m_fRotationPerSec * m_fMouseSensor * iMouseY * fTimeDelta;
 	}
 
-	constexpr f32_t fPitchLimitDown = XMConvertToRadians(45.f);
-	constexpr f32_t fPitchLimitUp   = XMConvertToRadians(20.f);
+	constexpr f32_t fPitchLimitUp = XMConvertToRadians(20.f);
 
-	if (m_fPitch >  fPitchLimitDown) m_fPitch =  fPitchLimitDown;
-	if (m_fPitch < -fPitchLimitUp)   m_fPitch = -fPitchLimitUp;
+	constexpr f32_t fZoneBlendSpeed = 3.f;
+	f32_t fTargetDistance       = m_isZoneOverrideActive ? m_fZoneOverrideDistance      : m_fDistance;
+	f32_t fTargetPitchLimitDown = m_isZoneOverrideActive ? m_fZoneOverridePitchLimitDown : XMConvertToRadians(45.f);
+
+	f32_t fZoneLerp = min(1.f, fZoneBlendSpeed * fTimeDelta);
+	m_fCurDistance       += (fTargetDistance - m_fCurDistance) * fZoneLerp;
+	m_fCurPitchLimitDown += (fTargetPitchLimitDown - m_fCurPitchLimitDown) * fZoneLerp;
+
+	m_isZoneOverrideActive = false;
+
+	if (m_fPitch >  m_fCurPitchLimitDown) m_fPitch =  m_fCurPitchLimitDown;
+	if (m_fPitch < -fPitchLimitUp)        m_fPitch = -fPitchLimitUp;
 
 	matrix_t mRot = XMMatrixRotationX(m_fPitch) * XMMatrixRotationY(m_fYaw);
 	m_pTransformCom->Set_State(STATE::RIGHT, mRot.r[0]);
@@ -89,12 +107,12 @@ void CCamera_Player::Update(f32_t fTimeDelta)
 
 	vector_t vLook  = XMVector3Normalize(m_pTransformCom->Get_State(STATE::LOOK));
 
-	f32_t fCamDistance = m_fDistance;
+	f32_t fCamDistance = m_fCurDistance;
 
 	if (m_pCollisionCom)
 	{
 		f32_t fHitDistance = {};
-		if (m_pCollisionCom->Raycast(vPivot, -vLook, m_fDistance, &fHitDistance))
+		if (m_pCollisionCom->Raycast(vPivot, -vLook, m_fCurDistance, &fHitDistance))
 			fCamDistance = fHitDistance - 0.1f;
 	}
 
