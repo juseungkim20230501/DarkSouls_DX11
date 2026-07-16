@@ -7,6 +7,7 @@
 #include "Asylum_Demon.h"
 #include "Breakable_Floor.h"
 #include "Breakable_Wall.h"
+#include "Breakable_Balcony.h"
 #include "Bonfire.h"
 #include "Wrecking_Ball.h"
 #include "Ladder.h"
@@ -58,6 +59,12 @@ private:
 	int32_t                                     m_iSelectedBreakableWall = { -1 };
 	CBreakable_Wall::BREAKABLEWALL_DESC         m_InputBreakableWallDesc = {};
 
+	/* For. Object_Breakable_Balcony */
+	vector<CBreakable_Balcony::BREAKABLEBALCONY_DESC> m_PlacedBreakableBalcony;
+	vector<shared_ptr<CBreakable_Balcony>>            m_PlacedBreakableBalconyObjects;
+	int32_t                                           m_iSelectedBreakableBalcony = { -1 };
+	CBreakable_Balcony::BREAKABLEBALCONY_DESC         m_InputBreakableBalconyDesc = {};
+
 	/* For. Object_Bonfire */
 	vector<CBonfire::BONFIRE_DESC>				m_PlacedBonfire;
 	vector<shared_ptr<CBonfire>>				m_PlacedBonfireObjects;
@@ -106,6 +113,7 @@ private:
 	void Apply_Transform(shared_ptr<CAsylum_Demon> pAsylumDemon, const CAsylum_Demon::ASYLUMDEMON_DESC& desc);
 	void Apply_Transform(shared_ptr<CBreakable_Floor> pBreakableFloor, const CBreakable_Floor::BREAKABLEFLOOR_DESC& desc);
 	void Apply_Transform(shared_ptr<CBreakable_Wall> pBreakableWall, const CBreakable_Wall::BREAKABLEWALL_DESC& desc);
+	void Apply_Transform(shared_ptr<CBreakable_Balcony> pBreakableBalcony, const CBreakable_Balcony::BREAKABLEBALCONY_DESC& desc);
 	void Apply_Transform(shared_ptr<CBonfire> pBonfire, const CBonfire::BONFIRE_DESC& desc);
 	void Apply_Transform(shared_ptr<CWrecking_Ball> pWreckingBall, const CWrecking_Ball::WRECKINGBALL_DESC& desc);
 	void Apply_Transform(shared_ptr<CLadder> pLadder, const CLadder::LADDER_DESC& desc);

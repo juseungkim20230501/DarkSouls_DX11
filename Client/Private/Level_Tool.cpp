@@ -222,6 +222,34 @@ HRESULT CLevel_Tool::Ready_Layer_Object(const wstring_t& strLayerTag)
 
 	fclose(fp2);
 
+	FILE* fp2_1 = nullptr;
+	fopen_s(&fp2_1, "../Bin/Data/Breakable_Balcony_Placements.dat", "rb");
+	if (!fp2_1)
+		return S_OK;
+
+	uint32_t iBalconyCount = 0;
+	fread(&iBalconyCount, sizeof(uint32_t), 1, fp2_1);
+
+	for (uint32_t i = 0; i < iBalconyCount; ++i)
+	{
+		CBreakable_Balcony::BREAKABLEBALCONY_DESC desc{};
+		fread(&desc, sizeof(CBreakable_Balcony::BREAKABLEBALCONY_DESC), 1, fp2_1);
+
+		shared_ptr<CGameObject> pObj{};
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(
+			ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Breakable_Balcony"),
+			ETOUI(LEVEL::TOOL), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp2_1);
+			return E_FAIL;
+		}
+
+		m_PlacedBreakableBalcony.push_back(desc);
+		m_PlacedBreakableBalconyObjects.push_back(dynamic_pointer_cast<CBreakable_Balcony>(pObj));
+	}
+
+	fclose(fp2_1);
+
 	FILE* fp3 = nullptr;
 	fopen_s(&fp3, "../Bin/Data/Bonfire_Placements.dat", "rb");
 	if (!fp3)
@@ -900,6 +928,88 @@ void CLevel_Tool::Render_Panel_Spawn()
 					uint32_t iCount = static_cast<uint32_t>(m_PlacedBreakableWall.size());
 					fwrite(&iCount, sizeof(uint32_t), 1, fp);
 					fwrite(m_PlacedBreakableWall.data(), sizeof(CBreakable_Wall::BREAKABLEWALL_DESC), iCount, fp);
+					fclose(fp);
+				}
+			}
+
+			ImGui::EndTabItem();
+		}
+
+		if (ImGui::BeginTabItem("Breakable Balcony"))
+		{
+			ImGui::DragFloat3("Position##new", &m_InputBreakableBalconyDesc.vPosition.x, 0.1f);
+			ImGui::SliderFloat("Rotation##new", &m_InputBreakableBalconyDesc.fRotation, 0.f, 359.f);
+			ImGui::DragFloat3("Scale##new", &m_InputBreakableBalconyDesc.vScale.x, 0.01f, 0.01f, 100.f);
+
+			if (ImGui::Button("Add"))
+			{
+				shared_ptr<CGameObject> pObj;
+				CGameInstance::Get().Add_GameObject_to_Layer(
+					ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Breakable_Balcony"),
+					ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), &m_InputBreakableBalconyDesc, &pObj);
+
+				if (pObj)
+				{
+					m_PlacedBreakableBalcony.push_back(m_InputBreakableBalconyDesc);
+					m_PlacedBreakableBalconyObjects.push_back(dynamic_pointer_cast<CBreakable_Balcony>(pObj));
+					m_iSelectedBreakableBalcony = static_cast<int32_t>(m_PlacedBreakableBalcony.size()) - 1;
+				}
+			}
+
+			ImGui::Separator();
+			ImGui::Text("Placed : %d", static_cast<int32_t>(m_PlacedBreakableBalcony.size()));
+
+			for (int32_t i = 0; i < static_cast<int32_t>(m_PlacedBreakableBalcony.size()); ++i)
+			{
+				const auto& p = m_PlacedBreakableBalcony[i];
+				char label[64];
+				sprintf_s(label, "[%d] (%.1f, %.1f, %.1f)", i,
+					p.vPosition.x, p.vPosition.y, p.vPosition.z);
+
+				if (ImGui::Selectable(label, m_iSelectedBreakableBalcony == i))
+					m_iSelectedBreakableBalcony = i;
+			}
+
+			if (m_iSelectedBreakableBalcony >= 0 && m_iSelectedBreakableBalcony < static_cast<int32_t>(m_PlacedBreakableBalcony.size()))
+			{
+				ImGui::Separator();
+				ImGui::Text("== Transform ==");
+
+				auto& desc      = m_PlacedBreakableBalcony[m_iSelectedBreakableBalcony];
+				auto  pBalcony  = m_PlacedBreakableBalconyObjects[m_iSelectedBreakableBalcony];
+				bool  bDirty    = false;
+
+				bDirty |= ImGui::DragFloat3("Position##edit", &desc.vPosition.x, 0.1f);
+				bDirty |= ImGui::SliderFloat("Rotation##edit", &desc.fRotation, 0.f, 359.f);
+				bDirty |= ImGui::DragFloat3("Scale##edit", &desc.vScale.x, 0.01f, 0.01f, 100.f);
+
+				if (bDirty && pBalcony)
+					Apply_Transform(pBalcony, desc);
+
+				ImGui::Separator();
+				if (ImGui::Button("Delete##BreakableBalcony"))
+				{
+					if (pBalcony)
+						CGameInstance::Get().Remove_GameObject_from_Layer(ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), pBalcony);
+
+					m_PlacedBreakableBalcony.erase(m_PlacedBreakableBalcony.begin() + m_iSelectedBreakableBalcony);
+					m_PlacedBreakableBalconyObjects.erase(m_PlacedBreakableBalconyObjects.begin() + m_iSelectedBreakableBalcony);
+					m_iSelectedBreakableBalcony = -1;
+				}
+			}
+
+			ImGui::Separator();
+			if (ImGui::Button("Save##BreakableBalcony"))
+			{
+				CreateDirectoryA("../Bin/Data", nullptr);
+
+				FILE* fp = nullptr;
+				fopen_s(&fp, "../Bin/Data/Breakable_Balcony_Placements.dat", "wb");
+				if (fp)
+				{
+					uint32_t iCount = static_cast<uint32_t>(m_PlacedBreakableBalcony.size());
+					fwrite(&iCount, sizeof(uint32_t), 1, fp);
+					fwrite(m_PlacedBreakableBalcony.data(), sizeof(CBreakable_Balcony::BREAKABLEBALCONY_DESC), iCount, fp);
 					fclose(fp);
 				}
 			}
@@ -1625,6 +1735,15 @@ void CLevel_Tool::Apply_Transform(shared_ptr<CBreakable_Floor> pBreakableFloor, 
 void CLevel_Tool::Apply_Transform(shared_ptr<CBreakable_Wall> pBreakableWall, const CBreakable_Wall::BREAKABLEWALL_DESC& desc)
 {
 	auto pTransform = pBreakableWall->Get_Transform();
+	pTransform->Scale(desc.vScale.x, desc.vScale.y, desc.vScale.z);
+	pTransform->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), desc.fRotation);
+	pTransform->Set_State(STATE::POSITION,
+		XMVectorSet(desc.vPosition.x, desc.vPosition.y, desc.vPosition.z, 1.f));
+}
+
+void CLevel_Tool::Apply_Transform(shared_ptr<CBreakable_Balcony> pBreakableBalcony, const CBreakable_Balcony::BREAKABLEBALCONY_DESC& desc)
+{
+	auto pTransform = pBreakableBalcony->Get_Transform();
 	pTransform->Scale(desc.vScale.x, desc.vScale.y, desc.vScale.z);
 	pTransform->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), desc.fRotation);
 	pTransform->Set_State(STATE::POSITION,

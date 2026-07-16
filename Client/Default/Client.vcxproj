@@ -26,6 +26,7 @@
     <ClCompile Include="..\Private\Big_Gate.cpp" />
     <ClCompile Include="..\Private\Body_Player.cpp" />
     <ClCompile Include="..\Private\Bonfire.cpp" />
+    <ClCompile Include="..\Private\Breakable_Balcony.cpp" />
     <ClCompile Include="..\Private\Breakable_Floor.cpp" />
     <ClCompile Include="..\Private\Breakable_Wall.cpp" />
     <ClCompile Include="..\Private\Button.cpp" />
@@ -69,6 +70,7 @@
     <ClInclude Include="..\Public\Big_Gate.h" />
     <ClInclude Include="..\Public\Body_Player.h" />
     <ClInclude Include="..\Public\Bonfire.h" />
+    <ClInclude Include="..\Public\Breakable_Balcony.h" />
     <ClInclude Include="..\Public\Breakable_Floor.h" />
     <ClInclude Include="..\Public\Breakable_Wall.h" />
     <ClInclude Include="..\Public\Button.h" />

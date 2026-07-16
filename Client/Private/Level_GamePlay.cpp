@@ -3,6 +3,7 @@
 #include "Map.h"
 #include "Breakable_Floor.h"
 #include "Breakable_Wall.h"
+#include "Breakable_Balcony.h"
 #include "Bonfire.h"
 #include "Wrecking_Ball.h"
 #include "Ladder.h"
@@ -493,6 +494,33 @@ HRESULT CLevel_GamePlay::Ready_Layer_Object(const wstring_t& strLayerTag)
 	}
 
 	fclose(fp2);
+
+	FILE* fp2_1 = nullptr;
+	fopen_s(&fp2_1, "../Bin/Data/Breakable_Balcony_Placements.dat", "rb");
+	if (!fp2_1)
+		return S_OK;
+
+	uint32_t iBalconyCount = 0;
+	fread(&iBalconyCount, sizeof(uint32_t), 1, fp2_1);
+
+	for (uint32_t i = 0; i < iBalconyCount; ++i)
+	{
+		CBreakable_Balcony::BREAKABLEBALCONY_DESC desc{};
+		fread(&desc, sizeof(CBreakable_Balcony::BREAKABLEBALCONY_DESC), 1, fp2_1);
+
+		shared_ptr<CGameObject> pObj;
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Breakable_Balcony"),
+			ETOUI(LEVEL::GAMEPLAY), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp2_1);
+			return E_FAIL;
+		}
+
+		if (m_pCollision)
+			dynamic_pointer_cast<CBreakable_Balcony>(pObj)->Set_CollisionTarget(m_pCollision);
+	}
+
+	fclose(fp2_1);
 
 	FILE* fp3 = nullptr;
 	fopen_s(&fp3, "../Bin/Data/Bonfire_Placements.dat", "rb");

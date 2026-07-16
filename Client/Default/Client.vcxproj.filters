@@ -139,6 +139,9 @@
     <Filter Include="02. GameObjects\Monster\State">
       <UniqueIdentifier>{c085fc40-00e6-48cf-8957-9d7f0bdffcc2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. GameObjects\Object\Breakable\Balcony">
+      <UniqueIdentifier>{65de6741-f1fd-48c2-b535-1d694ca5e7af}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Client.cpp">
@@ -263,6 +266,9 @@
     </ClCompile>
     <ClCompile Include="..\Private\Hollow_States.cpp">
       <Filter>02. GameObjects\Monster\State</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Breakable_Balcony.cpp">
+      <Filter>02. GameObjects\Object\Breakable\Balcony</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -412,6 +418,9 @@
     </ClInclude>
     <ClInclude Include="..\Public\Hollow_States.h">
       <Filter>02. GameObjects\Monster\State</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Breakable_Balcony.h">
+      <Filter>02. GameObjects\Object\Breakable\Balcony</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

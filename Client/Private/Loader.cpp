@@ -3,6 +3,7 @@
 #include "Map.h"
 #include "Breakable_Floor.h"
 #include "Breakable_Wall.h"
+#include "Breakable_Balcony.h"
 #include "Bonfire.h"
 #include "Wrecking_Ball.h"
 #include "Ladder.h"
@@ -457,6 +458,11 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
         CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Object/o8542.bin", XMMatrixScaling(0.01f, 0.01f, 0.01f)))))
         return E_FAIL;
 
+    /* For. Prototype_Component_Model_o8700 */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_o8700"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Object/o8700.bin", PreTransformMatrix))))
+        return E_FAIL;
+
     lstrcpy(m_szLoadingText, TEXT("Shader Loading..."));
 
     /* For. Prototype_Component_Shader_VtxMesh */
@@ -571,6 +577,11 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
     /* For. Porototype_GameObject_Breakable_Wall */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Breakable_Wall"),
         CBreakable_Wall::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_Breakable_Balcony */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Breakable_Balcony"),
+        CBreakable_Balcony::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     /* For. Porototype_GameObject_Bonfire */
@@ -803,6 +814,11 @@ HRESULT CLoader::Ready_For_Level_Tool()
         CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Object/o8542.bin", XMMatrixScaling(0.01f, 0.01f, 0.01f)))))
         return E_FAIL;
 
+    /* For. Prototype_Component_Model_o8700 */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_o8700"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Object/o8700.bin", PreTransformMatrix))))
+        return E_FAIL;
+
     /* For. Prototype_Component_Model_Hollow */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Hollow"),
         CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Hollow/c2500.bin", PreTransformMatrix))))
@@ -958,6 +974,11 @@ HRESULT CLoader::Ready_For_Level_Tool()
     /* For. Porototype_GameObject_Breakable_Floor */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Breakable_Wall"),
         CBreakable_Wall::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_Breakable_Balcony */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Breakable_Balcony"),
+        CBreakable_Balcony::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     /* For. Porototype_GameObject_Bonfire */
