@@ -239,7 +239,7 @@ void CPlayer::Update(f32_t fTimeDelta)
 				: static_pointer_cast<CCollider>(CGameInstance::Get().Get_Component(
 					ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Player"), TEXT("Part_Weapon"), TEXT("Com_Collider_Sphere"), 0));
 
-			CGameInstance::Get().Add_HitBox(pHitCollider, this, pAtk->fDamage * m_fAtk,
+			CGameInstance::Get().Add_HitBox(pHitCollider, this, ETOI(TEAM::PLAYER), pAtk->fDamage * m_fAtk,
 				[this](CGameObject* pTarget)
 				{
 					m_bAttackHasHit = true;
@@ -271,7 +271,7 @@ void CPlayer::Update(f32_t fTimeDelta)
 	m_pColliderCom->Update(XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()));
 	m_pFallAttackColliderCom->Update(XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()));
 
-	CGameInstance::Get().Add_HurtBox(m_pColliderCom, this,
+	CGameInstance::Get().Add_HurtBox(m_pColliderCom, this, ETOI(TEAM::PLAYER),
 		[this](f32_t fDamage, CGameObject* pAttacker, float3_t vHitPos) { Take_Damage(fDamage, pAttacker, vHitPos); });
 }
 
@@ -1092,7 +1092,7 @@ HRESULT CPlayer::Ready_PartObjects()
 		TEXT("Part_Head"), &Head_Desc)))
 		return E_FAIL;
 
-	CArm_Player::ARM_DESC			Arm_Desc{}; 
+	CArm_Player::ARM_DESC			Arm_Desc{};
 	Arm_Desc.pParentMatrix = m_pTransformCom->Get_WorldMatrixPtr();
 	Arm_Desc.pParentState = &m_iState;
 

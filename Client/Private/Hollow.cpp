@@ -106,7 +106,7 @@ void CHollow::Update(f32_t fTimeDelta)
 
 	if (!m_isDead)
 	{
-		CGameInstance::Get().Add_HurtBox(m_pBodyColliderCom, this,
+		CGameInstance::Get().Add_HurtBox(m_pBodyColliderCom, this, ETOI(TEAM::ENEMY),
 			[this](f32_t fDamage, CGameObject*, float3_t) { Take_Damage(fDamage); });
 	}
 }

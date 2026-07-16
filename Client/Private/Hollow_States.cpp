@@ -263,7 +263,7 @@ void CHollowState_Attack::Update(CHollow& hollow, f32_t fTimeDelta)
 
 	if (!m_bHasHit && bInHitWindow)
 	{
-		CGameInstance::Get().Add_HitBox(hollow.m_pAttackColliderCom, &hollow, fHollow_AttackDamage,
+		CGameInstance::Get().Add_HitBox(hollow.m_pAttackColliderCom, &hollow, ETOI(TEAM::ENEMY), fHollow_AttackDamage,
 			[this](CGameObject*) { m_bHasHit = true; });
 	}
 

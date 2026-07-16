@@ -117,8 +117,8 @@ void CAsylum_Demon::Update(f32_t fTimeDelta)
 		}
 	};
 
-	CGameInstance::Get().Add_HurtBox(m_pBodyColliderCom, this, OnHit);
-	CGameInstance::Get().Add_HurtBox(m_pHeadColliderCom, this, OnHit);
+	CGameInstance::Get().Add_HurtBox(m_pBodyColliderCom, this, ETOI(TEAM::ENEMY), OnHit);
+	CGameInstance::Get().Add_HurtBox(m_pHeadColliderCom, this, ETOI(TEAM::ENEMY), OnHit);
 }
 
 void CAsylum_Demon::Take_Damage(f32_t fDamage)

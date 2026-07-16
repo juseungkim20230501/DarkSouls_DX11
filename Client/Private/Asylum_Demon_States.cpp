@@ -348,7 +348,7 @@ void CState_Attack::Update(CAsylum_Demon& boss, f32_t fTimeDelta)
 
 	if (!m_bHasHit && bInHitWindow)
 	{
-		CGameInstance::Get().Add_HitBox(boss.m_pAttackColliderCom, &boss, fBoss_AttackDamage,
+		CGameInstance::Get().Add_HitBox(boss.m_pAttackColliderCom, &boss, ETOI(TEAM::ENEMY), fBoss_AttackDamage,
 			[this](CGameObject*) { m_bHasHit = true; });
 	}
 
