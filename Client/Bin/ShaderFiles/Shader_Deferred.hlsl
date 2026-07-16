@@ -10,7 +10,6 @@ Texture2D g_SpecularTexture;
 Texture2D g_LightMapTexture;
 
 vector g_vCamPosition;
-float g_fFar;
 
 
 vector g_vLightDir;
@@ -91,7 +90,7 @@ PS_OUT_LIGHT PS_MAIN_DIRECTIONAL(PS_IN In)
     
 
     
-    Out.vShade = g_vLightDiffuse * (saturate(dot(normalize(g_vLightDir) * -1.f, normalize(vNormal)))
+    Out.vShade = g_vLightDiffuse * (saturate(dot(normalize(g_vLightDir), normalize(vNormal)))
     + (g_vLightAmbient * g_vMtrlAmbient));
     
     
@@ -116,7 +115,7 @@ PS_OUT_LIGHT PS_MAIN_DIRECTIONAL(PS_IN In)
     
     vector vLook = vWorldPos - g_vCamPosition;
 
-    Out.vSpecular = pow(saturate(dot(normalize(vReflect) * -1.f, normalize(vLook))), 50.f) * vNormalDesc.a;
+    Out.vSpecular = pow(saturate(dot(normalize(vReflect), normalize(vLook))), 50.f) * vNormalDesc.a;
 
     return Out;
 }
@@ -151,7 +150,7 @@ PS_OUT_LIGHT PS_MAIN_POINT(PS_IN In)
     
     float fAtt = saturate((g_fLightRange - length(vLightDir)) / g_fLightRange);
     
-    Out.vShade = (g_vLightDiffuse * (saturate(dot(normalize(vLightDir) * -1.f, normalize(vNormal)))
+    Out.vShade = (g_vLightDiffuse * (saturate(dot(normalize(vLightDir), normalize(vNormal)))
     + (g_vLightAmbient * g_vMtrlAmbient))) * fAtt;
     
     
@@ -160,7 +159,7 @@ PS_OUT_LIGHT PS_MAIN_POINT(PS_IN In)
     
     vector vLook = vWorldPos - g_vCamPosition;
     
-    Out.vSpecular = pow(saturate(dot(normalize(vReflect) * -1.f, normalize(vLook))), 50.f) * vNormalDesc.a * fAtt;
+    Out.vSpecular = pow(saturate(dot(normalize(vReflect), normalize(vLook))), 50.f) * vNormalDesc.a * fAtt;
     
     return Out;
 }
@@ -182,6 +181,8 @@ PS_OUT_BACKBUFFER PS_MAIN_COMBINED(PS_IN In)
     vector vLightMap = g_LightMapTexture.Sample(LinearSampler, In.vTexcoord);
 
     Out.vBackBuffer = vDiffuse * (vShade + vLightMap) + vSpecular;
+    
+    Out.vBackBuffer *= 0.7f;
     
     return Out;
 }
