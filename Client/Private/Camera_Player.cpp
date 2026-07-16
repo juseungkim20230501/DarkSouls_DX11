@@ -37,6 +37,7 @@ HRESULT CCamera_Player::Initialize(void* pArg)
 
 	m_fCurDistance        = m_fDistance;
 	m_fCurPitchLimitDown  = XMConvertToRadians(45.f);
+	m_fCurHeight          = m_fHeight;
 
 	return S_OK;
 }
@@ -54,9 +55,18 @@ void CCamera_Player::Priority_Update(f32_t fTimeDelta)
 
 void CCamera_Player::Update(f32_t fTimeDelta)
 {
-	vector_t vPivot = XMLoadFloat4x4(m_pPlayerWorldMatrix).r[ETOUI(STATE::POSITION)] + XMVectorSet(0.f, m_fHeight, 0.f, 0.f);
+	constexpr f32_t fLockOnHeightOffset = 0.3f;
+	constexpr f32_t fHeightBlendSpeed   = 5.f;
 
-	if (m_pLockOnPoint && m_pLockOnPoint->w > 0.f)
+	bool_t isLockOn = m_pLockOnPoint && m_pLockOnPoint->w > 0.f;
+
+	f32_t fTargetHeight = m_fHeight + (isLockOn ? fLockOnHeightOffset : 0.f);
+	f32_t fHeightLerp   = min(1.f, fHeightBlendSpeed * fTimeDelta);
+	m_fCurHeight += (fTargetHeight - m_fCurHeight) * fHeightLerp;
+
+	vector_t vPivot = XMLoadFloat4x4(m_pPlayerWorldMatrix).r[ETOUI(STATE::POSITION)] + XMVectorSet(0.f, m_fCurHeight, 0.f, 0.f);
+
+	if (isLockOn)
 	{
 		constexpr f32_t fLockOnFollowSpeed = 8.f;
 

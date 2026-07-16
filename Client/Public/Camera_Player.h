@@ -56,6 +56,7 @@ private:
 	f32_t  m_fZoneOverridePitchLimitDown = {};
 	f32_t  m_fCurDistance = {};
 	f32_t  m_fCurPitchLimitDown = {};
+	f32_t  m_fCurHeight = {};
 
 public:
 	static unique_ptr<CCamera_Player> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
