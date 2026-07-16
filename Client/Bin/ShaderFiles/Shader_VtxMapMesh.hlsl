@@ -81,13 +81,13 @@ PS_OUT PS_MAIN(PS_IN In)
     vector vNormalDesc = g_NormalTexture.Sample(LinearSampler, In.vTexcoord);
 
     float3 vNormal;
-    if (vNormalDesc.a < 0.01f) /* 노멀맵 미바인딩(null 샘플 = 0) -> 정점 노멀 사용 */
+    if (vNormalDesc.a < 0.3f)
         vNormal = In.vNormal.xyz;
     else
     {
         vNormal = vNormalDesc.xyz * 2.f - 1.f;
 
-        float3x3 WorldMatrix = float3x3(In.vTangent.xyz, In.vBinormal.xyz * -1.f, In.vNormal.xyz);
+        float3x3 WorldMatrix = float3x3(In.vTangent.xyz, In.vBinormal.xyz, In.vNormal.xyz);
 
         vNormal = normalize(mul(vNormal, WorldMatrix));
     }
@@ -96,7 +96,7 @@ PS_OUT PS_MAIN(PS_IN In)
 
     Out.vDiffuse = vMtrlDiffuse;
     Out.vNormal = vector((vNormal * 0.5f) + 0.5f, vMtrlSpecular.r);
-    Out.vDepth = vector(In.vProjPos.z / In.vProjPos.w, In.vProjPos.w / 3000.f, 0.f, 0.f);
+    Out.vDepth = vector(In.vProjPos.z / In.vProjPos.w, In.vProjPos.w, 0.f, 0.f);
     Out.vLightMap = g_LightMapTexture.Sample(LinearSampler, In.vTexcoord2);
 
     return Out;
