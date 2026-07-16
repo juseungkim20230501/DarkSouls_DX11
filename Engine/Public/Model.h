@@ -27,6 +27,11 @@ public:
 	void Clear_RootBoneRotation();
 	void Skip_Blend() { m_isBlending = false; }
 
+	/* 오버레이 애니메이션 — 마스크된 본들만 베이스 애니 위에 덮어쓰는 레이어 (예: 이동 중 방패들기 상체).
+	   앵커 본을 지정하면 오버레이 포즈를 앵커 기준 상대 포즈로 바꿔 베이스 애니의 앵커에 재부착한다 (평탄화 리그용) */
+	void Set_OverlayAnimation(uint32_t iAnimIndex, const char_t* const* ppMaskBoneNames, uint32_t iNumMaskBones, const char_t* pAnchorBoneName = nullptr);
+	void Clear_OverlayAnimation() { m_isOverlayActive = false; }
+
 public:
 	virtual HRESULT Initialize_Prototype(const char_t* pModelFilePath, fmatrix_t PreTransformMatrix);
 	virtual HRESULT Initialize(void* pArg) override;
@@ -64,6 +69,12 @@ private:
 	f32_t      m_fBlendElapsed     = {};
 	f32_t      m_fBlendDuration    = { 0.2f };
 	vector<float4x4_t> m_BlendFromMatrices;
+
+	int32_t        m_iOverlayAnimIndex = { -1 };
+	int32_t        m_iOverlayAnchorBoneIndex = { -1 };
+	bool_t         m_isOverlayActive   = { false };
+	f32_t          m_fOverlayWeight    = {};
+	vector<bool_t> m_OverlayBoneMask;
 
 private:
 	HRESULT Ready_Bones(ifstream& file);

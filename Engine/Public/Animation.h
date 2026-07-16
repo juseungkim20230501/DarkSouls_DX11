@@ -18,6 +18,7 @@ public:
 public:
     HRESULT Initialize(ifstream& file, const vector<shared_ptr<class CBone>>& Bones);
     bool_t  Update_TransformationMatrix(f32_t fTimeDelta, const vector<shared_ptr<class CBone>>& Bones, bool_t isLoop);
+    void    Update_TransformationMatrix_Masked(f32_t fTimeDelta, const vector<shared_ptr<class CBone>>& Bones, bool_t isLoop, const vector<bool_t>& BoneMask, f32_t fWeight, int32_t iAnchorBoneIndex);
     void    Reset() {
         m_fCurrentTrackPosition = 0.f;
         for (auto& iLeftKeyFrameIndex : m_iLeftKeyFrameIndices)

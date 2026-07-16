@@ -446,6 +446,8 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 	bool_t	isShiftPressed = isShiftDown && false == m_isPrevShiftDown;
 	m_isPrevShiftDown = isShiftDown;
 
+	bool_t	isRBDown = 0 != (CGameInstance::Get().Get_DIMouseState(DIM::RB) & 0x80);
+
 	bool_t	isRDown = 0 != (CGameInstance::Get().Get_DIKeyState(DIK_R) & 0x80);
 	bool_t	isRPressed = isRDown && false == m_isPrevRDown;
 	m_isPrevRDown = isRDown;
@@ -556,7 +558,7 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 		else
 			m_iState = ETOUI(PLAYER_STATE::ROLL_FORWARD);
 	}
-	else if (false == isCancelLocked && (CGameInstance::Get().Get_DIMouseState(DIM::RB) & 0x80))
+	else if (isRBDown && false == isCancelLocked && false == bHasMovInput)
 	{
 		m_iState = ETOUI(PLAYER_STATE::SHIELD_UP);
 	}
@@ -622,6 +624,23 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 
 	if (m_vLockOnPoint.w > 0.f && ETOUI(PLAYER_STATE::IDLE) == m_iState)
 		Face_LockOnTarget(fTimeDelta);
+
+	const char_t* pShieldMaskBones[] = {
+		"L_Clavicle", "L_UpperArm", "LUpArmTwist", "L_Forearm", "L_ForeTwist", "L_Shoulderpad", "L_Shield"
+	};
+
+	bool_t isShieldOverlay = isRBDown && Is_Locomotion_State(static_cast<PLAYER_STATE>(m_iState));
+
+	const wchar_t* pPartTags[] = { TEXT("Part_Body"), TEXT("Part_Head"), TEXT("Part_Arm"), TEXT("Part_Leg") };
+	for (const auto* pPartTag : pPartTags)
+	{
+		auto pModel = static_pointer_cast<CModel>(m_PartObjects[pPartTag]->Get_Component(TEXT("Com_Model")));
+
+		if (isShieldOverlay)
+			pModel->Set_OverlayAnimation(ETOUI(PLAYER_STATE::SHIELD_UP), pShieldMaskBones, _countof(pShieldMaskBones), "Spine1");
+		else
+			pModel->Clear_OverlayAnimation();
+	}
 }
 
 void CPlayer::Update_LadderTransitions(bool_t isStillPlaying)
@@ -1165,6 +1184,26 @@ bool_t CPlayer::Is_Ladder_State(PLAYER_STATE eState)
 	case PLAYER_STATE::LADDER_UP_END_1:
 	case PLAYER_STATE::LADDER_UP_END_2:
 	case PLAYER_STATE::LADDER_UP_START:
+		return true;
+
+	default:
+		return false;
+	}
+}
+
+bool_t CPlayer::Is_Locomotion_State(PLAYER_STATE eState)
+{
+	switch (eState)
+	{
+	case PLAYER_STATE::WALK_FORWARD:
+	case PLAYER_STATE::WALK_BACKWARD:
+	case PLAYER_STATE::WALK_LEFT:
+	case PLAYER_STATE::WALK_RIGHT:
+	case PLAYER_STATE::JOG_FORWARD:
+	case PLAYER_STATE::JOG_BACKWARD:
+	case PLAYER_STATE::JOG_LEFT:
+	case PLAYER_STATE::JOG_RIGHT:
+	case PLAYER_STATE::RUN_FORWARD:
 		return true;
 
 	default:

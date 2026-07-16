@@ -33,6 +33,11 @@ HRESULT CChannel::Initialize(ifstream& file, const vector<shared_ptr<class CBone
 
 void CChannel::Update_TransformationMatrix(f32_t fCurrentTrackPosition, const vector<shared_ptr<class CBone>>& Bones, uint32_t* pLeftKeyFrameIndex)
 {
+	Bones[m_iBoneIndex]->Update_TransformationMatrix(Compute_TransformationMatrix(fCurrentTrackPosition, pLeftKeyFrameIndex));
+}
+
+matrix_t CChannel::Compute_TransformationMatrix(f32_t fCurrentTrackPosition, uint32_t* pLeftKeyFrameIndex)
+{
 	if (0.f == fCurrentTrackPosition)
 		(*pLeftKeyFrameIndex) = 0;
 
@@ -66,9 +71,7 @@ void CChannel::Update_TransformationMatrix(f32_t fCurrentTrackPosition, const ve
 		vTranslation = XMVectorLerp(vLeftTranslation, vRightTranslation, fRatio);
 	}
 
-	matrix_t BoneTranslationMatrix = XMMatrixAffineTransformation(vScale, XMVectorSet(0.f, 0.f, 0.f, 1.f), vRotation, vTranslation);
-
-	Bones[m_iBoneIndex]->Update_TransformationMatrix(BoneTranslationMatrix);
+	return XMMatrixAffineTransformation(vScale, XMVectorSet(0.f, 0.f, 0.f, 1.f), vRotation, vTranslation);
 }
 
 shared_ptr<CChannel> CChannel::Create(ifstream& file, const vector<shared_ptr<class CBone>>& Bones)

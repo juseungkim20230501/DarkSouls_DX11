@@ -12,8 +12,12 @@ public:
     ~CChannel();
 
 public:
-    HRESULT Initialize(ifstream& file, const vector<shared_ptr<class CBone>>& Bones);
-    void    Update_TransformationMatrix(f32_t fCurrentTrackPosition, const vector<shared_ptr<class CBone>>& Bones, uint32_t* pLeftKeyFrameIndex);
+    int32_t Get_BoneIndex() const { return m_iBoneIndex; }
+
+public:
+    HRESULT  Initialize(ifstream& file, const vector<shared_ptr<class CBone>>& Bones);
+    void     Update_TransformationMatrix(f32_t fCurrentTrackPosition, const vector<shared_ptr<class CBone>>& Bones, uint32_t* pLeftKeyFrameIndex);
+    matrix_t Compute_TransformationMatrix(f32_t fCurrentTrackPosition, uint32_t* pLeftKeyFrameIndex);
 
 private:
     char_t           m_szName[MAX_PATH] = {};

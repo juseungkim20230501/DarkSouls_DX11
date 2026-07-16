@@ -128,6 +128,7 @@ public:
 	static bool_t Is_Ladder_State(PLAYER_STATE eState);
 	static bool_t Is_Bonfire_State(PLAYER_STATE eState);
 	static bool_t Is_Falling_State(PLAYER_STATE eState);
+	static bool_t Is_Locomotion_State(PLAYER_STATE eState);
 
 private:
 	uint32_t m_iState = {};

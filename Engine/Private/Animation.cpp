@@ -54,6 +54,58 @@ bool_t CAnimation::Update_TransformationMatrix(f32_t fTimeDelta, const vector<sh
 	return bFinished;
 }
 
+void CAnimation::Update_TransformationMatrix_Masked(f32_t fTimeDelta, const vector<shared_ptr<class CBone>>& Bones, bool_t isLoop, const vector<bool_t>& BoneMask, f32_t fWeight, int32_t iAnchorBoneIndex)
+{
+	m_fCurrentTrackPosition += m_fTickPerSecond * fTimeDelta;
+
+	if (m_fCurrentTrackPosition >= m_fDuration)
+		m_fCurrentTrackPosition = isLoop ? 0.f : m_fDuration;
+
+	matrix_t AnchorCorrection = XMMatrixIdentity();
+	bool_t   hasAnchor = false;
+
+	if (0 <= iAnchorBoneIndex)
+	{
+		for (uint32_t i = 0; i < m_iNumChannels; ++i)
+		{
+			if (m_Channels[i]->Get_BoneIndex() == iAnchorBoneIndex)
+			{
+				matrix_t AnchorOverlayMatrix = m_Channels[i]->Compute_TransformationMatrix(m_fCurrentTrackPosition, &m_iLeftKeyFrameIndices[i]);
+				AnchorCorrection = XMMatrixInverse(nullptr, AnchorOverlayMatrix) * Bones[iAnchorBoneIndex]->Get_TransformationMatrix();
+				hasAnchor = true;
+				break;
+			}
+		}
+	}
+
+	for (uint32_t i = 0; i < m_iNumChannels; ++i)
+	{
+		int32_t iBoneIndex = m_Channels[i]->Get_BoneIndex();
+
+		if (0 > iBoneIndex || false == BoneMask[iBoneIndex])
+			continue;
+
+		matrix_t OverlayMatrix = m_Channels[i]->Compute_TransformationMatrix(m_fCurrentTrackPosition, &m_iLeftKeyFrameIndices[i]);
+
+		int32_t iParent = Bones[iBoneIndex]->Get_ParentBoneIndex();
+		if (hasAnchor && (0 > iParent || false == BoneMask[iParent]))
+			OverlayMatrix = OverlayMatrix * AnchorCorrection;
+
+		if (1.f <= fWeight)
+		{
+			Bones[iBoneIndex]->Update_TransformationMatrix(OverlayMatrix);
+		}
+		else
+		{
+			float4x4_t BaseMatrix{};
+			XMStoreFloat4x4(&BaseMatrix, Bones[iBoneIndex]->Get_TransformationMatrix());
+
+			Bones[iBoneIndex]->Update_TransformationMatrix(OverlayMatrix);
+			Bones[iBoneIndex]->Blend_TransformationMatrix(XMLoadFloat4x4(&BaseMatrix), fWeight);
+		}
+	}
+}
+
 shared_ptr<CAnimation> CAnimation::Create(ifstream& file, const vector<shared_ptr<class CBone>>& Bones)
 {
 	auto pInstance = shared_ptr<CAnimation>(new CAnimation());

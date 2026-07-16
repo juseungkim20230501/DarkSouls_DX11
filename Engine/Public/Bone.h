@@ -23,6 +23,7 @@ public:
 		return XMLoadFloat4x4(&m_TransformationMatrix);
 	}
 	bool_t   Is_Root()         const { return m_iParentBoneIndex == -1; }
+	int32_t  Get_ParentBoneIndex() const { return m_iParentBoneIndex; }
 	vector_t Get_Translation() const {
 		return XMVectorSet(m_TransformationMatrix._41, m_TransformationMatrix._42, m_TransformationMatrix._43, 0.f);
 	}

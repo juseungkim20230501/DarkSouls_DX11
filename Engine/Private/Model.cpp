@@ -128,6 +128,54 @@ void CModel::Clear_RootBoneRotation()
 		pBone->Update_CombinedTransformationMatrix(m_Bones, XMLoadFloat4x4(&m_PreTransformMatrix));
 }
 
+void CModel::Set_OverlayAnimation(uint32_t iAnimIndex, const char_t* const* ppMaskBoneNames, uint32_t iNumMaskBones, const char_t* pAnchorBoneName)
+{
+	if (iAnimIndex >= m_iNumAnimations)
+		return;
+
+	if (m_iOverlayAnimIndex != static_cast<int32_t>(iAnimIndex))
+	{
+		m_iOverlayAnchorBoneIndex = -1;
+
+		if (pAnchorBoneName)
+		{
+			for (uint32_t iBone = 0; iBone < static_cast<uint32_t>(m_Bones.size()); ++iBone)
+			{
+				if (m_Bones[iBone]->Compare_Name(pAnchorBoneName))
+				{
+					m_iOverlayAnchorBoneIndex = static_cast<int32_t>(iBone);
+					break;
+				}
+			}
+		}
+
+		m_OverlayBoneMask.assign(m_Bones.size(), false);
+
+		for (uint32_t i = 0; i < iNumMaskBones; ++i)
+		{
+			for (uint32_t iBone = 0; iBone < static_cast<uint32_t>(m_Bones.size()); ++iBone)
+			{
+				if (m_Bones[iBone]->Compare_Name(ppMaskBoneNames[i]))
+					m_OverlayBoneMask[iBone] = true;
+			}
+		}
+
+		/* 마스크된 본의 자식들도 마스크에 포함 (본 배열은 부모가 항상 자식보다 앞에 있음) */
+		for (uint32_t iBone = 0; iBone < static_cast<uint32_t>(m_Bones.size()); ++iBone)
+		{
+			int32_t iParent = m_Bones[iBone]->Get_ParentBoneIndex();
+			if (0 <= iParent && m_OverlayBoneMask[iParent])
+				m_OverlayBoneMask[iBone] = true;
+		}
+
+		m_Animations[iAnimIndex]->Reset();
+		m_iOverlayAnimIndex = static_cast<int32_t>(iAnimIndex);
+		m_fOverlayWeight    = 0.f;
+	}
+
+	m_isOverlayActive = true;
+}
+
 void CModel::Set_RootMotionBone(const char_t* pBoneName)
 {
 	for (uint32_t i = 0; i < static_cast<uint32_t>(m_Bones.size()); ++i)
@@ -173,6 +221,24 @@ bool_t CModel::Play_Animation(f32_t fTimeDelta, vector_t* pRootMotionDelta, vect
 
 		for (uint32_t i = 0; i < static_cast<uint32_t>(m_Bones.size()); ++i)
 			m_Bones[i]->Blend_TransformationMatrix(XMLoadFloat4x4(&m_BlendFromMatrices[i]), fWeight);
+	}
+
+	if (0 <= m_iOverlayAnimIndex)
+	{
+		constexpr f32_t fOverlayRampSpeed = 5.f;
+
+		m_fOverlayWeight = m_isOverlayActive
+			? min(1.f, m_fOverlayWeight + fOverlayRampSpeed * fTimeDelta)
+			: max(0.f, m_fOverlayWeight - fOverlayRampSpeed * fTimeDelta);
+
+		if (0.f < m_fOverlayWeight)
+		{
+			/* 오버레이가 현재 애니와 같으면 이미 전신이 재생 중이므로 건너뜀 (트랙 이중 진행 방지) */
+			if (static_cast<uint32_t>(m_iOverlayAnimIndex) != m_iCurrentAnimIndex)
+				m_Animations[m_iOverlayAnimIndex]->Update_TransformationMatrix_Masked(fTimeDelta, m_Bones, true, m_OverlayBoneMask, m_fOverlayWeight, m_iOverlayAnchorBoneIndex);
+		}
+		else
+			m_iOverlayAnimIndex = -1;
 	}
 
 	if (pRootMotionDelta)
