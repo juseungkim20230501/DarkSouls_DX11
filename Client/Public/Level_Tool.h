@@ -14,6 +14,7 @@
 #include "Cell_Gate.h"
 #include "Big_Gate.h"
 #include "Shutter_Gate.h"
+#include "Stone_Gate.h"
 #include "Elite_Knight.h"
 
 NS_BEGIN(Client)
@@ -101,6 +102,12 @@ private:
 	int32_t                                     m_iSelectedShutterGate = { -1 };
 	CShutter_Gate::SHUTTERGATE_DESC			m_InputShutterGateDesc = {};
 
+	/* For. Object_Stone_Gate */
+	vector<CStone_Gate::STONEGATE_DESC>		m_PlacedStoneGate;
+	vector<shared_ptr<CStone_Gate>>				m_PlacedStoneGateObjects;
+	int32_t                                     m_iSelectedStoneGate = { -1 };
+	CStone_Gate::STONEGATE_DESC				m_InputStoneGateDesc = {};
+
 	/* For. NPC_Elite_Knight */
 	vector<CElite_Knight::ELITEKNIGHT_DESC>	m_PlacedEliteKnight;
 	vector<shared_ptr<CElite_Knight>>			m_PlacedEliteKnightObjects;
@@ -120,6 +127,7 @@ private:
 	void Apply_Transform(shared_ptr<CCell_Gate> pCellGate, const CCell_Gate::CELLGATE_DESC& desc);
 	void Apply_Transform(shared_ptr<CBig_Gate> pBigGate, const CBig_Gate::BIGGATE_DESC& desc);
 	void Apply_Transform(shared_ptr<CShutter_Gate> pShutterGate, const CShutter_Gate::SHUTTERGATE_DESC& desc);
+	void Apply_Transform(shared_ptr<CStone_Gate> pStoneGate, const CStone_Gate::STONEGATE_DESC& desc);
 	void Apply_Transform(shared_ptr<CElite_Knight> pEliteKnight, const CElite_Knight::ELITEKNIGHT_DESC& desc);
 
 private:

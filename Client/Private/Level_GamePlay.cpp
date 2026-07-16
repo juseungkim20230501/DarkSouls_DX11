@@ -10,6 +10,7 @@
 #include "Cell_Gate.h"
 #include "Big_Gate.h"
 #include "Shutter_Gate.h"
+#include "Stone_Gate.h"
 #include "Elite_Knight.h"
 
 #include "Camera_Player.h"
@@ -665,6 +666,30 @@ HRESULT CLevel_GamePlay::Ready_Layer_Object(const wstring_t& strLayerTag)
 	}
 
 	fclose(fp8);
+
+	FILE* fp8_1 = nullptr;
+	fopen_s(&fp8_1, "../Bin/Data/Stone_Gate_Placements.dat", "rb");
+	if (!fp8_1)
+		return S_OK;
+
+	uint32_t iStoneGateCount = 0;
+	fread(&iStoneGateCount, sizeof(uint32_t), 1, fp8_1);
+
+	for (uint32_t i = 0; i < iStoneGateCount; ++i)
+	{
+		CStone_Gate::STONEGATE_DESC desc{};
+		fread(&desc, sizeof(CStone_Gate::STONEGATE_DESC), 1, fp8_1);
+
+		shared_ptr<CGameObject> pObj;
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Stone_Gate"),
+			ETOUI(LEVEL::GAMEPLAY), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp8_1);
+			return E_FAIL;
+		}
+	}
+
+	fclose(fp8_1);
 
 	FILE* fp9 = nullptr;
 	fopen_s(&fp9, "../Bin/Data/Elite_Knight_Placements.dat", "rb");

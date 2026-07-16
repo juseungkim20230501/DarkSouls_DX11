@@ -418,6 +418,34 @@ HRESULT CLevel_Tool::Ready_Layer_Object(const wstring_t& strLayerTag)
 
 	fclose(fp8);
 
+	FILE* fp8_1 = nullptr;
+	fopen_s(&fp8_1, "../Bin/Data/Stone_Gate_Placements.dat", "rb");
+	if (!fp8_1)
+		return S_OK;
+
+	uint32_t iStoneGateCount = 0;
+	fread(&iStoneGateCount, sizeof(uint32_t), 1, fp8_1);
+
+	for (uint32_t i = 0; i < iStoneGateCount; ++i)
+	{
+		CStone_Gate::STONEGATE_DESC desc{};
+		fread(&desc, sizeof(CStone_Gate::STONEGATE_DESC), 1, fp8_1);
+
+		shared_ptr<CGameObject> pObj{};
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(
+			ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Stone_Gate"),
+			ETOUI(LEVEL::TOOL), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp8_1);
+			return E_FAIL;
+		}
+
+		m_PlacedStoneGate.push_back(desc);
+		m_PlacedStoneGateObjects.push_back(dynamic_pointer_cast<CStone_Gate>(pObj));
+	}
+
+	fclose(fp8_1);
+
 	FILE* fp9 = nullptr;
 	fopen_s(&fp9, "../Bin/Data/Elite_Knight_Placements.dat", "rb");
 	if (!fp9)
@@ -1617,6 +1645,113 @@ void CLevel_Tool::Render_Panel_Spawn()
 			ImGui::EndTabItem();
 		}
 
+		if (ImGui::BeginTabItem("Stone_Gate"))
+		{
+			ImGui::DragFloat3("Position##new", &m_InputStoneGateDesc.vPosition.x, 0.1f);
+			ImGui::SliderFloat("Rotation##new", &m_InputStoneGateDesc.fRotation, 0.f, 359.f);
+			ImGui::DragFloat3("Scale##new", &m_InputStoneGateDesc.vScale.x, 0.01f, 0.01f, 100.f);
+
+			if (ImGui::Button("Add"))
+			{
+				shared_ptr<CGameObject> pObj;
+				CGameInstance::Get().Add_GameObject_to_Layer(
+					ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Stone_Gate"),
+					ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), &m_InputStoneGateDesc, &pObj);
+
+				if (pObj)
+				{
+					m_PlacedStoneGate.push_back(m_InputStoneGateDesc);
+					m_PlacedStoneGateObjects.push_back(dynamic_pointer_cast<CStone_Gate>(pObj));
+					m_iSelectedStoneGate = static_cast<int32_t>(m_PlacedStoneGate.size()) - 1;
+				}
+			}
+
+			ImGui::Separator();
+			ImGui::Text("Placed : %d", static_cast<int32_t>(m_PlacedStoneGate.size()));
+
+			for (int32_t i = 0; i < static_cast<int32_t>(m_PlacedStoneGate.size()); ++i)
+			{
+				const auto& p = m_PlacedStoneGate[i];
+				char label[64];
+				sprintf_s(label, "[%d] (%.1f, %.1f, %.1f)", i,
+					p.vPosition.x, p.vPosition.y, p.vPosition.z);
+
+				if (ImGui::Selectable(label, m_iSelectedStoneGate == i))
+					m_iSelectedStoneGate = i;
+			}
+
+			if (m_iSelectedStoneGate >= 0 && m_iSelectedStoneGate < static_cast<int32_t>(m_PlacedStoneGate.size()))
+			{
+				ImGui::Separator();
+				ImGui::Text("== Transform ==");
+
+				auto& desc       = m_PlacedStoneGate[m_iSelectedStoneGate];
+				auto  pStoneGate = m_PlacedStoneGateObjects[m_iSelectedStoneGate];
+				bool  bDirty     = false;
+
+				bDirty |= ImGui::DragFloat3("Position##edit", &desc.vPosition.x, 0.1f);
+				bDirty |= ImGui::SliderFloat("Rotation##edit", &desc.fRotation, 0.f, 359.f);
+				bDirty |= ImGui::DragFloat3("Scale##edit", &desc.vScale.x, 0.01f, 0.01f, 100.f);
+
+				if (bDirty && pStoneGate)
+					Apply_Transform(pStoneGate, desc);
+
+				if (pStoneGate)
+				{
+					ImGui::Separator();
+					ImGui::Text("== Animation ==");
+
+					uint32_t iNumAnims = pStoneGate->Get_NumAnimations();
+					int32_t  iCurAnim  = static_cast<int32_t>(pStoneGate->Get_CurrentAnimIndex());
+
+					if (ImGui::BeginCombo("Animation##edit",
+						iNumAnims > 0 ? pStoneGate->Get_AnimationName(iCurAnim) : "None"))
+					{
+						for (uint32_t i = 0; i < iNumAnims; ++i)
+						{
+							bool bSelected = (iCurAnim == static_cast<int32_t>(i));
+							if (ImGui::Selectable(pStoneGate->Get_AnimationName(i), bSelected))
+								pStoneGate->Set_AnimationIndex(i);
+
+							if (bSelected)
+								ImGui::SetItemDefaultFocus();
+						}
+
+						ImGui::EndCombo();
+					}
+				}
+
+				ImGui::Separator();
+				if (ImGui::Button("Delete##Stone_Gate"))
+				{
+					if (pStoneGate)
+						CGameInstance::Get().Remove_GameObject_from_Layer(ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), pStoneGate);
+
+					m_PlacedStoneGate.erase(m_PlacedStoneGate.begin() + m_iSelectedStoneGate);
+					m_PlacedStoneGateObjects.erase(m_PlacedStoneGateObjects.begin() + m_iSelectedStoneGate);
+					m_iSelectedStoneGate = -1;
+				}
+			}
+
+			ImGui::Separator();
+			if (ImGui::Button("Save##Stone_Gate"))
+			{
+				CreateDirectoryA("../Bin/Data", nullptr);
+
+				FILE* fp = nullptr;
+				fopen_s(&fp, "../Bin/Data/Stone_Gate_Placements.dat", "wb");
+				if (fp)
+				{
+					uint32_t iCount = static_cast<uint32_t>(m_PlacedStoneGate.size());
+					fwrite(&iCount, sizeof(uint32_t), 1, fp);
+					fwrite(m_PlacedStoneGate.data(), sizeof(CStone_Gate::STONEGATE_DESC), iCount, fp);
+					fclose(fp);
+				}
+			}
+
+			ImGui::EndTabItem();
+		}
+
 		if (ImGui::BeginTabItem("Elite_Knight"))
 		{
 			ImGui::DragFloat3("Position##new", &m_InputEliteKnightDesc.vPosition.x, 0.1f);
@@ -1790,6 +1925,11 @@ void CLevel_Tool::Apply_Transform(shared_ptr<CBig_Gate> pBigGate, const CBig_Gat
 void CLevel_Tool::Apply_Transform(shared_ptr<CShutter_Gate> pShutterGate, const CShutter_Gate::SHUTTERGATE_DESC& desc)
 {
 	pShutterGate->Apply_Transform(desc);
+}
+
+void CLevel_Tool::Apply_Transform(shared_ptr<CStone_Gate> pStoneGate, const CStone_Gate::STONEGATE_DESC& desc)
+{
+	pStoneGate->Apply_Transform(desc);
 }
 
 void CLevel_Tool::Apply_Transform(shared_ptr<CElite_Knight> pEliteKnight, const CElite_Knight::ELITEKNIGHT_DESC& desc)
