@@ -86,4 +86,12 @@ public:
 	void Exit(CHollow& hollow) override {}
 };
 
+class CHollowState_BackstabHit final : public IHollowState
+{
+public:
+	void Enter(CHollow& hollow) override;
+	void Update(CHollow& hollow, f32_t fTimeDelta) override;
+	void Exit(CHollow& hollow) override {}
+};
+
 NS_END

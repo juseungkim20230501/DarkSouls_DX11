@@ -139,6 +139,14 @@ void CHollow::Take_Damage(f32_t fDamage)
 		Change_State(make_unique<CHollowState_Hit>());
 }
 
+void CHollow::Trigger_Backstab()
+{
+	if (m_isDead)
+		return;
+
+	Change_State(make_unique<CHollowState_BackstabHit>());
+}
+
 void CHollow::Change_State(unique_ptr<IHollowState> pNewState)
 {
 	if (m_pCurrentState) m_pCurrentState->Exit(*this);
@@ -279,7 +287,7 @@ HRESULT CHollow::Ready_Components()
 
 	/* For. Com_Body_Collider_OBB */
 	CBounding_OBB::BOUNDING_OBB_DESC OBBDesc{};
-	OBBDesc.vSize = float3_t(0.8f, 1.7f, 0.8f);
+	OBBDesc.vSize = float3_t(0.6f, 1.5f, 0.6f);
 	OBBDesc.vCenter = float3_t(0.f, OBBDesc.vSize.y * 0.5f, 0.f);
 	OBBDesc.vDegree = float3_t(0.f, 0.f, 0.f);
 

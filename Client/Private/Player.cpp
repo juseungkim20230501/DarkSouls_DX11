@@ -12,6 +12,7 @@
 #include "Interactable.h"
 #include "LockOn_Target.h"
 #include "Asylum_Demon.h"
+#include "Hollow.h"
 
 namespace
 {
@@ -32,6 +33,7 @@ namespace
 	constexpr PLAYER_STATE_ENTRY g_PlayerStateTable[] = {
 		{ CPlayer::PLAYER_STATE::ATTACK_1,        { false, false, 0.22f, CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::ATTACK_2,        { false, false, 0.22f, CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::GRAB,            { false, false, 1.f,   CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::SHIELD_UP,       { false, true,  0.5f,  CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::PARRY,           { false, false, 0.5f,  CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::BACKSTEP,        { false, false, 0.5f,  CPlayer::PLAYER_STATE::IDLE } },
@@ -134,6 +136,43 @@ namespace
 			if (!pNearest || fDist < fNearestDist)
 			{
 				pNearest = pTarget;
+				fNearestDist = fDist;
+			}
+		}
+
+		return pNearest;
+	}
+
+	constexpr f32_t fBackstabRange        = 1.8f;
+	constexpr f32_t fBackstabDotThreshold = 0.98f;
+
+	shared_ptr<CHollow> Find_BackstabTarget(const shared_ptr<CTransform>& pSelfTransformCom)
+	{
+		vector_t vPlayerLook = XMVector3Normalize(XMVectorSetY(pSelfTransformCom->Get_State(STATE::LOOK), 0.f));
+
+		shared_ptr<CHollow> pNearest = nullptr;
+		f32_t fNearestDist = {};
+
+		for (const auto& pObj : CGameInstance::Get().Get_GameObjects_in_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Monster")))
+		{
+			auto pHollow = dynamic_pointer_cast<CHollow>(pObj);
+
+			if (!pHollow || pHollow->Is_LockOnDead())
+				continue;
+
+			f32_t fDist = pSelfTransformCom->Compute_DistanceToTarget(pHollow->Get_Transform());
+
+			if (fDist > fBackstabRange)
+				continue;
+
+			vector_t vHollowLook = XMVector3Normalize(XMVectorSetY(pHollow->Get_Transform()->Get_State(STATE::LOOK), 0.f));
+
+			if (XMVectorGetX(XMVector3Dot(vPlayerLook, vHollowLook)) < fBackstabDotThreshold)
+				continue;
+
+			if (!pNearest || fDist < fNearestDist)
+			{
+				pNearest = pHollow;
 				fNearestDist = fDist;
 			}
 		}
@@ -520,6 +559,13 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 		? Find_Nearby<IInteractable>(m_pTransformCom) : nullptr)
 	{
 		pInteractable->Interact(*this);
+	}
+	else if (auto pBackstabTarget = (isLBPressed && false == isCancelLocked)
+		? Find_BackstabTarget(m_pTransformCom) : nullptr)
+	{
+		m_iState = ETOUI(PLAYER_STATE::GRAB);
+		m_bAttackHasHit = false;
+		pBackstabTarget->Trigger_Backstab();
 	}
 	else if (isLBPressed && false == isCancelLocked)
 	{

@@ -303,10 +303,7 @@ void CHollowState_Hit::Update(CHollow& hollow, f32_t fTimeDelta)
 
 	if (bFinished)
 	{
-		if (hollow.m_eVariant == CHollow::VARIANT::NORMAL)
-			hollow.Change_State(make_unique<CHollowState_Moan>());
-		else
-			hollow.Change_State(make_unique<CHollowState_Idle>());
+		hollow.Change_State(make_unique<CHollowState_Idle>());
 		return;
 	}
 }
@@ -347,6 +344,29 @@ void CHollowState_Moan::Update(CHollow& hollow, f32_t fTimeDelta)
 {
 	hollow.m_pModelCom->Play_Animation(fTimeDelta);
 	hollow.Update_Ground(fTimeDelta);
+}
+
+// ─── BackstabHit ─────────────────────────────────────────────────────────────
+
+void CHollowState_BackstabHit::Enter(CHollow& hollow)
+{
+	hollow.m_isAggro = true;
+	hollow.m_pModelCom->Set_Animation(ETOUI(STATE_ENUM::BACKSTAB_HIT), false);
+}
+
+void CHollowState_BackstabHit::Update(CHollow& hollow, f32_t fTimeDelta)
+{
+	constexpr f32_t fBackstabHitSpeedMul = 0.75f;
+
+	vector_t vRootMotionDelta{};
+	bool_t bFinished = hollow.m_pModelCom->Play_Animation(fTimeDelta * fBackstabHitSpeedMul, &vRootMotionDelta);
+
+	vector_t vWorldDelta = XMVector3TransformNormal(vRootMotionDelta, XMLoadFloat4x4(hollow.m_pTransformCom->Get_WorldMatrixPtr()));
+	hollow.Move_WithCollision(vWorldDelta);
+	hollow.Update_Ground(fTimeDelta * fBackstabHitSpeedMul);
+
+	if (bFinished)
+		hollow.Change_State(make_unique<CHollowState_Idle>());
 }
 
 NS_END

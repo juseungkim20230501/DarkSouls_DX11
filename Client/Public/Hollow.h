@@ -84,7 +84,7 @@ public:
 		float3_t     vPosition = {};
 		float        fRotation = {};
 		float3_t     vScale    = { 1.f, 1.f, 1.f };
-		HOLLOW_STATE eMoanAnim = { HOLLOW_STATE::MOAN_KNEEL };	/* NORMAL 변형 전용 — 배치 시 지정하는 움 자세 */
+		HOLLOW_STATE eMoanAnim = { HOLLOW_STATE::MOAN_KNEEL };
 	} HOLLOW_DESC;
 
 private:
@@ -103,6 +103,7 @@ public:
 	void Set_CollisionCom(shared_ptr<CCollision> pCollision) { m_pCollisionCom = pCollision; }
 	void Set_TargetTransformCom(shared_ptr<CTransform> pTransform) { m_pTargetTransformCom = pTransform; }
 	void Take_Damage(f32_t fDamage);
+	void Trigger_Backstab();
 
 public:
 	virtual float3_t Get_LockOnPosition() override;
@@ -135,6 +136,7 @@ private:
 	friend class CHollowState_Hit;
 	friend class CHollowState_Death;
 	friend class CHollowState_Moan;
+	friend class CHollowState_BackstabHit;
 
 private:
 	bool_t m_isAggro         = { false };
