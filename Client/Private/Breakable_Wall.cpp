@@ -75,10 +75,11 @@ HRESULT CBreakable_Wall::Render()
 			return E_FAIL;
 
 		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_NormalTexture", i, TEXTURE::NORMAL, 0)))
-			return E_FAIL;
-
+			m_pShaderCom->Bind_Texture("g_NormalTexture", nullptr);
 		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_SpecularTexture", i, TEXTURE::SPECULAR, 0)))
 			m_pShaderCom->Bind_Texture("g_SpecularTexture", nullptr);
+		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_LightMapTexture", i, TEXTURE::LIGHTMAP, 0)))
+			m_pShaderCom->Bind_Texture("g_LightMapTexture", nullptr);
 
 		if (FAILED(m_pModelCom->Bind_BoneMatrices(m_pShaderCom, "g_BoneMatrices", i)))
 			return E_FAIL;
