@@ -211,10 +211,10 @@ HRESULT CPlayer::Initialize(void* pArg)
 		return E_FAIL;
 
 	/* Player Starting POS */
-	m_pTransformCom->Set_State(STATE::POSITION, XMVectorSet(15.8f, -15.2f, 47.f, 1.f));
-	m_pTransformCom->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), 270.f);
+	//m_pTransformCom->Set_State(STATE::POSITION, XMVectorSet(15.8f, -15.2f, 47.f, 1.f));
+	//m_pTransformCom->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), 270.f);
 
-	m_iState = ETOUI(PLAYER_STATE::BONFIRE_SIT);
+	//m_iState = ETOUI(PLAYER_STATE::BONFIRE_SIT);
 
 	return S_OK;
 }
@@ -875,7 +875,7 @@ void CPlayer::Enter_Ladder(shared_ptr<CLadder> pLadder)
 
 void CPlayer::Update_Freefall(f32_t fTimeDelta)
 {
-	constexpr f32_t fGravity = 20.f;
+	constexpr f32_t fGravity = 15.f;
 	constexpr f32_t fLandingSkin = 0.05f;
 	constexpr f32_t fWallCheckHeight = 1.f;
 	constexpr f32_t fFallHorizontalDrag = 1.5f;

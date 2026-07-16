@@ -159,12 +159,12 @@ private:
 	float3_t m_vFallHorizontalVelocity = {};
 
 	f32_t m_fHP = { 500.f };
-	f32_t m_fAtk = { 10.f };
+	f32_t m_fAtk = { 50.f };
 	bool_t m_bAttackHasHit = { false };
 
 	shared_ptr<ILockOnTarget> m_pLockOnTarget = { nullptr };
 	float4_t m_vLockOnPoint = {};
-	bool_t m_isAligningToCamera = { false };	/* 락온 시도 실패 시 몸을 카메라 방향으로 돌리는 중 */
+	bool_t m_isAligningToCamera = { false };
 
 #ifdef _DEBUG
 	vector_t m_vSavePos = {};
