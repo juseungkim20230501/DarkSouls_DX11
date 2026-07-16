@@ -61,9 +61,6 @@
     <Filter Include="02. Utility\04. Component\VIBuffer">
       <UniqueIdentifier>{ce981bbf-a019-4e6a-99c6-ad96d8bf2a42}</UniqueIdentifier>
     </Filter>
-    <Filter Include="02. Utility\04. Component\VIBuffer\Cube">
-      <UniqueIdentifier>{1c574af8-e6db-4c69-b706-74948b618845}</UniqueIdentifier>
-    </Filter>
     <Filter Include="02. Utility\04. Component\VIBuffer\Rect">
       <UniqueIdentifier>{fe9270ce-2add-4faf-8a00-42ea7ef05988}</UniqueIdentifier>
     </Filter>
@@ -162,6 +159,12 @@
     </Filter>
     <Filter Include="02. Utility\08. RenderTargets\Manager">
       <UniqueIdentifier>{bfdd2133-205d-4354-8406-d918639397cf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\VIBuffer\Instance">
+      <UniqueIdentifier>{175dc8bc-a2e1-4c7a-a26b-7337c50a236f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\VIBuffer\Instance\Point">
+      <UniqueIdentifier>{b5cdab58-f2a1-4150-bfca-86c81b4aac8d}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -333,6 +336,12 @@
     <ClInclude Include="..\Public\Target_Manager.h">
       <Filter>02. Utility\08. RenderTargets\Manager</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\VIBuffer_Instance.h">
+      <Filter>02. Utility\04. Component\VIBuffer\Instance</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\VIBuffer_Instance_Point.h">
+      <Filter>02. Utility\04. Component\VIBuffer\Instance\Point</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Private\GameInstance.cpp">
@@ -484,6 +493,12 @@
     </ClCompile>
     <ClCompile Include="..\Private\Target_Manager.cpp">
       <Filter>02. Utility\08. RenderTargets\Manager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\VIBuffer_Instance.cpp">
+      <Filter>02. Utility\04. Component\VIBuffer\Instance</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\VIBuffer_Instance_Point.cpp">
+      <Filter>02. Utility\04. Component\VIBuffer\Instance\Point</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
