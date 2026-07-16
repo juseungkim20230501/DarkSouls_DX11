@@ -101,7 +101,7 @@ HRESULT CLevel_GamePlay::Ready_Layer_Camera(const wstring_t& strLayerTag, const 
 	CameraDesc.vAt = float3_t(0.f, 1.f, 0.f);
 	CameraDesc.fFovY = 50.f;
 	CameraDesc.fNear = 0.1f;
-	CameraDesc.fFar = 3000.f;
+	CameraDesc.fFar = 4000.f;
 	CameraDesc.fRotationPerSec = 90.f;
 	CameraDesc.fMouseSensor = 0.1f;
 	CameraDesc.pPlayerWorldMatrix = pPlayerWorldMatrix;
@@ -340,19 +340,25 @@ HRESULT CLevel_GamePlay::Ready_Layer_BackGround(const wstring_t& strLayerTag)
 		return E_FAIL;
 
 	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m5201B1A18");
+	MapDesc.isBlend = true;
 	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
 		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
 		return E_FAIL;
+	MapDesc.isBlend = false;
 
 	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m9000B1A18");
+	MapDesc.isPriorityBackground = true;
 	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
 		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
 		return E_FAIL;
+	MapDesc.isPriorityBackground = false;
 
 	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m9100B1A18");
+	MapDesc.isPriorityBackground = true;
 	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
 		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &MapDesc)))
 		return E_FAIL;
+	MapDesc.isPriorityBackground = false;
 
 	MapDesc.strModelPrototypeTag = TEXT("Prototype_Component_Model_m9999B1A18");
 	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),

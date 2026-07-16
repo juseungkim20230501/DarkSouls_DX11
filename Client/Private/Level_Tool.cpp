@@ -100,7 +100,7 @@ HRESULT CLevel_Tool::Ready_Layer_Camera(const wstring_t& strLayerTag)
 	CameraDesc.vAt = float3_t(0.f, 1.f, 0.f);
 	CameraDesc.fFovY = 60.f;
 	CameraDesc.fNear = 0.1f;
-	CameraDesc.fFar = 1000.f;
+	CameraDesc.fFar = 4000.f;
 	CameraDesc.fSpeedPerSec = 20.f;
 	CameraDesc.fRotationPerSec = 90.f;
 	CameraDesc.fMouseSensor = 0.1f;
@@ -143,6 +143,10 @@ HRESULT CLevel_Tool::Ready_Layer_Map(const wstring_t& strLayerTag)
 	{
 		CMap::MAP_DESC MapDesc{};
 		MapDesc.strModelPrototypeTag = pTag;
+		MapDesc.isBlend = (0 == wcscmp(pTag, TEXT("Prototype_Component_Model_m5201B1A18")));
+		MapDesc.isPriorityBackground = (0 == wcscmp(pTag, TEXT("Prototype_Component_Model_m9000B1A18")))
+			|| (0 == wcscmp(pTag, TEXT("Prototype_Component_Model_m9100B1A18")));
+
 		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Map"),
 			ETOUI(LEVEL::TOOL), strLayerTag, &MapDesc)))
 			return E_FAIL;

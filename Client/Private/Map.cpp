@@ -22,8 +22,15 @@ HRESULT CMap::Initialize(void* pArg)
 		return E_FAIL;
 
 	auto pDesc = static_cast<MAP_DESC*>(pArg);
+
 	if (FAILED(Ready_Components(pDesc->strModelPrototypeTag)))
 		return E_FAIL;
+
+	m_isBlend = pDesc->isBlend;
+	m_isPriorityBackground = pDesc->isPriorityBackground;
+
+	if (m_isPriorityBackground)
+		Ready_BlendMeshMask();
 
 	return S_OK;
 }
@@ -38,28 +45,29 @@ void CMap::Update(f32_t fTimeDelta)
 
 void CMap::Late_Update(f32_t fTimeDelta)
 {
-	m_bGlowPass = false;
+	if (m_isPriorityBackground)
+	{
+		m_RenderQueue.push_back(RENDERGROUP::PRIORITY);
+		CGameInstance::Get().Add_RenderObject(RENDERGROUP::PRIORITY, static_pointer_cast<CGameObject>(shared_from_this()));
 
-	CGameInstance::Get().Add_RenderObject(RENDERGROUP::NONBLEND, static_pointer_cast<CGameObject>(shared_from_this()));
+		if (m_bHasBlendMesh)
+		{
+			m_RenderQueue.push_back(RENDERGROUP::BLEND);
+			CGameInstance::Get().Add_RenderObject(RENDERGROUP::BLEND, static_pointer_cast<CGameObject>(shared_from_this()));
+		}
 
-	if (m_bHasGlow)
-		CGameInstance::Get().Add_RenderObject(RENDERGROUP::BLEND, static_pointer_cast<CGameObject>(shared_from_this()));
+		return;
+	}
+
+	CGameInstance::Get().Add_RenderObject(m_isBlend ? RENDERGROUP::BLEND : RENDERGROUP::NONBLEND,
+		static_pointer_cast<CGameObject>(shared_from_this()));
 }
 
 HRESULT CMap::Render()
 {
-	/* NONBLEND(G버퍼) 그룹이 먼저, BLEND(가산) 그룹이 나중에 호출됨 */
-	if (!m_bGlowPass)
-	{
-		m_bGlowPass = true;
-		return Render_GBuffer();
-	}
+	if (m_isPriorityBackground)
+		return Render_PriorityBackground();
 
-	return Render_Glow();
-}
-
-HRESULT CMap::Render_GBuffer()
-{
 	if (FAILED(Bind_ShaderResources()))
 		return E_FAIL;
 
@@ -67,19 +75,25 @@ HRESULT CMap::Render_GBuffer()
 
 	for (uint32_t i = 0; i < iNumMeshes; ++i)
 	{
-		if (m_IsGlowMesh[i])
-			continue;
-
 		m_pModelCom->Bind_Material(m_pShaderCom, "g_DiffuseTexture", i, TEXTURE::DIFFUSE, 0);
-		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_NormalTexture", i, TEXTURE::NORMAL, 0)))
-			m_pShaderCom->Bind_Texture("g_NormalTexture", nullptr);
-		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_SpecularTexture", i, TEXTURE::SPECULAR, 0)))
-			m_pShaderCom->Bind_Texture("g_SpecularTexture", nullptr);
-		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_LightMapTexture", i, TEXTURE::LIGHTMAP, 0)))
-			m_pShaderCom->Bind_Texture("g_LightMapTexture", nullptr);
 
-		if (FAILED(m_pShaderCom->Begin(0)))
-			return E_FAIL;
+		if (m_isBlend)
+		{
+			if (FAILED(m_pShaderCom->Begin(1)))
+				return E_FAIL;
+		}
+		else
+		{
+			if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_NormalTexture", i, TEXTURE::NORMAL, 0)))
+				m_pShaderCom->Bind_Texture("g_NormalTexture", nullptr);
+			if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_SpecularTexture", i, TEXTURE::SPECULAR, 0)))
+				m_pShaderCom->Bind_Texture("g_SpecularTexture", nullptr);
+			if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_LightMapTexture", i, TEXTURE::LIGHTMAP, 0)))
+				m_pShaderCom->Bind_Texture("g_LightMapTexture", nullptr);
+
+			if (FAILED(m_pShaderCom->Begin(0)))
+				return E_FAIL;
+		}
 
 		if (FAILED(m_pModelCom->Render(i)))
 			return E_FAIL;
@@ -88,24 +102,45 @@ HRESULT CMap::Render_GBuffer()
 	return S_OK;
 }
 
-HRESULT CMap::Render_Glow()
+void CMap::Ready_BlendMeshMask()
 {
+	uint32_t iNumMeshes = m_pModelCom->Get_NumMeshes();
+	m_IsBlendMesh.resize(iNumMeshes, false);
+
+	for (uint32_t i = 0; i < iNumMeshes; ++i)
+	{
+		const string& strDiffuse = m_pModelCom->Get_MaterialTexturePath(i, TEXTURE::DIFFUSE);
+
+		if (string::npos != strDiffuse.find("cloud"))
+		{
+			m_IsBlendMesh[i] = true;
+			m_bHasBlendMesh = true;
+		}
+	}
+}
+
+HRESULT CMap::Render_PriorityBackground()
+{
+	if (m_RenderQueue.empty())
+		return E_FAIL;
+
+	RENDERGROUP eGroup = m_RenderQueue.front();
+	m_RenderQueue.erase(m_RenderQueue.begin());
+
 	if (FAILED(Bind_ShaderResources()))
 		return E_FAIL;
 
+	bool_t isBlendPass = (RENDERGROUP::BLEND == eGroup);
 	uint32_t iNumMeshes = m_pModelCom->Get_NumMeshes();
 
 	for (uint32_t i = 0; i < iNumMeshes; ++i)
 	{
-		if (!m_IsGlowMesh[i])
+		if (m_IsBlendMesh[i] != isBlendPass)
 			continue;
 
-		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_DiffuseTexture", i, TEXTURE::DIFFUSE, 0)))
-			m_pShaderCom->Bind_Texture("g_DiffuseTexture", nullptr);
-		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_LightMapTexture", i, TEXTURE::LIGHTMAP, 0)))
-			m_pShaderCom->Bind_Texture("g_LightMapTexture", nullptr);
+		m_pModelCom->Bind_Material(m_pShaderCom, "g_DiffuseTexture", i, TEXTURE::DIFFUSE, 0);
 
-		if (FAILED(m_pShaderCom->Begin(1)))
+		if (FAILED(m_pShaderCom->Begin(isBlendPass ? 1 : 2)))
 			return E_FAIL;
 
 		if (FAILED(m_pModelCom->Render(i)))
@@ -126,23 +161,6 @@ HRESULT CMap::Ready_Components(const wstring_t& strModelPrototypeTag)
 	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), strModelPrototypeTag,
 		TEXT("Com_Model"), m_pModelCom)))
 		return E_FAIL;
-
-	/* 발광 메쉬 판별: 라이트 샤프트(디퓨즈명에 light_shaft) 또는 글로우 카드(디퓨즈 없이 라이트맵만) */
-	uint32_t iNumMeshes = m_pModelCom->Get_NumMeshes();
-	m_IsGlowMesh.resize(iNumMeshes, false);
-
-	for (uint32_t i = 0; i < iNumMeshes; ++i)
-	{
-		const string& strDiffuse  = m_pModelCom->Get_MaterialTexturePath(i, TEXTURE::DIFFUSE);
-		const string& strLightMap = m_pModelCom->Get_MaterialTexturePath(i, TEXTURE::LIGHTMAP);
-
-		if (string::npos != strDiffuse.find("light_shaft") ||
-			(strDiffuse.empty() && !strLightMap.empty()))
-		{
-			m_IsGlowMesh[i] = true;
-			m_bHasGlow = true;
-		}
-	}
 
 	return S_OK;
 }

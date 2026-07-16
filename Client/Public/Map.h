@@ -16,6 +16,8 @@ public:
 	typedef struct tagMapDesc : public CGameObject::GAMEOBJECT_DESC
 	{
 		wstring_t strModelPrototypeTag = {};
+		bool isBlend = false;
+		bool isPriorityBackground = false;
 	} MAP_DESC;
 
 private:
@@ -35,16 +37,19 @@ public:
 private:
 	shared_ptr<CShader> m_pShaderCom = { nullptr };
 	shared_ptr<CModel>  m_pModelCom  = { nullptr };
+	bool m_isBlend = false;
 
-	vector<bool>        m_IsGlowMesh;              /* 라이트 샤프트/글로우 카드 메쉬 여부 */
-	bool_t              m_bHasGlow  = { false };
-	bool_t              m_bGlowPass = { false };   /* Render() 호출이 NONBLEND(G버퍼)인지 BLEND(가산)인지 구분 */
+	/* 산+구름 혼합 배경 모델(m9000 등): 구름 서브메쉬만 BLEND, 나머지는 라이팅 없이 PRIORITY */
+	bool m_isPriorityBackground = false;
+	bool m_bHasBlendMesh = false;
+	vector<bool> m_IsBlendMesh;
+	vector<RENDERGROUP> m_RenderQueue;
 
 private:
 	HRESULT Ready_Components(const wstring_t& strModelPrototypeTag);
 	HRESULT Bind_ShaderResources();
-	HRESULT Render_GBuffer();
-	HRESULT Render_Glow();
+	void Ready_BlendMeshMask();
+	HRESULT Render_PriorityBackground();
 
 public:
 	static unique_ptr<CMap> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);

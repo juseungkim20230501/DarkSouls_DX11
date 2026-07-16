@@ -102,21 +102,36 @@ PS_OUT PS_MAIN(PS_IN In)
     return Out;
 }
 
-/* 발광 메쉬(라이트 샤프트/글로우 카드): 라이팅 없이 가산 출력 */
-struct PS_OUT_GLOW
+struct PS_OUT_BLEND
 {
     float4 vColor : SV_TARGET0;
 };
 
-PS_OUT_GLOW PS_MAIN_GLOW(PS_IN In)
+PS_OUT_BLEND PS_MAIN_BLEND(PS_IN In)
 {
-    PS_OUT_GLOW Out;
+    PS_OUT_BLEND Out;
 
-    /* 라이트 샤프트: 디퓨즈(UV1) / 글로우 카드: 라이트맵(UV1) — 없는 쪽은 null 샘플(0) */
-    vector vDiffuse  = g_DiffuseTexture.Sample(LinearSampler, In.vTexcoord);
-    vector vLightMap = g_LightMapTexture.Sample(LinearSampler, In.vTexcoord);
+    vector vMtrlDiffuse = g_DiffuseTexture.Sample(LinearSampler, In.vTexcoord);
 
-    Out.vColor = vDiffuse * vDiffuse.a + vLightMap;
+    Out.vColor = vMtrlDiffuse;
+
+    return Out;
+}
+
+struct PS_OUT_PRIORITY
+{
+    float4 vColor : SV_TARGET0;
+};
+
+PS_OUT_PRIORITY PS_MAIN_PRIORITY(PS_IN In)
+{
+    PS_OUT_PRIORITY Out;
+
+    vector vMtrlDiffuse = g_DiffuseTexture.Sample(LinearSampler, In.vTexcoord);
+    if (vMtrlDiffuse.a < 0.3f)
+        discard;
+
+    Out.vColor = vMtrlDiffuse;
 
     return Out;
 }
@@ -133,13 +148,23 @@ technique11 DefaultTechnique
         PixelShader = compile ps_5_0 PS_MAIN();
     }
 
-    pass Glow
+    pass BlendPass
     {
         SetRasterizerState(RS_Default);
         SetDepthStencilState(DSS_Depth_NoWrite, 0);
-        SetBlendState(BS_Blend, float4(0.f, 0.f, 0.f, 0.f), 0xffffffff);
+        SetBlendState(BS_AlphaBlend, float4(0.f, 0.f, 0.f, 0.f), 0xffffffff);
         VertexShader = compile vs_5_0 VS_MAIN();
         GeometryShader = NULL;
-        PixelShader = compile ps_5_0 PS_MAIN_GLOW();
+        PixelShader = compile ps_5_0 PS_MAIN_BLEND();
+    }
+
+    pass PriorityPass
+    {
+        SetRasterizerState(RS_Default);
+        SetDepthStencilState(DSS_Default, 0);
+        SetBlendState(BS_Default, float4(0.f, 0.f, 0.f, 0.f), 0xffffffff);
+        VertexShader = compile vs_5_0 VS_MAIN();
+        GeometryShader = NULL;
+        PixelShader = compile ps_5_0 PS_MAIN_PRIORITY();
     }
 }
