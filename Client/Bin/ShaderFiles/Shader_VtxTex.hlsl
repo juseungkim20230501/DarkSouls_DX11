@@ -4,6 +4,9 @@
 float4x4 g_WorldMatrix, g_ViewMatrix, g_ProjMatrix;
 Texture2D g_Texture;
 
+uint g_iCurFrame, g_iNumCols, g_iNumRows;
+float g_fAlpha;
+
 struct VS_IN
 {
     float3 vPosition : POSITION;
@@ -49,9 +52,34 @@ struct PS_OUT
 PS_OUT PS_MAIN(PS_IN In)
 {
     PS_OUT Out;
-    
+
     Out.vColor = g_Texture.Sample(LinearSampler, In.vTexcoord);
-    
+
+    return Out;
+}
+
+PS_OUT PS_MAIN_Sequence(PS_IN In)
+{
+    PS_OUT Out;
+
+    uint iCol = g_iCurFrame % g_iNumCols;
+    uint iRow = g_iCurFrame / g_iNumCols;
+
+    float2 vFrameSize = float2(1.f / g_iNumCols, 1.f / g_iNumRows);
+    float2 vTexcoord = (In.vTexcoord + float2(iCol, iRow)) * vFrameSize;
+
+    Out.vColor = g_Texture.Sample(LinearSampler, vTexcoord);
+
+    return Out;
+}
+
+PS_OUT PS_MAIN_Alpha(PS_IN In)
+{
+    PS_OUT Out;
+
+    Out.vColor = g_Texture.Sample(LinearSampler, In.vTexcoord);
+    Out.vColor.a *= g_fAlpha;
+
     return Out;
 }
 
@@ -65,6 +93,26 @@ technique11 DefaultTechnique
         VertexShader = compile vs_5_0 VS_MAIN();
         GeometryShader = NULL;
         PixelShader = compile ps_5_0 PS_MAIN();
+    }
+
+    pass SequenceFramePass
+    {
+        SetRasterizerState(RS_Default);
+        SetDepthStencilState(DSS_Default, 0);
+        SetBlendState(BS_Default, float4(0.f, 0.f, 0.f, 0.f), 0xffffffff);
+        VertexShader = compile vs_5_0 VS_MAIN();
+        GeometryShader = NULL;
+        PixelShader = compile ps_5_0 PS_MAIN_Sequence();
+    }
+
+    pass AlphaPass
+    {
+        SetRasterizerState(RS_Default);
+        SetDepthStencilState(DSS_Default, 0);
+        SetBlendState(BS_AlphaBlend, float4(0.f, 0.f, 0.f, 0.f), 0xffffffff);
+        VertexShader = compile vs_5_0 VS_MAIN();
+        GeometryShader = NULL;
+        PixelShader = compile ps_5_0 PS_MAIN_Alpha();
     }
 }
 
