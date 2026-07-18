@@ -18,14 +18,11 @@ HRESULT CButton::Initialize_Prototype()
 
 HRESULT CButton::Initialize(void* pArg)
 {
-    BUTTON_DESC Desc{};
+    auto pDesc = static_cast<BUTTON_DESC*>(pArg);
 
-    Desc.fSizeX = 300.f;
-    Desc.fSizeY = 50.f;
-    Desc.fX = 640.f;
-    Desc.fY = 550.f;
+    m_OnClick = pDesc->OnClick;
 
-    if (FAILED(__super::Initialize(&Desc)))
+    if (FAILED(__super::Initialize(pDesc)))
         return E_FAIL;
 
     if (FAILED(Ready_Components()))
@@ -41,7 +38,14 @@ void CButton::Priority_Update(f32_t fTimeDelta)
 void CButton::Update(f32_t fTimeDelta)
 {
     __super::Update_FadeIn(fTimeDelta);
-    Update_Hover();
+
+    bool_t isHover = Update_Hover();
+
+    if (isHover && CGameInstance::Get().Get_DIMouseState(DIM::LB) & 0x80)
+    {
+        if (m_OnClick)
+            m_OnClick();
+    }
 }
 
 void CButton::Late_Update(f32_t fTimeDelta)
@@ -66,23 +70,25 @@ HRESULT CButton::Render()
     return S_OK;
 }
 
-void CButton::Update_Hover()
+bool_t CButton::Update_Hover()
 {
-    //POINT ptMouse{};
-    //GetCursorPos(&ptMouse);
-    //ScreenToClient(g_hWnd, &ptMouse);
+    ::POINT ptMouse{};
+    GetCursorPos(&ptMouse);
+    ScreenToClient(g_hWnd, &ptMouse);
 
-    //if (ptMouse.x >= m_fX - m_fSizeX * 0.5f &&
-    //    ptMouse.x <= m_fX + m_fSizeX * 0.5f &&
-    //    ptMouse.y >= m_fY - m_fSizeY * 0.5f &&
-    //    ptMouse.y <= m_fY + m_fSizeY * 0.5f)
-    //{
-    //    m_iTextureIndex = 1;
-    //}
-    //else
-    //{
-    //    m_iTextureIndex = 0;
-    //}
+    if (ptMouse.x >= m_fX - m_fSizeX * 0.5f &&
+        ptMouse.x <= m_fX + m_fSizeX * 0.5f &&
+        ptMouse.y >= m_fY - m_fSizeY * 0.5f &&
+        ptMouse.y <= m_fY + m_fSizeY * 0.5f)
+    {
+        m_iTextureIndex = 1;
+        return true;
+    }
+    else
+    {
+        m_iTextureIndex = 0;
+        return false;
+    }
 }
 
 HRESULT CButton::Ready_Components()

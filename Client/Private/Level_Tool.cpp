@@ -5,6 +5,7 @@
 #include "Camera_Free.h"
 #include "Map.h"
 #include "Breakable_Wall.h"
+#include "Button.h"
 
 #undef new
 #include "imgui.h"
@@ -543,8 +544,15 @@ HRESULT CLevel_Tool::Ready_Layer_Boss(const wstring_t& strLayerTag)
 
 HRESULT CLevel_Tool::Ready_Layer_UI(const wstring_t& strLayerTag)
 {
+	CButton::BUTTON_DESC Desc{};
+
+	Desc.fSizeX = 300.f;
+	Desc.fSizeY = 50.f;
+	Desc.fX = 640.f;
+	Desc.fY = 550.f;
+
 	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::TOOL), TEXT("Prototype_GameObject_Button"),
-		ETOUI(LEVEL::TOOL), strLayerTag)))
+		ETOUI(LEVEL::TOOL), strLayerTag, &Desc)))
 		return E_FAIL;
 
 	return S_OK;
