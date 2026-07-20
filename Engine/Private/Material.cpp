@@ -12,10 +12,24 @@ CMaterial::~CMaterial()
 {
 }
 
-HRESULT CMaterial::Initialize(ifstream& file, const char_t* pModelFilePath)
+HRESULT CMaterial::Initialize(ifstream& file, const char_t* pModelFilePath, MODEL eType)
 {
 	MATERIAL_HEADER MaterialHeader{};
 	file.read(reinterpret_cast<char*>(&MaterialHeader), sizeof(MATERIAL_HEADER));
+
+    for (uint32_t i = 0; i < NUM_BASE_TEXTURE_TYPES; ++i)
+        m_TexturePaths[i] = MaterialHeader.szTexturePaths[i];
+
+    /* MAP 전용: 기본 헤더 뒤에 이어 기록된 두 번째 텍스처 세트 경로(DIFFUSE2/NORMAL2/SPECULAR2) */
+    if (MODEL::MAP == eType)
+    {
+        for (uint32_t i = NUM_BASE_TEXTURE_TYPES; i < ETOUI(TEXTURE::END); ++i)
+        {
+            char_t szExtraPath[MAX_PATH] = {};
+            file.read(szExtraPath, MAX_PATH);
+            m_TexturePaths[i] = szExtraPath;
+        }
+    }
 
     char_t szDrive[MAX_PATH] = {};
     char_t szDir[MAX_PATH] = {};
@@ -23,14 +37,12 @@ HRESULT CMaterial::Initialize(ifstream& file, const char_t* pModelFilePath)
 
     for (uint32_t i = 0; i < ETOUI(TEXTURE::END); ++i)
     {
-        if ('\0' == MaterialHeader.szTexturePaths[i][0])
+        if (m_TexturePaths[i].empty())
             continue;
-
-        m_TexturePaths[i] = MaterialHeader.szTexturePaths[i];
 
         char_t szFileName[MAX_PATH] = {};
         char_t szEXT[MAX_PATH] = {};
-        _splitpath_s(MaterialHeader.szTexturePaths[i], nullptr, 0, nullptr, 0, szFileName, MAX_PATH, szEXT, MAX_PATH);
+        _splitpath_s(m_TexturePaths[i].c_str(), nullptr, 0, nullptr, 0, szFileName, MAX_PATH, szEXT, MAX_PATH);
 
         char_t szFullPath[MAX_PATH] = {};
         strcpy_s(szFullPath, szDrive);
@@ -68,11 +80,11 @@ HRESULT CMaterial::Bind_Material(shared_ptr<class CShader> pShader, const char_t
     return pShader->Bind_Texture(pConstantName, m_Textures[ETOUI(eType)][iTextureIndex]);
 }
 
-shared_ptr<CMaterial> CMaterial::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, ifstream& file, const char_t* pModelFilePath)
+shared_ptr<CMaterial> CMaterial::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, ifstream& file, const char_t* pModelFilePath, MODEL eType)
 {
 	auto pInstance = shared_ptr<CMaterial>(new CMaterial(pDevice, pContext));
 
-	if (FAILED(pInstance->Initialize(file, pModelFilePath)))
+	if (FAILED(pInstance->Initialize(file, pModelFilePath, eType)))
 	{
 		MSG_BOX("Failed to Created: CMaterial");
 		return nullptr;

@@ -19,7 +19,7 @@ namespace Engine
 
 	enum class MODEL { NONANIM, ANIM, MAP, END };
 
-	enum class TEXTURE { DIFFUSE, NORMAL, SPECULAR, LIGHTMAP, END };
+	enum class TEXTURE { DIFFUSE, NORMAL, SPECULAR, LIGHTMAP, DIFFUSE2, NORMAL2, SPECULAR2, END };
 
 	enum class POINT { A, B, C, END };
 

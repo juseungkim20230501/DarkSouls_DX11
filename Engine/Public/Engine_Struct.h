@@ -99,7 +99,7 @@ namespace Engine
 		};
 	}VTXANIMMESH;
 
-	/* 맵 전용: UV2(라이트맵 좌표) 포함 */
+	/* 맵 전용: UV2(라이트맵) + UV3(두 번째 텍스처 세트) + 정점 컬러(알파 = Multi 블렌드 가중치) 포함 */
 	typedef struct tagVertexMapMesh
 	{
 		XMFLOAT3			vPosition;
@@ -108,8 +108,10 @@ namespace Engine
 		XMFLOAT3			vBinormal;
 		XMFLOAT2			vTexcoord;
 		XMFLOAT2			vTexcoord2;
+		XMFLOAT2			vTexcoord3;
+		XMFLOAT4			vColor;
 
-		static constexpr uint32_t		iNumElements = { 6 };
+		static constexpr uint32_t		iNumElements = { 8 };
 		static constexpr D3D11_INPUT_ELEMENT_DESC		Elements[] = {
 			{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 			{ "NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
@@ -117,6 +119,8 @@ namespace Engine
 			{ "BINORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 36, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 			{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 48, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 			{ "TEXCOORD", 1, DXGI_FORMAT_R32G32_FLOAT, 0, 56, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+			{ "TEXCOORD", 2, DXGI_FORMAT_R32G32_FLOAT, 0, 64, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+			{ "COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 72, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		};
 	}VTXMAPMESH;
 
@@ -164,9 +168,13 @@ namespace Engine
 		uint32_t iNumBones;
 	} MESH_HEADER;
 
+	/* bin에 기록되는 기본 슬롯 4개(DIFFUSE/NORMAL/SPECULAR/LIGHTMAP).
+	   MAP 모델은 이 뒤에 DIFFUSE2/NORMAL2/SPECULAR2 경로 3개가 이어서 기록됨. */
+	static constexpr uint32_t NUM_BASE_TEXTURE_TYPES = 4;
+
 	typedef struct tagMaterialHeader
 	{
-		char szTexturePaths[ETOUI(TEXTURE::END)][MAX_PATH];
+		char szTexturePaths[NUM_BASE_TEXTURE_TYPES][MAX_PATH];
 	} MATERIAL_HEADER;
 
 	typedef struct tagBoneHeader

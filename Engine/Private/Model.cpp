@@ -368,7 +368,7 @@ HRESULT CModel::Ready_Materials(ifstream& file, const char_t* pModelFilePath)
 {
 	for (uint32_t i = 0; i < m_iNumMaterials; ++i)
 	{
-		auto pMaterial = CMaterial::Create(m_pDevice, m_pContext, file, pModelFilePath);
+		auto pMaterial = CMaterial::Create(m_pDevice, m_pContext, file, pModelFilePath, m_eType);
 
 		if (!pMaterial)
 			return E_FAIL;

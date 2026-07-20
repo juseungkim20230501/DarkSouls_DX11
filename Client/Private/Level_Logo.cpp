@@ -2,6 +2,7 @@
 
 #include "Level_Loading.h"
 #include "Button.h"
+#include "Text.h"
 #include "GameInstance.h"
 
 CLevel_Logo::CLevel_Logo(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
@@ -80,6 +81,23 @@ HRESULT CLevel_Logo::Ready_Layer_UI(const wstring_t& strLayerTag)
 	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::LOGO), TEXT("Prototype_GameObject_Button"),
 		ETOUI(LEVEL::LOGO), strLayerTag, &Desc)))
 		return E_FAIL;
+
+	CText::TEXT_DESC TextDesc{};
+	TextDesc.fSizeX = 1.f;
+	TextDesc.fSizeY = 1.f;
+	TextDesc.fX = 555.f;
+	TextDesc.fY = 550.f;
+	TextDesc.fScale = 0.6f;
+	TextDesc.bFadeIn = true;
+
+	shared_ptr<CGameObject> pObj{};
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::STATIC), TEXT("Prototype_GameObject_Text"),
+		ETOUI(LEVEL::LOGO), strLayerTag, &TextDesc, &pObj)))
+		return E_FAIL;
+
+	shared_ptr<CText> pText = dynamic_pointer_cast<CText>(pObj);
+	if (pText)
+		pText->Set_Text(TEXT("PRESS START"));
 
 	return S_OK;
 }

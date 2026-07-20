@@ -156,6 +156,11 @@ void CGameInstance::Set_CursorLock(bool_t isLocked)
 	m_pInput_Device->Set_CursorLock(isLocked);
 }
 
+bool_t CGameInstance::Is_CursorLocked() const
+{
+	return m_pInput_Device->Is_CursorLocked();
+}
+
 f32_t CGameInstance::Get_TimeDelta(const wstring_t& strTimerTag)
 {
 	return m_pTimer_Manager->Get_TimeDelta(strTimerTag);

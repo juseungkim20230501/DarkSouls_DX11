@@ -6,6 +6,11 @@ Texture2D g_NormalTexture;
 Texture2D g_SpecularTexture;
 Texture2D g_LightMapTexture;
 
+bool g_bMulti;
+Texture2D g_Diffuse2Texture;
+Texture2D g_Normal2Texture;
+Texture2D g_Specular2Texture;
+
 struct VS_IN
 {
     float3 vPosition : POSITION;
@@ -14,6 +19,8 @@ struct VS_IN
     float3 vBinormal : BINORMAL;
     float2 vTexcoord : TEXCOORD0;
     float2 vTexcoord2 : TEXCOORD1;
+    float2 vTexcoord3 : TEXCOORD2;
+    float4 vColor : COLOR0;
 };
 
 struct VS_OUT
@@ -26,6 +33,8 @@ struct VS_OUT
     float2 vTexcoord2 : TEXCOORD1;
     float4 vWorldPos : TEXCOORD2;
     float4 vProjPos : TEXCOORD3;
+    float4 vColor : TEXCOORD4;
+    float2 vTexcoord3 : TEXCOORD5;
 };
 
 VS_OUT VS_MAIN(VS_IN In)
@@ -46,6 +55,8 @@ VS_OUT VS_MAIN(VS_IN In)
     Out.vTexcoord2 = In.vTexcoord2;
     Out.vWorldPos = mul(vector(In.vPosition, 1.f), g_WorldMatrix);
     Out.vProjPos = Out.vPosition;
+    Out.vColor = In.vColor;
+    Out.vTexcoord3 = In.vTexcoord3;
 
     return Out;
 }
@@ -60,7 +71,29 @@ struct PS_IN
     float2 vTexcoord2 : TEXCOORD1;
     float4 vWorldPos : TEXCOORD2;
     float4 vProjPos : TEXCOORD3;
+    float4 vColor : TEXCOORD4;
+    float2 vTexcoord3 : TEXCOORD5;
 };
+
+float Compute_BlendFactor(float fVertexAlpha)
+{
+    return smoothstep(0.35f, 0.65f, fVertexAlpha);
+}
+
+vector Sample_BlendedDiffuse(float2 vTexcoord, float2 vTexcoord3, float fBlend)
+{
+    vector vDiffuse = g_DiffuseTexture.Sample(LinearSampler, vTexcoord);
+
+    if (g_bMulti)
+    {
+        vector vDiffuse2 = g_Diffuse2Texture.Sample(LinearSampler, vTexcoord3);
+
+        vDiffuse.rgb = sqrt(lerp(vDiffuse.rgb * vDiffuse.rgb, vDiffuse2.rgb * vDiffuse2.rgb, fBlend));
+        vDiffuse.a = lerp(vDiffuse.a, vDiffuse2.a, fBlend);
+    }
+
+    return vDiffuse;
+}
 
 struct PS_OUT
 {
@@ -74,11 +107,15 @@ PS_OUT PS_MAIN(PS_IN In)
 {
     PS_OUT Out;
 
-    vector vMtrlDiffuse = g_DiffuseTexture.Sample(LinearSampler, In.vTexcoord);
+    float fBlend = Compute_BlendFactor(In.vColor.a);
+
+    vector vMtrlDiffuse = Sample_BlendedDiffuse(In.vTexcoord, In.vTexcoord3, fBlend);
     if (vMtrlDiffuse.a < 0.3f)
         discard;
 
     vector vNormalDesc = g_NormalTexture.Sample(LinearSampler, In.vTexcoord);
+    if (g_bMulti)
+        vNormalDesc = lerp(vNormalDesc, g_Normal2Texture.Sample(LinearSampler, In.vTexcoord3), fBlend);
 
     float3 vNormal;
     if (vNormalDesc.a < 0.3f)
@@ -93,6 +130,8 @@ PS_OUT PS_MAIN(PS_IN In)
     }
 
     vector vMtrlSpecular = g_SpecularTexture.Sample(LinearSampler, In.vTexcoord);
+    if (g_bMulti)
+        vMtrlSpecular = lerp(vMtrlSpecular, g_Specular2Texture.Sample(LinearSampler, In.vTexcoord3), fBlend);
 
     Out.vDiffuse = vMtrlDiffuse;
     Out.vNormal = vector((vNormal * 0.5f) + 0.5f, vMtrlSpecular.r);
@@ -111,7 +150,7 @@ PS_OUT_BLEND PS_MAIN_BLEND(PS_IN In)
 {
     PS_OUT_BLEND Out;
 
-    vector vMtrlDiffuse = g_DiffuseTexture.Sample(LinearSampler, In.vTexcoord);
+    vector vMtrlDiffuse = Sample_BlendedDiffuse(In.vTexcoord, In.vTexcoord3, Compute_BlendFactor(In.vColor.a));
 
     Out.vColor = vMtrlDiffuse;
 
@@ -127,7 +166,7 @@ PS_OUT_PRIORITY PS_MAIN_PRIORITY(PS_IN In)
 {
     PS_OUT_PRIORITY Out;
 
-    vector vMtrlDiffuse = g_DiffuseTexture.Sample(LinearSampler, In.vTexcoord);
+    vector vMtrlDiffuse = Sample_BlendedDiffuse(In.vTexcoord, In.vTexcoord3, Compute_BlendFactor(In.vColor.a));
     if (vMtrlDiffuse.a < 0.3f)
         discard;
 

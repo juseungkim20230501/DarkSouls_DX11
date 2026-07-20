@@ -48,6 +48,7 @@ private:
 private:
 	HRESULT Ready_Components(const wstring_t& strModelPrototypeTag);
 	HRESULT Bind_ShaderResources();
+	HRESULT Bind_MultiMaterial(uint32_t iMeshIndex);
 	void Ready_BlendMeshMask();
 	HRESULT Render_PriorityBackground();
 

@@ -13,6 +13,10 @@ NS_BEGIN(Client)
 
 class CLadder;
 class CBonfire;
+class CInventory;
+class CWeapon;
+class CHUD_Slot_Icon;
+class CMenu;
 class ILockOnTarget;
 
 class CPlayer final : public CContainerObject
@@ -166,6 +170,17 @@ private:
 	float4_t m_vLockOnPoint = {};
 	bool_t m_isAligningToCamera = { false };
 
+	shared_ptr<CInventory> m_pInventory = { nullptr };
+	ITEM_ID m_eEquippedWeaponID = { ITEM_ID::STRAIGHT_SWORD_HILT };
+	bool_t m_bShieldEquipped = { false };
+
+	shared_ptr<CHUD_Slot_Icon> m_pWeaponSlotIcon = { nullptr };
+	shared_ptr<CHUD_Slot_Icon> m_pShieldSlotIcon = { nullptr };
+	shared_ptr<CHUD_Slot_Icon> m_pPotionSlotIcon = { nullptr };
+	shared_ptr<CHUD_Slot_Icon> m_pEquipWindowWeaponIcon = { nullptr };
+	shared_ptr<CHUD_Slot_Icon> m_pEquipWindowShieldIcon = { nullptr };
+	shared_ptr<CMenu> m_pMenuObject = { nullptr };
+
 #ifdef _DEBUG
 	vector_t m_vSavePos = {};
 #endif // _DEBUG
@@ -182,9 +197,7 @@ private:
 	void Update_Freefall(f32_t fTimeDelta);
 	void Update_Walk(f32_t fTimeDelta);
 	void Update_Ladder(f32_t fTimeDelta);
-#ifdef _DEBUG
-	void Update_Debug();
-#endif
+	void Update_Menu();
 
 private:
 	HRESULT Ready_PartObjects();
@@ -192,12 +205,22 @@ private:
 
 public:
 	const float4_t* Get_LockOnPointPtr() const { return &m_vLockOnPoint; }
+	CInventory* Get_Inventory() const { return m_pInventory.get(); }
+	void Equip_Weapon(ITEM_ID eWeaponID);
+	void Equip_Shield();
+	ITEM_ID Get_EquippedWeaponID() const { return m_eEquippedWeaponID; }
+	ITEM_ID Get_EquippedShieldID() const { return m_bShieldEquipped ? ITEM_ID::SPIDER_SHIELD : ITEM_ID::END; }
+	ITEM_ID Get_EquippedPotionID() const;
+	void Set_EquipIcons(shared_ptr<CHUD_Slot_Icon> pWeaponIcon, shared_ptr<CHUD_Slot_Icon> pShieldIcon, shared_ptr<CHUD_Slot_Icon> pPotionIcon);
+	void Set_EquipWindowIcons(shared_ptr<CHUD_Slot_Icon> pWeaponIcon, shared_ptr<CHUD_Slot_Icon> pShieldIcon);
+	void Set_MenuObject(shared_ptr<CMenu> pMenuObject) { m_pMenuObject = pMenuObject; }
 	void Set_CollisionCom(shared_ptr<CCollision> pCollision) { m_pCollisionCom = pCollision; }
 	void Take_Damage(f32_t fDamage, CGameObject* pAttacker, float3_t vHitPos);
 	bool_t Is_FallAttacking() const { return ETOUI(PLAYER_STATE::FALL_ATTACK) == m_iState || ETOUI(PLAYER_STATE::FALL_ATTACK_READY) == m_iState; }
 	
 	void Enter_Ladder(shared_ptr<CLadder> pLadder);
 	void Enter_Bonfire(shared_ptr<CBonfire> pBonfire);
+	void Enter_ItemPickup();
 
 	template <typename T>
 	void Enter_Gate(shared_ptr<T> pGate, PLAYER_STATE eOpenState)

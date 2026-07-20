@@ -16,6 +16,7 @@ public:
 	{
 		shared_ptr<CModel>	pSocketModel;
 		const uint32_t* pParentState = {};
+		const bool_t* pIsEquipped = {};
 	}SHIELD_DESC;
 
 private:
@@ -38,6 +39,7 @@ private:
 	const uint32_t* m_pParentState = { nullptr };
 	shared_ptr<CModel> m_pSocketModelCom = { nullptr };
 	shared_ptr<CCollider> m_pColliderCom = { nullptr };
+	const bool_t* m_pIsEquipped = { nullptr };
 
 private:
 	HRESULT Ready_Components();

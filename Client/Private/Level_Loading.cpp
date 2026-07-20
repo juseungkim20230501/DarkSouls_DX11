@@ -40,10 +40,12 @@ HRESULT CLevel_Loading::Initialize(LEVEL eNextLevelID)
 
 void CLevel_Loading::Update(f32_t fTimeDelta)
 {
+	m_fTimeAcc += fTimeDelta;
+
 	if (!m_pLoader)
 		return;
 
-	if (CGameInstance::Get().Get_DIKeyState(DIK_RETURN) & 0x80 && m_pLoader->Finished())
+	if (/*m_fTimeAcc >= 5.f &&*/ m_pLoader->Finished())
 	{
 		unique_ptr<CLevel> pNewLevel = { nullptr };
 

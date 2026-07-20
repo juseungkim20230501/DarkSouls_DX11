@@ -9,6 +9,9 @@
 #include "Shield.h"
 #include "Ladder.h"
 #include "Bonfire.h"
+#include "Inventory.h"
+#include "HUD_Slot_Icon.h"
+#include "Menu.h"
 #include "Interactable.h"
 #include "LockOn_Target.h"
 #include "Asylum_Demon.h"
@@ -74,6 +77,7 @@ namespace
 		{ CPlayer::PLAYER_STATE::BONFIRE_STAND,     { false, false, 1.f, CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::DOOR_OPEN_OUTWARD, { false, false, 1.f, CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::DOOR_OPEN_HEAVY, { false, false, 1.f, CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::ITEM_PICKUP,      { false, false, 1.f, CPlayer::PLAYER_STATE::IDLE } },
 	};
 
 	const PLAYER_STATE_DATA& Get_PlayerStateData(CPlayer::PLAYER_STATE eState)
@@ -210,11 +214,13 @@ HRESULT CPlayer::Initialize(void* pArg)
 	if (FAILED(Ready_PartObjects()))
 		return E_FAIL;
 
-	/* Player Starting POS */
-	//m_pTransformCom->Set_State(STATE::POSITION, XMVectorSet(15.8f, -15.2f, 47.f, 1.f));
-	//m_pTransformCom->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), 270.f);
+	m_pInventory = CInventory::Create();
 
-	//m_iState = ETOUI(PLAYER_STATE::BONFIRE_SIT);
+	/* Player Starting POS */
+	m_pTransformCom->Set_State(STATE::POSITION, XMVectorSet(15.8f, -15.2f, 47.f, 1.f));
+	m_pTransformCom->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), 270.f);
+
+	m_iState = ETOUI(PLAYER_STATE::BONFIRE_SIT);
 
 	return S_OK;
 }
@@ -228,9 +234,9 @@ void CPlayer::Priority_Update(f32_t fTimeDelta)
 
 void CPlayer::Update(f32_t fTimeDelta)
 {
-#ifdef _DEBUG
-	Update_Debug();
+	Update_Menu();
 
+#ifdef _DEBUG
 	if (CGameInstance::Get().Get_DIKeyState(DIK_1))
 	{
 		m_vSavePos = m_pTransformCom->Get_State(STATE::POSITION);
@@ -242,8 +248,11 @@ void CPlayer::Update(f32_t fTimeDelta)
 	}
 #endif
 
-	Update_LockOn(fTimeDelta);
-	Update_State(fTimeDelta);
+	if (m_isCursorLocked)
+	{
+		Update_LockOn(fTimeDelta);
+		Update_State(fTimeDelta);
+	}
 
 	__super::Update(fTimeDelta);
 
@@ -300,13 +309,16 @@ void CPlayer::Update(f32_t fTimeDelta)
 		}
 	}
 
-	if (Is_Falling_State(static_cast<PLAYER_STATE>(m_iState)))
-		Update_Freefall(fTimeDelta);
-	else if (Is_Ladder_State(static_cast<PLAYER_STATE>(m_iState)))
-		Update_Ladder(fTimeDelta);
-	else
-		Update_Walk(fTimeDelta);
-	
+	if (m_isCursorLocked)
+	{
+		if (Is_Falling_State(static_cast<PLAYER_STATE>(m_iState)))
+			Update_Freefall(fTimeDelta);
+		else if (Is_Ladder_State(static_cast<PLAYER_STATE>(m_iState)))
+			Update_Ladder(fTimeDelta);
+		else
+			Update_Walk(fTimeDelta);
+	}
+
 	m_pColliderCom->Update(XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()));
 	m_pFallAttackColliderCom->Update(XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()));
 
@@ -809,6 +821,77 @@ void CPlayer::Update_BonfireTransitions(bool_t isStillPlaying, bool_t isEPressed
 		m_isSkipNextBlend = true;
 }
 
+void CPlayer::Enter_ItemPickup()
+{
+	m_iState = ETOUI(PLAYER_STATE::ITEM_PICKUP);
+
+	if (m_pPotionSlotIcon)
+		m_pPotionSlotIcon->Set_Item(Get_EquippedPotionID());
+}
+
+void CPlayer::Equip_Weapon(ITEM_ID eWeaponID)
+{
+	if (!m_pInventory->Has_Item(eWeaponID))
+		return;
+
+	m_eEquippedWeaponID = eWeaponID;
+
+	static_pointer_cast<CWeapon>(m_PartObjects[TEXT("Part_Weapon")])->Change_Weapon(eWeaponID);
+
+	if (m_pWeaponSlotIcon)
+		m_pWeaponSlotIcon->Set_Item(eWeaponID);
+
+	if (m_pEquipWindowWeaponIcon)
+		m_pEquipWindowWeaponIcon->Set_Item(eWeaponID);
+}
+
+void CPlayer::Equip_Shield()
+{
+	if (!m_pInventory->Has_Item(ITEM_ID::SPIDER_SHIELD))
+		return;
+
+	m_bShieldEquipped = true;
+
+	if (m_pShieldSlotIcon)
+		m_pShieldSlotIcon->Set_Item(ITEM_ID::SPIDER_SHIELD);
+
+	if (m_pEquipWindowShieldIcon)
+		m_pEquipWindowShieldIcon->Set_Item(ITEM_ID::SPIDER_SHIELD);
+}
+
+ITEM_ID CPlayer::Get_EquippedPotionID() const
+{
+	return m_pInventory->Has_Item(ITEM_ID::ESTUS_FLASK) ? ITEM_ID::ESTUS_FLASK : ITEM_ID::END;
+}
+
+void CPlayer::Set_EquipIcons(shared_ptr<CHUD_Slot_Icon> pWeaponIcon, shared_ptr<CHUD_Slot_Icon> pShieldIcon, shared_ptr<CHUD_Slot_Icon> pPotionIcon)
+{
+	m_pWeaponSlotIcon = pWeaponIcon;
+	m_pShieldSlotIcon = pShieldIcon;
+	m_pPotionSlotIcon = pPotionIcon;
+
+	if (m_pWeaponSlotIcon)
+		m_pWeaponSlotIcon->Set_Item(m_eEquippedWeaponID);
+
+	if (m_pShieldSlotIcon)
+		m_pShieldSlotIcon->Set_Item(Get_EquippedShieldID());
+
+	if (m_pPotionSlotIcon)
+		m_pPotionSlotIcon->Set_Item(Get_EquippedPotionID());
+}
+
+void CPlayer::Set_EquipWindowIcons(shared_ptr<CHUD_Slot_Icon> pWeaponIcon, shared_ptr<CHUD_Slot_Icon> pShieldIcon)
+{
+	m_pEquipWindowWeaponIcon = pWeaponIcon;
+	m_pEquipWindowShieldIcon = pShieldIcon;
+
+	if (m_pEquipWindowWeaponIcon)
+		m_pEquipWindowWeaponIcon->Set_Item(m_eEquippedWeaponID);
+
+	if (m_pEquipWindowShieldIcon)
+		m_pEquipWindowShieldIcon->Set_Item(Get_EquippedShieldID());
+}
+
 void CPlayer::Enter_Bonfire(shared_ptr<CBonfire> pBonfire)
 {
 	m_pCurrentBonfire = pBonfire;
@@ -1094,8 +1177,7 @@ void CPlayer::Update_Ladder(f32_t fTimeDelta)
 	m_pTransformCom->Set_State(STATE::POSITION, vPos + vWorldRootMotionDelta);
 }
 
-#ifdef _DEBUG
-void CPlayer::Update_Debug()
+void CPlayer::Update_Menu()
 {
 	bool_t	isESCDown = 0 != (CGameInstance::Get().Get_DIKeyState(DIK_ESCAPE) & 0x80);
 	bool_t	isESCPressed = isESCDown && false == m_isPrevESCDown;
@@ -1105,9 +1187,11 @@ void CPlayer::Update_Debug()
 	{
 		m_isCursorLocked = !m_isCursorLocked;
 		CGameInstance::Get().Set_CursorLock(m_isCursorLocked);
+
+		if (m_pMenuObject)
+			m_pMenuObject->Set_Visible(!m_isCursorLocked);
 	}
 }
-#endif
 
 void CPlayer::Late_Update(f32_t fTimeDelta)
 {
@@ -1177,6 +1261,7 @@ HRESULT CPlayer::Ready_PartObjects()
 	Weapon_Desc.pParentMatrix = m_PartObjects[TEXT("Part_Arm")]->Get_CombinedWorldMatrixPtr();
 	Weapon_Desc.pParentState = &m_iState;
 	Weapon_Desc.pSocketModel = static_pointer_cast<CModel>(m_PartObjects[TEXT("Part_Arm")]->Get_Component(TEXT("Com_Model")));
+	Weapon_Desc.eWeaponID = m_eEquippedWeaponID;
 
 	if (FAILED(__super::Add_PartObject(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Weapon"),
 		TEXT("Part_Weapon"), &Weapon_Desc)))
@@ -1186,6 +1271,7 @@ HRESULT CPlayer::Ready_PartObjects()
 	Shield_Desc.pParentMatrix = m_PartObjects[TEXT("Part_Arm")]->Get_CombinedWorldMatrixPtr();
 	Shield_Desc.pParentState = &m_iState;
 	Shield_Desc.pSocketModel = static_pointer_cast<CModel>(m_PartObjects[TEXT("Part_Arm")]->Get_Component(TEXT("Com_Model")));
+	Shield_Desc.pIsEquipped = &m_bShieldEquipped;
 
 	if (FAILED(__super::Add_PartObject(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Shield"),
 		TEXT("Part_Shield"), &Shield_Desc)))

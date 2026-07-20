@@ -28,9 +28,6 @@
     <Filter Include="02. GameObjects">
       <UniqueIdentifier>{66546c5e-e4c3-4a8f-aa6d-4c40bd7ac63b}</UniqueIdentifier>
     </Filter>
-    <Filter Include="02. GameObjects\BackGround">
-      <UniqueIdentifier>{4a694b12-6870-43fc-856a-10cd760003cd}</UniqueIdentifier>
-    </Filter>
     <Filter Include="97. ShaderFiles">
       <UniqueIdentifier>{89b7cd54-fb0a-4cca-8f22-804b704dad1a}</UniqueIdentifier>
     </Filter>
@@ -39,9 +36,6 @@
     </Filter>
     <Filter Include="01. Levels\Tool">
       <UniqueIdentifier>{19da8192-acb9-4e0d-9b9a-7040d65ffabb}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="02. GameObjects\Button">
-      <UniqueIdentifier>{8e3e97f9-a4aa-4ee5-80f9-8cf51bfce10a}</UniqueIdentifier>
     </Filter>
     <Filter Include="02. GameObjects\Camera">
       <UniqueIdentifier>{b83ebd56-761d-4261-8069-f69511a3e3a0}</UniqueIdentifier>
@@ -54,12 +48,6 @@
     </Filter>
     <Filter Include="96. ThirdPartyLib\ImGui">
       <UniqueIdentifier>{8a2e7e63-3a5e-4fb4-a723-1ea39e9bf2bd}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="02. GameObjects\Sequence">
-      <UniqueIdentifier>{bc1912e6-6259-4326-80d0-3fc5c45135e3}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="02. GameObjects\Sequence\Loading">
-      <UniqueIdentifier>{ac8a2f15-980c-40ff-b889-467f509188a5}</UniqueIdentifier>
     </Filter>
     <Filter Include="02. GameObjects\Map">
       <UniqueIdentifier>{9c3651d6-2a75-439f-894b-34d408bc58d3}</UniqueIdentifier>
@@ -145,6 +133,54 @@
     <Filter Include="02. GameObjects\Object\Breakable\Balcony">
       <UniqueIdentifier>{65de6741-f1fd-48c2-b535-1d694ca5e7af}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. GameObjects\Player\Inventory">
+      <UniqueIdentifier>{1e1840ff-4c0a-49a2-8bc6-3a34bb72e01b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects">
+      <UniqueIdentifier>{5cc69a39-dd35-4df0-8c74-518d1ac0ab5d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Item">
+      <UniqueIdentifier>{57ea6fd8-624a-4cf1-ba28-fe33b1df8c84}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\VFX">
+      <UniqueIdentifier>{3b4d66ee-e37b-4485-96b4-2c4673da2849}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\Menu">
+      <UniqueIdentifier>{ae031999-eb05-49ae-96c5-3ed8c4c2fe9d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\Equip_Window">
+      <UniqueIdentifier>{7a4c9e21-2f5b-4e8d-9a3c-1b6f8d0e5c72}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\Text">
+      <UniqueIdentifier>{d3f6d1a3-9c2b-4e7a-8f1d-6b2a7c9e4f10}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\Sequence">
+      <UniqueIdentifier>{bc1912e6-6259-4326-80d0-3fc5c45135e3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\Sequence\Loading">
+      <UniqueIdentifier>{ac8a2f15-980c-40ff-b889-467f509188a5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\BackGround">
+      <UniqueIdentifier>{4a694b12-6870-43fc-856a-10cd760003cd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\Button">
+      <UniqueIdentifier>{8e3e97f9-a4aa-4ee5-80f9-8cf51bfce10a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\HUD">
+      <UniqueIdentifier>{66e5703c-eb87-4cb3-8880-09eaafd9df8d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\HUD\Equip">
+      <UniqueIdentifier>{2319830d-b152-485d-8054-00042d427c5d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\HUD\Gauge">
+      <UniqueIdentifier>{c30e0915-2bab-4dc0-bd2a-a7265fbb7cac}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\HUD\Icon">
+      <UniqueIdentifier>{7a1c9e2d-4f6b-4e8a-9c3d-2b5e8f1a6d4c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\HUD\Icon\Slot">
+      <UniqueIdentifier>{e9c7b168-efcd-41a9-84c6-4dfc2419f042}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Client.cpp">
@@ -166,7 +202,7 @@
       <Filter>01. Levels\Loading\Loader</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\BackGround.cpp">
-      <Filter>02. GameObjects\BackGround</Filter>
+      <Filter>03. UIObjects\BackGround</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Terrain.cpp">
       <Filter>02. GameObjects\Terrain</Filter>
@@ -175,7 +211,7 @@
       <Filter>01. Levels\Tool</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Button.cpp">
-      <Filter>02. GameObjects\Button</Filter>
+      <Filter>03. UIObjects\Button</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Camera_Free.cpp">
       <Filter>02. GameObjects\Camera\Free</Filter>
@@ -202,7 +238,7 @@
       <Filter>96. ThirdPartyLib\ImGui</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Sequence_Loading.cpp">
-      <Filter>02. GameObjects\Sequence\Loading</Filter>
+      <Filter>03. UIObjects\Sequence\Loading</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Map.cpp">
       <Filter>02. GameObjects\Map</Filter>
@@ -276,6 +312,36 @@
     <ClCompile Include="..\Private\Breakable_Balcony.cpp">
       <Filter>02. GameObjects\Object\Breakable\Balcony</Filter>
     </ClCompile>
+    <ClCompile Include="..\Private\Inventory.cpp">
+      <Filter>02. GameObjects\Player\Inventory</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Item.cpp">
+      <Filter>02. GameObjects\Item</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\VFX_Particle.cpp">
+      <Filter>02. GameObjects\VFX</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\HUD_Equip.cpp">
+      <Filter>03. UIObjects\HUD\Equip</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\HUD_Gauge.cpp">
+      <Filter>03. UIObjects\HUD\Gauge</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\HUD_Icon.cpp">
+      <Filter>03. UIObjects\HUD\Icon</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\HUD_Slot_Icon.cpp">
+      <Filter>03. UIObjects\HUD\Icon\Slot</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Menu.cpp">
+      <Filter>03. UIObjects\Menu</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Equip_Window.cpp">
+      <Filter>03. UIObjects\Equip_Window</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Text.cpp">
+      <Filter>03. UIObjects\Text</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Client.h">
@@ -312,7 +378,7 @@
       <Filter>01. Levels\Loading\Loader</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\BackGround.h">
-      <Filter>02. GameObjects\BackGround</Filter>
+      <Filter>03. UIObjects\BackGround</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\Terrain.h">
       <Filter>02. GameObjects\Terrain</Filter>
@@ -321,7 +387,7 @@
       <Filter>01. Levels\Tool</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\Button.h">
-      <Filter>02. GameObjects\Button</Filter>
+      <Filter>03. UIObjects\Button</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\Camera_Free.h">
       <Filter>02. GameObjects\Camera\Free</Filter>
@@ -351,7 +417,7 @@
       <Filter>96. ThirdPartyLib\ImGui</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\Sequence_Loading.h">
-      <Filter>02. GameObjects\Sequence\Loading</Filter>
+      <Filter>03. UIObjects\Sequence\Loading</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\Map.h">
       <Filter>02. GameObjects\Map</Filter>
@@ -431,6 +497,36 @@
     <ClInclude Include="..\Public\Breakable_Balcony.h">
       <Filter>02. GameObjects\Object\Breakable\Balcony</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\Inventory.h">
+      <Filter>02. GameObjects\Player\Inventory</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Item.h">
+      <Filter>02. GameObjects\Item</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\VFX_Particle.h">
+      <Filter>02. GameObjects\VFX</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\HUD_Equip.h">
+      <Filter>03. UIObjects\HUD\Equip</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\HUD_Gauge.h">
+      <Filter>03. UIObjects\HUD\Gauge</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\HUD_Icon.h">
+      <Filter>03. UIObjects\HUD\Icon</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\HUD_Slot_Icon.h">
+      <Filter>03. UIObjects\HUD\Icon\Slot</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Menu.h">
+      <Filter>03. UIObjects\Menu</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Equip_Window.h">
+      <Filter>03. UIObjects\Equip_Window</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Text.h">
+      <Filter>03. UIObjects\Text</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Image Include="Client.ico">
@@ -459,6 +555,9 @@
       <Filter>97. ShaderFiles</Filter>
     </FxCompile>
     <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxMapMesh.hlsl">
+      <Filter>97. ShaderFiles</Filter>
+    </FxCompile>
+    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxInstanceParticlePoint.hlsl">
       <Filter>97. ShaderFiles</Filter>
     </FxCompile>
   </ItemGroup>

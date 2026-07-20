@@ -6,6 +6,9 @@ Texture2D g_Texture;
 
 uint g_iCurFrame, g_iNumCols, g_iNumRows;
 float g_fAlpha;
+float2 g_vUVOffset = float2(0.f, 0.f);
+float2 g_vUVScale = float2(1.f, 1.f);
+float g_fFillRatio = 1.f;
 
 struct VS_IN
 {
@@ -77,7 +80,23 @@ PS_OUT PS_MAIN_Alpha(PS_IN In)
 {
     PS_OUT Out;
 
-    Out.vColor = g_Texture.Sample(LinearSampler, In.vTexcoord);
+    float2 vTexcoord = In.vTexcoord * g_vUVScale + g_vUVOffset;
+
+    Out.vColor = g_Texture.Sample(LinearSampler, vTexcoord);
+    Out.vColor.a *= g_fAlpha;
+
+    return Out;
+}
+
+PS_OUT PS_MAIN_Gauge(PS_IN In)
+{
+    PS_OUT Out;
+
+    clip(g_fFillRatio - In.vTexcoord.x);
+
+    float2 vTexcoord = In.vTexcoord * g_vUVScale + g_vUVOffset;
+
+    Out.vColor = g_Texture.Sample(LinearSampler, vTexcoord);
     Out.vColor.a *= g_fAlpha;
 
     return Out;
@@ -113,6 +132,16 @@ technique11 DefaultTechnique
         VertexShader = compile vs_5_0 VS_MAIN();
         GeometryShader = NULL;
         PixelShader = compile ps_5_0 PS_MAIN_Alpha();
+    }
+
+    pass GaugePass
+    {
+        SetRasterizerState(RS_Default);
+        SetDepthStencilState(DSS_Default, 0);
+        SetBlendState(BS_AlphaBlend, float4(0.f, 0.f, 0.f, 0.f), 0xffffffff);
+        VertexShader = compile vs_5_0 VS_MAIN();
+        GeometryShader = NULL;
+        PixelShader = compile ps_5_0 PS_MAIN_Gauge();
     }
 }
 

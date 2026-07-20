@@ -23,6 +23,7 @@ HRESULT CShield::Initialize(void* pArg)
     auto	pDesc = static_cast<CShield::SHIELD_DESC*>(pArg);
     m_pParentState = pDesc->pParentState;
     m_pSocketModelCom = pDesc->pSocketModel;
+    m_pIsEquipped = pDesc->pIsEquipped;
 
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -66,6 +67,9 @@ void CShield::Late_Update(f32_t fTimeDelta)
 
 HRESULT CShield::Render()
 {
+    if (!*m_pIsEquipped)
+        return S_OK;
+
     CPlayer::PLAYER_STATE eState = static_cast<CPlayer::PLAYER_STATE>(*m_pParentState);
     if (CPlayer::Is_Ladder_State(eState) ||
         CPlayer::Is_Bonfire_State(eState) ||

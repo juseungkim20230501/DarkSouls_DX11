@@ -180,7 +180,7 @@ bool CModelConverter::Convert(const char* pFBXPath, const char* pOutPath, MODEL 
 	if (!Ready_Meshes(file, eType, bones))
 		return false;
 
-	if (!Ready_Materials(file, pFBXPath))
+	if (!Ready_Materials(file, pFBXPath, eType))
 		return false;
 
 	WriteAnimations(file, allAnims);
@@ -308,6 +308,14 @@ bool CModelConverter::Ready_Meshes(std::ofstream& file, MODEL eType, const std::
 		}
 		else if (MODEL::MAP == eType)
 		{
+			// assimp가 FBX UV 레이어 이름을 안 넘겨주므로 순서 규칙으로 판정.
+			// soulstruct 익스포트 순서: UVTexture0, UVLightmap, (UVData_Wind 등...), UVTexture1(항상 마지막).
+			// 예외는 m5001(마지막이 WindB)뿐인데 Multi 머티리얼이 없어 세트2 UV 미사용 — B1A18 43개 전수 확인(2026-07-18).
+			const uint32_t iNumUV  = pAIMesh->GetNumUVChannels();
+			const int32_t iBaseUV  = 0;
+			const int32_t iLightUV = 1;
+			const int32_t iSet2UV  = (iNumUV >= 3) ? static_cast<int32_t>(iNumUV) - 1 : iBaseUV;
+
 			for (uint32_t v = 0; v < pAIMesh->mNumVertices; ++v)
 			{
 				VTXMAPMESH vtx{};
@@ -318,10 +326,14 @@ bool CModelConverter::Ready_Meshes(std::ofstream& file, MODEL eType, const std::
 					memcpy(&vtx.vTangent,  &pAIMesh->mTangents[v],   sizeof(XMFLOAT3));
 					memcpy(&vtx.vBinormal, &pAIMesh->mBitangents[v], sizeof(XMFLOAT3));
 				}
-				if (pAIMesh->mTextureCoords[0])
-					memcpy(&vtx.vTexcoord, &pAIMesh->mTextureCoords[0][v], sizeof(XMFLOAT2));
-				if (pAIMesh->mTextureCoords[1])
-					memcpy(&vtx.vTexcoord2, &pAIMesh->mTextureCoords[1][v], sizeof(XMFLOAT2));
+				if (pAIMesh->mTextureCoords[iBaseUV])
+					memcpy(&vtx.vTexcoord, &pAIMesh->mTextureCoords[iBaseUV][v], sizeof(XMFLOAT2));
+				if (pAIMesh->mTextureCoords[iLightUV])
+					memcpy(&vtx.vTexcoord2, &pAIMesh->mTextureCoords[iLightUV][v], sizeof(XMFLOAT2));
+				if (pAIMesh->mTextureCoords[iSet2UV])
+					memcpy(&vtx.vTexcoord3, &pAIMesh->mTextureCoords[iSet2UV][v], sizeof(XMFLOAT2));
+				if (pAIMesh->mColors[0])
+					memcpy(&vtx.vColor, &pAIMesh->mColors[0][v], sizeof(XMFLOAT4));
 				file.write(reinterpret_cast<const char*>(&vtx), sizeof(VTXMAPMESH));
 			}
 		}
@@ -357,16 +369,16 @@ bool CModelConverter::Ready_Meshes(std::ofstream& file, MODEL eType, const std::
 	return true;
 }
 
-bool CModelConverter::Ready_Materials(std::ofstream& file, const char* pFBXPath)
+bool CModelConverter::Ready_Materials(std::ofstream& file, const char* pFBXPath, MODEL eType)
 {
 	char szDrive[MAX_PATH]{}, szDir[MAX_PATH]{}, szFName[MAX_PATH]{};
 	_splitpath_s(pFBXPath, szDrive, MAX_PATH, szDir, MAX_PATH, szFName, MAX_PATH, nullptr, 0);
 	char szMTDPath[MAX_PATH]{};
 	sprintf_s(szMTDPath, "%s%s%s.mtd", szDrive, szDir, szFName);
 
-	static const char* slotKeys[NUM_TEXTURE_TYPES] = { "diffuse", "normal", "specular", "lightmap" };
+	static const char* slotKeys[NUM_TOTAL_TEXTURE_TYPES] = { "diffuse", "normal", "specular", "lightmap", "diffuse2", "normal2", "specular2" };
 
-	map<uint32_t, array<string, NUM_TEXTURE_TYPES>> mtdMap;
+	map<uint32_t, array<string, NUM_TOTAL_TEXTURE_TYPES>> mtdMap;
 
 	ifstream mtdFile(szMTDPath);
 	if (mtdFile.is_open())
@@ -377,7 +389,7 @@ bool CModelConverter::Ready_Materials(std::ofstream& file, const char* pFBXPath)
 			for (auto& [key, val] : j.items())
 			{
 				uint32_t idx = static_cast<uint32_t>(stoul(key));
-				for (uint32_t s = 0; s < NUM_TEXTURE_TYPES; ++s)
+				for (uint32_t s = 0; s < NUM_TOTAL_TEXTURE_TYPES; ++s)
 				{
 					if (val.contains(slotKeys[s]))
 						mtdMap[idx][s] = val[slotKeys[s]].get<string>();
@@ -403,6 +415,18 @@ bool CModelConverter::Ready_Materials(std::ofstream& file, const char* pFBXPath)
 		}
 
 		file.write(reinterpret_cast<const char*>(&matHeader), sizeof(MATERIAL_HEADER));
+
+		// MAP 전용: 두 번째 텍스처 세트(diffuse2/normal2/specular2) 경로를 이어서 기록
+		if (MODEL::MAP == eType)
+		{
+			for (uint32_t s = NUM_TEXTURE_TYPES; s < NUM_TOTAL_TEXTURE_TYPES; ++s)
+			{
+				char szExtraPath[MAX_PATH]{};
+				if (it != mtdMap.end())
+					strcpy_s(szExtraPath, it->second[s].c_str());
+				file.write(szExtraPath, MAX_PATH);
+			}
+		}
 	}
 
 	return true;

@@ -18,6 +18,7 @@ public:
 
 public:
 	HRESULT Bind_ShaderResource(shared_ptr<class CShader> pShader, const char_t* pConstantName, uint32_t iTextureIndex);
+	ComPtr<ID3D11ShaderResourceView> Get_SRV(uint32_t iTextureIndex = 0) const;
 
 private:
 	vector<ComPtr<ID3D11ShaderResourceView>> m_Textures;

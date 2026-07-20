@@ -98,7 +98,7 @@ PS_OUT_LIGHT PS_MAIN_DIRECTIONAL(PS_IN In)
     
     
     vector vDepthDesc = g_DepthTexture.Sample(LinearSampler, In.vTexcoord);
-    float fViewZ = vDepthDesc.y * 3000.f;
+    float fViewZ = vDepthDesc.y * 4000.f;
     
     vector vWorldPos;
     
@@ -130,7 +130,7 @@ PS_OUT_LIGHT PS_MAIN_POINT(PS_IN In)
     
     
     vector vDepthDesc = g_DepthTexture.Sample(LinearSampler, In.vTexcoord);
-    float fViewZ = vDepthDesc.y * 3000.f;
+    float fViewZ = vDepthDesc.y * 4000.f;
     
     vector vWorldPos;
     

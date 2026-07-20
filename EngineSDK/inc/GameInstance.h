@@ -37,6 +37,7 @@ public: /* For.Input_Device */
 	int8_t Get_DIMouseState(DIM eMouse);
 	int32_t Get_DIMouseMove(DIMM eMouseState);
 	void Set_CursorLock(bool_t isLocked);
+	bool_t Is_CursorLocked() const;
 
 public: /* For. Timer_Manager */
 	f32_t Get_TimeDelta(const wstring_t& strTimerTag);

@@ -77,6 +77,9 @@ HRESULT CMap::Render()
 	{
 		m_pModelCom->Bind_Material(m_pShaderCom, "g_DiffuseTexture", i, TEXTURE::DIFFUSE, 0);
 
+		if (FAILED(Bind_MultiMaterial(i)))
+			return E_FAIL;
+
 		if (m_isBlend)
 		{
 			if (FAILED(m_pShaderCom->Begin(1)))
@@ -140,6 +143,9 @@ HRESULT CMap::Render_PriorityBackground()
 
 		m_pModelCom->Bind_Material(m_pShaderCom, "g_DiffuseTexture", i, TEXTURE::DIFFUSE, 0);
 
+		if (FAILED(Bind_MultiMaterial(i)))
+			return E_FAIL;
+
 		if (FAILED(m_pShaderCom->Begin(isBlendPass ? 1 : 2)))
 			return E_FAIL;
 
@@ -161,6 +167,27 @@ HRESULT CMap::Ready_Components(const wstring_t& strModelPrototypeTag)
 	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), strModelPrototypeTag,
 		TEXT("Com_Model"), m_pModelCom)))
 		return E_FAIL;
+
+	return S_OK;
+}
+
+HRESULT CMap::Bind_MultiMaterial(uint32_t iMeshIndex)
+{
+	/* diffuse2 경로가 있으면 Multi 머티리얼: 정점 알파로 두 텍스처 세트를 블렌딩 */
+	BOOL bMulti = !m_pModelCom->Get_MaterialTexturePath(iMeshIndex, TEXTURE::DIFFUSE2).empty();
+
+	if (FAILED(m_pShaderCom->Bind_RawValue("g_bMulti", &bMulti, sizeof(BOOL))))
+		return E_FAIL;
+
+	if (bMulti)
+	{
+		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_Diffuse2Texture", iMeshIndex, TEXTURE::DIFFUSE2, 0)))
+			m_pShaderCom->Bind_Texture("g_Diffuse2Texture", nullptr);
+		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_Normal2Texture", iMeshIndex, TEXTURE::NORMAL2, 0)))
+			m_pShaderCom->Bind_Texture("g_Normal2Texture", nullptr);
+		if (FAILED(m_pModelCom->Bind_Material(m_pShaderCom, "g_Specular2Texture", iMeshIndex, TEXTURE::SPECULAR2, 0)))
+			m_pShaderCom->Bind_Texture("g_Specular2Texture", nullptr);
+	}
 
 	return S_OK;
 }

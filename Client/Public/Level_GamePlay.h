@@ -35,6 +35,7 @@ private:
 	HRESULT Ready_Layer_Monster(const wstring_t& strLayerTag);
 	HRESULT Ready_Layer_Boss(const wstring_t& strLayerTag);
 	HRESULT Ready_Layer_Object(const wstring_t& strLayerTag);
+	HRESULT Ready_Layer_UI(const wstring_t& strLayerTag);
 
 public:
 	static unique_ptr<CLevel_GamePlay> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);

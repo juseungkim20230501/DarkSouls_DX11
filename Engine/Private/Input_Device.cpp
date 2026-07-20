@@ -52,6 +52,8 @@ void CInput_Device::Update()
 
 void CInput_Device::Set_CursorLock(bool_t isLocked)
 {
+	m_isCursorLocked = isLocked;
+
 	ShowCursor(!isLocked);
 
 	if (false == isLocked)

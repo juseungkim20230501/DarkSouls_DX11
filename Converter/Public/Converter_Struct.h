@@ -22,7 +22,7 @@ namespace Converter
 		XMFLOAT4 vBlendWeights;
 	} VTXANIMMESH;
 
-	// 맵 전용: UV2(라이트맵 좌표) 포함
+	// 맵 전용: UV2(라이트맵) + UV3(두 번째 텍스처 세트) + 정점 컬러(알파 = Multi 블렌드 가중치) 포함
 	typedef struct tagVertexMapMesh
 	{
 		XMFLOAT3 vPosition;
@@ -31,6 +31,8 @@ namespace Converter
 		XMFLOAT3 vBinormal;
 		XMFLOAT2 vTexcoord;
 		XMFLOAT2 vTexcoord2;
+		XMFLOAT2 vTexcoord3;
+		XMFLOAT4 vColor;
 	} VTXMAPMESH;
 
 	typedef struct tagModelHeader
@@ -53,6 +55,11 @@ namespace Converter
 
 	// TEXTURE enum 순서: DIFFUSE=0, NORMAL=1, SPECULAR=2, EMISSIVE(lightmap)=3
 	static constexpr uint32_t NUM_TEXTURE_TYPES = 4;
+
+	// MAP 전용 추가 슬롯: DIFFUSE2=4, NORMAL2=5, SPECULAR2=6.
+	// MATERIAL_HEADER 뒤에 이어서 기록되며, 비-MAP 모델의 bin 포맷은 그대로 유지됨.
+	static constexpr uint32_t NUM_MAP_EXTRA_TEXTURES = 3;
+	static constexpr uint32_t NUM_TOTAL_TEXTURE_TYPES = NUM_TEXTURE_TYPES + NUM_MAP_EXTRA_TEXTURES;
 
 	typedef struct tagMaterialHeader
 	{

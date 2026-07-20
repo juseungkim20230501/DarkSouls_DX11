@@ -16,6 +16,18 @@
 #include "Shutter_Gate.h"
 #include "Stone_Gate.h"
 #include "Elite_Knight.h"
+#include "Item.h"
+#include "HUD_Equip.h"
+#include "HUD_Gauge.h"
+#include "HUD_Icon.h"
+#include "HUD_Slot_Icon.h"
+#include "Menu.h"
+#include "Equip_Window.h"
+#include "Text.h"
+
+NS_BEGIN(Engine)
+class CTexture;
+NS_END
 
 NS_BEGIN(Client)
 
@@ -114,8 +126,65 @@ private:
 	int32_t                                     m_iSelectedEliteKnight = { -1 };
 	CElite_Knight::ELITEKNIGHT_DESC			m_InputEliteKnightDesc = {};
 
+	/* For. Object_Item */
+	vector<CItem::ITEM_DESC>					m_PlacedItem;
+	vector<shared_ptr<CItem>>					m_PlacedItemObjects;
+	int32_t                                     m_iSelectedItem = { -1 };
+	CItem::ITEM_DESC							m_InputItemDesc = {};
+
+	/* For. HUD_Equip */
+	shared_ptr<CHUD_Equip>						m_pHUDEquipObject;
+	CHUD_Equip::HUD_EQUIP_DESC					m_InputHUDDesc = {};
+
+	/* For. HUD_Gauge (HP / Stamina) */
+	shared_ptr<CHUD_Gauge>						m_pHPGaugeObject;
+	CHUD_Gauge::HUD_GAUGE_DESC					m_InputHPGaugeDesc = {};
+	shared_ptr<CHUD_Gauge>						m_pStaminaGaugeObject;
+	CHUD_Gauge::HUD_GAUGE_DESC					m_InputStaminaGaugeDesc = {};
+
+	/* For. HUD_Icon */
+	shared_ptr<CHUD_Icon>						m_pHUDIconObject;
+	CHUD_Icon::HUD_ICON_DESC					m_InputHUDIconDesc = {};
+
+	/* For. HUD_Slot_Icon (Weapon / Shield / Potion) */
+	shared_ptr<CHUD_Slot_Icon>					m_pWeaponSlotIconObject;
+	CHUD_Slot_Icon::HUD_SLOT_ICON_DESC			m_InputWeaponSlotIconDesc = {};
+	shared_ptr<CHUD_Slot_Icon>					m_pShieldSlotIconObject;
+	CHUD_Slot_Icon::HUD_SLOT_ICON_DESC			m_InputShieldSlotIconDesc = {};
+	shared_ptr<CHUD_Slot_Icon>					m_pPotionSlotIconObject;
+	CHUD_Slot_Icon::HUD_SLOT_ICON_DESC			m_InputPotionSlotIconDesc = {};
+
+	/* For. Menu (menu window panel) */
+	shared_ptr<CMenu>							m_pMenuObject;
+	CMenu::MENU_DESC							m_InputMenuDesc = {};
+	shared_ptr<CText>							m_pMenuTooltipTextObject;
+	CText::TEXT_DESC							m_InputMenuTooltipDesc = {};
+	shared_ptr<CEquip_Window>					m_pEquipWindowObject;
+	CEquip_Window::EQUIP_WINDOW_DESC			m_InputEquipWindowDesc = {};
+	shared_ptr<CText>							m_pEquipTitleTextObject;
+	CText::TEXT_DESC							m_InputEquipTitleDesc = {};
+	shared_ptr<CText>							m_pEquipTooltipTextObject;
+	CText::TEXT_DESC							m_InputEquipTooltipDesc = {};
+	shared_ptr<CHUD_Slot_Icon>					m_pArmorIconObjects[4];
+	CHUD_Slot_Icon::HUD_SLOT_ICON_DESC			m_InputArmorIconDesc[4] = {};
+	shared_ptr<CHUD_Slot_Icon>					m_pEquipWeaponIconObject;
+	CHUD_Slot_Icon::HUD_SLOT_ICON_DESC			m_InputEquipWeaponIconDesc = {};
+	shared_ptr<CHUD_Slot_Icon>					m_pEquipShieldIconObject;
+	CHUD_Slot_Icon::HUD_SLOT_ICON_DESC			m_InputEquipShieldIconDesc = {};
+
+	/* For. Atlas UV Picker */
+	unique_ptr<CTexture>						m_pAtlasPreviewTexture;
+	uint32_t									m_iAtlasTexWidth = {}, m_iAtlasTexHeight = {};
+	int32_t										m_iSelectedAtlas = {};
+	bool_t										m_isAtlasDragging = { false };
+	float2_t									m_vAtlasDragStart = {};
+	float2_t									m_vPickedUVMin = {};
+	float2_t									m_vPickedUVMax = {};
+
 private:
 	void Render_Panel_Spawn();
+	void Render_Panel_Atlas_Picker();
+	HRESULT Load_Atlas_Preview(const tchar_t* pFilePath);
 	void Apply_Transform(shared_ptr<CHollow> pHollow, const CHollow::HOLLOW_DESC& desc);
 	void Apply_Transform(shared_ptr<CAsylum_Demon> pAsylumDemon, const CAsylum_Demon::ASYLUMDEMON_DESC& desc);
 	void Apply_Transform(shared_ptr<CBreakable_Floor> pBreakableFloor, const CBreakable_Floor::BREAKABLEFLOOR_DESC& desc);
@@ -129,6 +198,7 @@ private:
 	void Apply_Transform(shared_ptr<CShutter_Gate> pShutterGate, const CShutter_Gate::SHUTTERGATE_DESC& desc);
 	void Apply_Transform(shared_ptr<CStone_Gate> pStoneGate, const CStone_Gate::STONEGATE_DESC& desc);
 	void Apply_Transform(shared_ptr<CElite_Knight> pEliteKnight, const CElite_Knight::ELITEKNIGHT_DESC& desc);
+	void Apply_Transform(shared_ptr<CItem> pItem, const CItem::ITEM_DESC& desc);
 
 private:
 	HRESULT Ready_Lights();
@@ -139,6 +209,7 @@ private:
 	HRESULT Ready_Layer_Monster(const wstring_t& strLayerTag);
 	HRESULT Ready_Layer_Boss(const wstring_t& strLayerTag);
 	HRESULT Ready_Layer_UI(const wstring_t& strLayerTag);
+	HRESULT Ready_Layer_HUD(const wstring_t& strLayerTag);
 
 public:
 	static unique_ptr<CLevel_Tool> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);

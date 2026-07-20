@@ -9,6 +9,7 @@
 #include "Collision.h"
 #include "VIBuffer_Rect.h"
 #include "VIBuffer_Terrain.h"
+#include "VIBuffer_Instance_Point.h"
 
 NS_BEGIN(Engine)
 

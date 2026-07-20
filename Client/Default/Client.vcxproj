@@ -35,6 +35,15 @@
     <ClCompile Include="..\Private\Cell_Gate.cpp" />
     <ClCompile Include="..\Private\Elite_Knight.cpp" />
     <ClCompile Include="..\private\Head_Player.cpp" />
+    <ClCompile Include="..\Private\HUD_Equip.cpp" />
+    <ClCompile Include="..\Private\HUD_Gauge.cpp" />
+    <ClCompile Include="..\Private\HUD_Icon.cpp" />
+    <ClCompile Include="..\Private\HUD_Slot_Icon.cpp" />
+    <ClCompile Include="..\Private\Inventory.cpp" />
+    <ClCompile Include="..\Private\Item.cpp" />
+    <ClCompile Include="..\Private\Menu.cpp" />
+    <ClCompile Include="..\Private\Equip_Window.cpp" />
+    <ClCompile Include="..\Private\VFX_Particle.cpp" />
     <ClCompile Include="..\Private\Ladder.cpp" />
     <ClCompile Include="..\Private\Leg_Player.cpp" />
     <ClCompile Include="..\Private\Level_GamePlay.cpp" />
@@ -52,6 +61,7 @@
     <ClCompile Include="..\Private\Shutter_Gate.cpp" />
     <ClCompile Include="..\Private\Stone_Gate.cpp" />
     <ClCompile Include="..\Private\Terrain.cpp" />
+    <ClCompile Include="..\Private\Text.cpp" />
     <ClCompile Include="..\Private\Weapon.cpp" />
     <ClCompile Include="..\Private\Wrecking_Ball.cpp" />
     <ClCompile Include="..\ThirdPartyLib\ImGui\imgui.cpp" />
@@ -82,7 +92,16 @@
     <ClInclude Include="..\Public\Client_Enum.h" />
     <ClInclude Include="..\Public\Elite_Knight.h" />
     <ClInclude Include="..\public\Head_Player.h" />
+    <ClInclude Include="..\Public\HUD_Equip.h" />
+    <ClInclude Include="..\Public\HUD_Gauge.h" />
+    <ClInclude Include="..\Public\HUD_Icon.h" />
+    <ClInclude Include="..\Public\HUD_Slot_Icon.h" />
     <ClInclude Include="..\Public\Interactable.h" />
+    <ClInclude Include="..\Public\Inventory.h" />
+    <ClInclude Include="..\Public\Item.h" />
+    <ClInclude Include="..\Public\Menu.h" />
+    <ClInclude Include="..\Public\Equip_Window.h" />
+    <ClInclude Include="..\Public\VFX_Particle.h" />
     <ClInclude Include="..\Public\Ladder.h" />
     <ClInclude Include="..\Public\LockOn_Target.h" />
     <ClInclude Include="..\Public\Leg_Player.h" />
@@ -101,6 +120,7 @@
     <ClInclude Include="..\Public\Shutter_Gate.h" />
     <ClInclude Include="..\Public\Stone_Gate.h" />
     <ClInclude Include="..\Public\Terrain.h" />
+    <ClInclude Include="..\Public\Text.h" />
     <ClInclude Include="..\Public\Weapon.h" />
     <ClInclude Include="..\Public\Wrecking_Ball.h" />
     <ClInclude Include="..\ThirdPartyLib\ImGui\imconfig.h" />
@@ -125,6 +145,7 @@
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxAnimMesh.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxInstanceParticlePoint.hlsl" />
     <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxMapMesh.hlsl" />
     <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxMesh.hlsl" />
     <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxNorTex.hlsl" />

@@ -22,6 +22,7 @@ HRESULT CWeapon::Initialize(void* pArg)
 	auto	pDesc = static_cast<CWeapon::WEAPON_DESC*>(pArg);
 	m_pParentState = pDesc->pParentState;
 	m_pSocketModelCom = pDesc->pSocketModel;
+	m_eWeaponID = pDesc->eWeaponID;
 
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
@@ -109,24 +110,72 @@ HRESULT CWeapon::Ready_Components()
 		return E_FAIL;
 
 	/* For.Com_Model */
-	//if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Weapon_Straight_Sword_Hilt"),
-	//	TEXT("Com_Model"), m_pModelCom)))
-	//	return E_FAIL;
-
-	/* For.Com_Model */
-	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Weapon_Drake_Sword"),
+	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), Get_ModelPrototypeTag(m_eWeaponID),
 		TEXT("Com_Model"), m_pModelCom)))
 		return E_FAIL;
 
-	/* For. Com_Collider_OBB */
-	CBounding_Sphere::BOUNDING_SPHERE_DESC SphereDesc{};
-	SphereDesc.vCenter = float3_t(0.f, -0.73f, 0.f);
-	SphereDesc.fRadius = 0.2f;
-
 	/* For.Com_Collider_Sphere */
+	CBounding_Sphere::BOUNDING_SPHERE_DESC SphereDesc = Get_ColliderDesc(m_eWeaponID);
+
 	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collider_Sphere"),
 		TEXT("Com_Collider_Sphere"), m_pColliderCom, &SphereDesc)))
 		return E_FAIL;
+
+	return S_OK;
+}
+
+const wchar_t* CWeapon::Get_ModelPrototypeTag(ITEM_ID eWeaponID)
+{
+	switch (eWeaponID)
+	{
+	case ITEM_ID::DRAKE_SWORD:
+		return TEXT("Prototype_Component_Model_Weapon_Drake_Sword");
+	case ITEM_ID::STRAIGHT_SWORD_HILT:
+	default:
+		return TEXT("Prototype_Component_Model_Weapon_Straight_Sword_Hilt");
+	}
+}
+
+CBounding_Sphere::BOUNDING_SPHERE_DESC CWeapon::Get_ColliderDesc(ITEM_ID eWeaponID)
+{
+	CBounding_Sphere::BOUNDING_SPHERE_DESC SphereDesc{};
+
+	switch (eWeaponID)
+	{
+	case ITEM_ID::DRAKE_SWORD:
+		SphereDesc.vCenter = float3_t(0.f, -0.53f, 0.f);
+		SphereDesc.fRadius = 0.4f;
+		break;
+	case ITEM_ID::STRAIGHT_SWORD_HILT:
+	default:
+		SphereDesc.vCenter = float3_t(0.f, -0.33f, 0.f);
+		SphereDesc.fRadius = 0.2f;
+		break;
+	}
+
+	return SphereDesc;
+}
+
+HRESULT CWeapon::Change_Weapon(ITEM_ID eWeaponID)
+{
+	auto pModelComponent = dynamic_pointer_cast<CComponent>(
+		CGameInstance::Get().Clone_Prototype(ETOUI(LEVEL::GAMEPLAY), Get_ModelPrototypeTag(eWeaponID), nullptr));
+	if (!pModelComponent)
+		return E_FAIL;
+
+	CBounding_Sphere::BOUNDING_SPHERE_DESC SphereDesc = Get_ColliderDesc(eWeaponID);
+	auto pColliderComponent = dynamic_pointer_cast<CComponent>(
+		CGameInstance::Get().Clone_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collider_Sphere"), &SphereDesc));
+	if (!pColliderComponent)
+		return E_FAIL;
+
+	m_eWeaponID = eWeaponID;
+
+	m_pModelCom = dynamic_pointer_cast<CModel>(pModelComponent);
+	m_Components[TEXT("Com_Model")] = pModelComponent;
+
+	m_pColliderCom = dynamic_pointer_cast<CCollider>(pColliderComponent);
+	m_Components[TEXT("Com_Collider_Sphere")] = pColliderComponent;
 
 	return S_OK;
 }

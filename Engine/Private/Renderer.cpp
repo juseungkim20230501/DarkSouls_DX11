@@ -41,7 +41,7 @@ HRESULT CRenderer::Initialize()
 		DXGI_FORMAT_R16G16B16A16_UNORM, float4_t(0.f, 0.f, 0.f, 0.f))))
 		return E_FAIL;
 
-	/* For.Target_LightMap : 맵 라이트맵(구워진 빛), 검정 = 없음 */
+	/* For.Target_LightMap */
 	if (FAILED(CGameInstance::Get().Add_RenderTarget(TEXT("Target_LightMap"), vViewportSize.x, vViewportSize.y,
 		DXGI_FORMAT_R8G8B8A8_UNORM, float4_t(0.f, 0.f, 0.f, 0.f))))
 		return E_FAIL;
@@ -76,19 +76,19 @@ HRESULT CRenderer::Initialize()
 		XMMatrixOrthographicLH(vViewportSize.x, vViewportSize.y, 0.f, 1.f));
 
 #ifdef _DEBUG
-	constexpr f32_t fSizeX = 256.f;
-	constexpr f32_t fSizeY = 144.f;
+	//constexpr f32_t fSizeX = 256.f;
+	//constexpr f32_t fSizeY = 144.f;
 
-	if (FAILED(CGameInstance::Get().Ready_RT_DebugDesc(TEXT("Target_Diffuse"), fSizeX * 0.5f, fSizeY * 0.5f, fSizeX, fSizeY)))
-		return E_FAIL;
-	if (FAILED(CGameInstance::Get().Ready_RT_DebugDesc(TEXT("Target_Normal"), fSizeX * 0.5f, fSizeY * 0.5f + fSizeY, fSizeX, fSizeY)))
-		return E_FAIL;
-	if (FAILED(CGameInstance::Get().Ready_RT_DebugDesc(TEXT("Target_Shade"), fSizeX * 0.5f + fSizeX, fSizeY * 0.5f, fSizeX, fSizeY)))
-		return E_FAIL;
-	if (FAILED(CGameInstance::Get().Ready_RT_DebugDesc(TEXT("Target_Specular"), fSizeX * 0.5f + fSizeX, fSizeY * 0.5f + fSizeY, fSizeX, fSizeY)))
-		return E_FAIL;
-	if (FAILED(CGameInstance::Get().Ready_RT_DebugDesc(TEXT("Target_LightMap"), fSizeX * 0.5f, fSizeY * 0.5f + fSizeY * 2.f, fSizeX, fSizeY)))
-		return E_FAIL;
+	//if (FAILED(CGameInstance::Get().Ready_RT_DebugDesc(TEXT("Target_Diffuse"), fSizeX * 0.5f, fSizeY * 0.5f, fSizeX, fSizeY)))
+	//	return E_FAIL;
+	//if (FAILED(CGameInstance::Get().Ready_RT_DebugDesc(TEXT("Target_Normal"), fSizeX * 0.5f, fSizeY * 0.5f + fSizeY, fSizeX, fSizeY)))
+	//	return E_FAIL;
+	//if (FAILED(CGameInstance::Get().Ready_RT_DebugDesc(TEXT("Target_Shade"), fSizeX * 0.5f + fSizeX, fSizeY * 0.5f, fSizeX, fSizeY)))
+	//	return E_FAIL;
+	//if (FAILED(CGameInstance::Get().Ready_RT_DebugDesc(TEXT("Target_Specular"), fSizeX * 0.5f + fSizeX, fSizeY * 0.5f + fSizeY, fSizeX, fSizeY)))
+	//	return E_FAIL;
+	//if (FAILED(CGameInstance::Get().Ready_RT_DebugDesc(TEXT("Target_LightMap"), fSizeX * 0.5f, fSizeY * 0.5f + fSizeY * 2.f, fSizeX, fSizeY)))
+	//	return E_FAIL;
 #endif
 
 	return S_OK;

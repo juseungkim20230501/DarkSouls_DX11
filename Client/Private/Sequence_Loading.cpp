@@ -60,7 +60,7 @@ HRESULT CSequence_Loading::Render()
     if (FAILED(m_pVIBufferCom->Bind_Resources()))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->Begin(3)))
+    if (FAILED(m_pShaderCom->Begin(1)))
         return E_FAIL;
 
     if (FAILED(m_pVIBufferCom->Render()))

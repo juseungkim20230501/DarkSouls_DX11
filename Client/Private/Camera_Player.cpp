@@ -86,7 +86,7 @@ void CCamera_Player::Update(f32_t fTimeDelta)
 		if (m_fYaw >  XM_PI) m_fYaw -= XM_2PI;
 		if (m_fYaw < -XM_PI) m_fYaw += XM_2PI;
 	}
-	else
+	else if (CGameInstance::Get().Is_CursorLocked())
 	{
 		if (int32_t iMouseX = CGameInstance::Get().Get_DIMouseMove(DIMM::X))
 			m_fYaw += m_fRotationPerSec * m_fMouseSensor * iMouseX * fTimeDelta;

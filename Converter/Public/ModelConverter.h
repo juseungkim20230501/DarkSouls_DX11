@@ -22,7 +22,7 @@ public:
 
 private:
 	bool Ready_Meshes(std::ofstream& file, MODEL eType, const std::vector<BONE_HEADER>& bones);
-	bool Ready_Materials(std::ofstream& file, const char* pFBXPath);
+	bool Ready_Materials(std::ofstream& file, const char* pFBXPath, MODEL eType);
 
 	void GatherNodes(const aiNode* pNode, int32_t iParentIndex, std::vector<BONE_HEADER>& bones);
 
