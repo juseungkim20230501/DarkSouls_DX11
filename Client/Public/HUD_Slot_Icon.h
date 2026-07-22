@@ -11,6 +11,8 @@ NS_END
 
 NS_BEGIN(Client)
 
+class CText;
+
 class CHUD_Slot_Icon final : public CUIObject
 {
 public:
@@ -35,6 +37,8 @@ public:
 
 public:
 	void Set_Item(ITEM_ID eItemID);
+	void Set_OnClick(function<void()> OnClick) { m_OnClick = OnClick; }
+	void Set_Label(const wchar_t* pName, int32_t iCount);
 
 private:
 	enum class ICON_ATLAS : uint8_t { ICON00, ICON20, ICON11 };
@@ -45,6 +49,7 @@ private:
 	shared_ptr<CTexture> m_pTextureCom_Icon20 = { nullptr };
 	shared_ptr<CTexture> m_pTextureCom_Icon11 = { nullptr };
 	shared_ptr<CVIBuffer_Rect> m_pVIBufferCom = { nullptr };
+	shared_ptr<CText> m_pLabelText = { nullptr };
 
 private:
 	ITEM_ID m_eItemID = { ITEM_ID::END };

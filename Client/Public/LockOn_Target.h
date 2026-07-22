@@ -10,6 +10,7 @@ public:
 	virtual ~ILockOnTarget() = default;
 	virtual float3_t Get_LockOnPosition() PURE;
 	virtual bool_t   Is_LockOnDead() const PURE;
+	virtual f32_t    Get_HPRatio() const PURE;
 };
 
 NS_END

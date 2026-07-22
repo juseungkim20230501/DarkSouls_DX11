@@ -1,6 +1,7 @@
 #include "HUD_Slot_Icon.h"
 
 #include "GameInstance.h"
+#include "Text.h"
 
 CHUD_Slot_Icon::CHUD_Slot_Icon(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CUIObject{ pDevice, pContext }
@@ -39,6 +40,9 @@ void CHUD_Slot_Icon::Priority_Update(f32_t fTimeDelta)
 
 void CHUD_Slot_Icon::Update(f32_t fTimeDelta)
 {
+	if (m_pLabelText)
+		m_pLabelText->Update(fTimeDelta);
+
 	if (!m_bVisible || !m_OnClick)
 		return;
 
@@ -63,6 +67,9 @@ void CHUD_Slot_Icon::Late_Update(f32_t fTimeDelta)
 		return;
 
 	CGameInstance::Get().Add_RenderObject(RENDERGROUP::UI, static_pointer_cast<CGameObject>(shared_from_this()));
+
+	if (m_pLabelText && ITEM_ID::END != m_eItemID)
+		m_pLabelText->Late_Update(fTimeDelta);
 }
 
 HRESULT CHUD_Slot_Icon::Render()
@@ -116,6 +123,13 @@ void CHUD_Slot_Icon::Set_Item(ITEM_ID eItemID)
 		m_vUVOffset = float2_t(5.f * fCellSizeU, 0.f * fCellSizeV);
 		break;
 
+	case ITEM_ID::KEY_START_AREA:
+	case ITEM_ID::KEY_BASEMENT:
+	case ITEM_ID::KEY_SECOND_FLOOR:
+		m_eIconAtlas = ICON_ATLAS::ICON20;
+		m_vUVOffset = float2_t(1.f * fCellSizeU, 5.f * fCellSizeV);
+		break;
+
 	case ITEM_ID::ELITE_KNIGHT_HEAD:
 		m_eIconAtlas = ICON_ATLAS::ICON11;
 		m_vUVOffset = float2_t(5.f * fCellSizeU, 4.f * fCellSizeV);
@@ -139,6 +153,31 @@ void CHUD_Slot_Icon::Set_Item(ITEM_ID eItemID)
 	default:
 		break;
 	}
+}
+
+void CHUD_Slot_Icon::Set_Label(const wchar_t* pName, int32_t iCount)
+{
+	if (!m_pLabelText)
+	{
+		CText::TEXT_DESC TextDesc{};
+		TextDesc.fX = m_fX;
+		TextDesc.fY = m_fY + m_fSizeY * 0.5f + 12.f;
+		TextDesc.fScale = 0.5f;
+		TextDesc.bCentered = true;
+
+		m_pLabelText = dynamic_pointer_cast<CText>(CGameInstance::Get().Clone_Prototype(
+			ETOUI(LEVEL::STATIC), TEXT("Prototype_GameObject_Text"), &TextDesc));
+
+		if (!m_pLabelText)
+			return;
+	}
+
+	wstring_t strLabel = pName ? pName : TEXT("");
+
+	if (iCount > 0)
+		strLabel += TEXT(" ") + to_wstring(iCount);
+
+	m_pLabelText->Set_Text(strLabel);
 }
 
 HRESULT CHUD_Slot_Icon::Ready_Components()
