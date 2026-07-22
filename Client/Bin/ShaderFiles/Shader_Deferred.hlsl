@@ -90,7 +90,7 @@ PS_OUT_LIGHT PS_MAIN_DIRECTIONAL(PS_IN In)
     
 
     
-    Out.vShade = g_vLightDiffuse * (saturate(dot(normalize(g_vLightDir), normalize(vNormal)))
+    Out.vShade = g_vLightDiffuse * (saturate(dot(normalize(g_vLightDir) * -1.f, normalize(vNormal)))
     + (g_vLightAmbient * g_vMtrlAmbient));
     
     
@@ -98,7 +98,7 @@ PS_OUT_LIGHT PS_MAIN_DIRECTIONAL(PS_IN In)
     
     
     vector vDepthDesc = g_DepthTexture.Sample(LinearSampler, In.vTexcoord);
-    float fViewZ = vDepthDesc.y * 4000.f;
+    float fViewZ = vDepthDesc.y;
     
     vector vWorldPos;
     
@@ -130,7 +130,7 @@ PS_OUT_LIGHT PS_MAIN_POINT(PS_IN In)
     
     
     vector vDepthDesc = g_DepthTexture.Sample(LinearSampler, In.vTexcoord);
-    float fViewZ = vDepthDesc.y * 4000.f;
+    float fViewZ = vDepthDesc.y;
     
     vector vWorldPos;
     
@@ -150,7 +150,7 @@ PS_OUT_LIGHT PS_MAIN_POINT(PS_IN In)
     
     float fAtt = saturate((g_fLightRange - length(vLightDir)) / g_fLightRange);
     
-    Out.vShade = (g_vLightDiffuse * (saturate(dot(normalize(vLightDir), normalize(vNormal)))
+    Out.vShade = (g_vLightDiffuse * (saturate(dot(normalize(vLightDir) * -1.f, normalize(vNormal)))
     + (g_vLightAmbient * g_vMtrlAmbient))) * fAtt;
     
     
@@ -180,10 +180,13 @@ PS_OUT_BACKBUFFER PS_MAIN_COMBINED(PS_IN In)
 
     vector vLightMap = g_LightMapTexture.Sample(LinearSampler, In.vTexcoord);
 
-    Out.vBackBuffer = vDiffuse * (vShade + vLightMap) + vSpecular;
-    
-    Out.vBackBuffer *= 0.7f;
-    
+    float fLightMapScale = 0.3f;
+    float fExposure = 0.9f;
+
+    Out.vBackBuffer = vDiffuse * (vShade + vLightMap * fLightMapScale) + vSpecular;
+
+    Out.vBackBuffer *= fExposure;
+
     return Out;
 }
 

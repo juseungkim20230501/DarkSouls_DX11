@@ -33,6 +33,8 @@ HRESULT CLight::Render(shared_ptr<class CShader> pShader, shared_ptr<class CVIBu
     {
         if (FAILED(pShader->Bind_RawValue("g_vLightPos", &m_LightDesc.vPosition, sizeof m_LightDesc.vPosition)))
             return E_FAIL;
+        if (FAILED(pShader->Bind_RawValue("g_fLightRange", &m_LightDesc.fRange, sizeof m_LightDesc.fRange)))
+            return E_FAIL;
 
         iPassIndex = ETOUI(DEFERRED::POINT);
     }

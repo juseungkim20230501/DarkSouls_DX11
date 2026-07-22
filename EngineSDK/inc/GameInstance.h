@@ -77,11 +77,14 @@ public: /* For. PipeLine */
 	const float4_t* Get_CamPosition();
 	const float4x4_t* Get_Transform(D3DTS eType);
 	const float4x4_t* Get_InverseTransform(D3DTS eType);
+	bool_t World_To_Screen(const float3_t& vWorldPos, float2_t& vOutScreenPos);
+	bool_t isIn_Frustum_World(const float3_t& vWorldPos, f32_t fRadius);
 	HRESULT Bind_CamPosition(shared_ptr<class CShader> pShader, const char_t* pConstantName);
 	HRESULT Bind_Transform(shared_ptr<class CShader> pShader, const char_t* pConstantName, D3DTS eType);
 	HRESULT Bind_InverseTransform(shared_ptr<class CShader> pShader, const char_t* pConstantName, D3DTS eType);
 
 public: /* For. Light */
+	LIGHT_DESC* Get_LightDesc(uint32_t iIndex);
 	HRESULT Add_Light(const LIGHT_DESC& LightDesc);
 	HRESULT Render_Lights(shared_ptr<class CShader> pShader, shared_ptr<class CVIBuffer_Rect> pVIBuffer);
 

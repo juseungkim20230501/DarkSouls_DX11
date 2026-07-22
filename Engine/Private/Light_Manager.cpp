@@ -11,6 +11,17 @@ CLight_Manager::~CLight_Manager()
 {
 }
 
+LIGHT_DESC* CLight_Manager::Get_LightDesc(uint32_t iIndex)
+{
+	if (iIndex >= m_Lights.size())
+		return nullptr;
+
+	auto iter = m_Lights.begin();
+	advance(iter, iIndex);
+
+	return (*iter)->Get_LightDesc();
+}
+
 HRESULT CLight_Manager::Add_Light(const LIGHT_DESC& LightDesc)
 {
 	auto pLight = CLight::Create(LightDesc);

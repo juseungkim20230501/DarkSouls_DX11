@@ -30,6 +30,27 @@ const float4x4_t* CPipeLine::Get_InverseTransform(D3DTS eType)
     return &m_TransformInverseMatrices[ETOUI(eType)];
 }
 
+bool_t CPipeLine::World_To_Screen(const float3_t& vWorldPos, const float2_t& vViewportSize, float2_t& vOutScreenPos)
+{
+    vector_t vPos = XMVectorSet(vWorldPos.x, vWorldPos.y, vWorldPos.z, 1.f);
+
+    matrix_t matVP = XMLoadFloat4x4(&m_TransformMatrices[ETOUI(D3DTS::VIEW)]) * XMLoadFloat4x4(&m_TransformMatrices[ETOUI(D3DTS::PROJ)]);
+
+    vector_t vClip = XMVector4Transform(vPos, matVP);
+
+    f32_t fW = XMVectorGetW(vClip);
+    if (fW <= 0.0001f)
+        return false;
+
+    f32_t fNdcX = XMVectorGetX(vClip) / fW;
+    f32_t fNdcY = XMVectorGetY(vClip) / fW;
+
+    vOutScreenPos.x = (fNdcX * 0.5f + 0.5f) * vViewportSize.x;
+    vOutScreenPos.y = (1.f - (fNdcY * 0.5f + 0.5f)) * vViewportSize.y;
+
+    return true;
+}
+
 HRESULT CPipeLine::Bind_CamPosition(shared_ptr<class CShader> pShader, const char_t* pConstantName)
 {
     return pShader->Bind_RawValue(pConstantName, &m_vCamPosition, sizeof(float4_t));

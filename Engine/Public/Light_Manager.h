@@ -13,6 +13,9 @@ public:
 	~CLight_Manager();
 
 public:
+	LIGHT_DESC* Get_LightDesc(uint32_t iIndex);
+
+public:
 	HRESULT Add_Light(const LIGHT_DESC& LightDesc);
 	HRESULT Render_Lights(shared_ptr<class CShader> pShader, shared_ptr<class CVIBuffer_Rect> pVIBuffer);
 

@@ -17,6 +17,7 @@ public:
 	const float4_t* Get_CamPosition();
 	const float4x4_t* Get_Transform(D3DTS eType);
 	const float4x4_t* Get_InverseTransform(D3DTS eType);
+	bool_t World_To_Screen(const float3_t& vWorldPos, const float2_t& vViewportSize, float2_t& vOutScreenPos);
 	bool_t isIn_Frustum_World(const float3_t& vWorldPos, f32_t fRadius);
 
 public:

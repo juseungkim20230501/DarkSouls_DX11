@@ -13,6 +13,9 @@ public:
 	~CLight();
 
 public:
+	LIGHT_DESC* Get_LightDesc() { return &m_LightDesc; }
+
+public:
 	HRESULT Initialize(const LIGHT_DESC& LightDesc);
 	HRESULT Render(shared_ptr<class CShader> pShader, shared_ptr<class CVIBuffer_Rect> pVIBuffer);
 
