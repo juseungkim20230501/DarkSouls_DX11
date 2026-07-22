@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Client_Defines.h"
 #include "GameObject.h"
@@ -6,7 +6,7 @@
 
 NS_BEGIN(Client)
 
-class CVFX_Particle;
+class CEffect_Particle;
 
 class CItem final : public CGameObject, public IInteractable
 {
@@ -36,19 +36,23 @@ public:
 public:
 	virtual f32_t Get_InteractRange() const override { return 1.f; }
 	virtual void  Interact(CPlayer& player) override;
+	virtual const wchar_t* Get_InteractText(const CPlayer&) const override { return TEXT("조사한다"); }
 
 public:
 	void Set_Color(float4_t vColor);
+
+public:
+	static const wchar_t* Get_ItemName(ITEM_ID eItemID);
 
 private:
 	ITEM_ID m_eItemID = {};
 	int32_t m_iCount = { 1 };
 
 private:
-	shared_ptr<CVFX_Particle> m_pVFXCom = { nullptr };
+	shared_ptr<CEffect_Particle> m_pEffect = { nullptr };
 
 private:
-	HRESULT Ready_Components();
+	HRESULT Ready_Effect();
 
 public:
 	static unique_ptr<CItem> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);

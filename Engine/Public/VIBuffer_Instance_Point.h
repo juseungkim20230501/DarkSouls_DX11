@@ -1,22 +1,13 @@
-#pragma once
+﻿#pragma once
 
 #include "VIBuffer_Instance.h"
 
 NS_BEGIN(Engine)
 
+/* 파티클 시뮬레이션은 클라이언트(CEffect_Particle)가 수행한다.
+   이 버퍼는 CPU측 인스턴스 배열 보관과 GPU 업로드만 담당한다. */
 class ENGINE_DLL CVIBuffer_Instance_Point : public CVIBuffer_Instance
 {
-public:
-	typedef struct tagInstanceParticleDesc : CVIBuffer_Instance::INSTANCE_DESC
-	{
-		float3_t vPivot;
-		float2_t vSpeed;
-		float2_t vLifeTime;
-		bool_t   isLoop;
-		f32_t    fWiggleAmount = { 0.f };	/* 위아래로 뜨는 도중 좌우로 흔들리는 폭 */
-		bool_t   bGrowWithLife = { false };	/* true면 수명에 따라 크기가 0에서 원래 크기로 커짐 */
-	} INSTANCE_PARTICLE_DESC;
-
 private:
 	CVIBuffer_Instance_Point(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
 
@@ -24,32 +15,23 @@ public:
 	virtual ~CVIBuffer_Instance_Point();
 
 public:
-	virtual HRESULT Initialize_Prototype(INSTANCE_DESC* pArg);
-	virtual HRESULT Initialize(void* pArg) override;
+	virtual HRESULT Initialize_Prototype() override;
+	virtual HRESULT Initialize(void* pArg) override;	/* pArg = uint32_t* (인스턴스 수) */
 	virtual HRESULT Render() override;
 
 public:
 	virtual HRESULT Bind_Resources() override;
 
 public:
-	void Update(f32_t fTimeDelta, f32_t fDegreePerSec);
+	VTXINSTANCE_PARTICLE* Get_Instances() { return m_pInstances.get(); }
+	uint32_t Get_NumInstances() const { return m_iNumInstances; }
+	void Update_Buffer();	/* CPU 인스턴스 배열을 GPU 버퍼로 업로드 */
 
 private:
-	float3_t m_vPivot = {};
-	bool_t   m_isLoop = { false };
-	f32_t    m_fWiggleAmount = { 0.f };
-	bool_t   m_bGrowWithLife = { false };
-
-	shared_ptr<f32_t[]>    m_pSpeeds        = { nullptr };	/* 인스턴스별 상승 속도 */
-	shared_ptr<f32_t[]>    m_pSizes         = { nullptr };	/* 인스턴스별 원래 크기 (성장 계산의 기준값) */
-	shared_ptr<f32_t[]>    m_pAngles        = { nullptr };	/* 인스턴스별 누적 회전각 */
-	shared_ptr<f32_t[]>    m_pPhases        = { nullptr };	/* 인스턴스별 흔들림 위상 오프셋 */
-	shared_ptr<float3_t[]> m_pBasePositions = { nullptr };	/* 인스턴스별 기준 스폰 위치 */
-
 	shared_ptr<VTXINSTANCE_PARTICLE[]> m_pInstances = { nullptr };
 
 public:
-	static unique_ptr<CVIBuffer_Instance_Point> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, INSTANCE_DESC* pArg);
+	static unique_ptr<CVIBuffer_Instance_Point> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
 	virtual shared_ptr<CPrototype> Clone(void* pArg) override;
 };
 

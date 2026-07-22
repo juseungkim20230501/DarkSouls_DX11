@@ -1,6 +1,4 @@
-#include "VIBuffer_Instance_Point.h"
-
-#include "GameInstance.h"
+﻿#include "VIBuffer_Instance_Point.h"
 
 CVIBuffer_Instance_Point::CVIBuffer_Instance_Point(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CVIBuffer_Instance { pDevice, pContext }
@@ -11,10 +9,8 @@ CVIBuffer_Instance_Point::~CVIBuffer_Instance_Point()
 {
 }
 
-HRESULT CVIBuffer_Instance_Point::Initialize_Prototype(INSTANCE_DESC* pArg)
+HRESULT CVIBuffer_Instance_Point::Initialize_Prototype()
 {
-	auto pDesc = static_cast<CVIBuffer_Instance_Point::INSTANCE_PARTICLE_DESC*>(pArg);
-
 #pragma region PUBLIC_DATA
 	m_iVertexStride = sizeof(VTXPOS);
 	m_iNumVertices = 1;
@@ -23,7 +19,6 @@ HRESULT CVIBuffer_Instance_Point::Initialize_Prototype(INSTANCE_DESC* pArg)
 	m_iNumVertexBuffers = 2;
 	m_eIndexFormat = DXGI_FORMAT_R16_UINT;
 	m_ePrimitiveTopology = D3D_PRIMITIVE_TOPOLOGY_POINTLIST;
-	m_iNumInstances = pDesc->iNumInstance;
 	m_iNumIndexPerInstance = m_iNumIndices;
 	m_iVertexInstanceStride = sizeof(VTXINSTANCE_PARTICLE);
 #pragma endregion
@@ -47,7 +42,21 @@ HRESULT CVIBuffer_Instance_Point::Initialize_Prototype(INSTANCE_DESC* pArg)
 
 #pragma endregion
 
-#pragma region INSTANCE_BUFFER
+	return S_OK;
+}
+
+HRESULT CVIBuffer_Instance_Point::Initialize(void* pArg)
+{
+	if (!pArg)
+		return E_FAIL;
+
+	m_iNumInstances = *static_cast<uint32_t*>(pArg);
+	if (0 == m_iNumInstances)
+		return E_FAIL;
+
+	m_pInstances = shared_ptr<VTXINSTANCE_PARTICLE[]>(new VTXINSTANCE_PARTICLE[m_iNumInstances]{});
+
+	m_InstanceBufferDesc = {};
 	m_InstanceBufferDesc.ByteWidth = m_iVertexInstanceStride * m_iNumInstances;
 	m_InstanceBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
 	m_InstanceBufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
@@ -55,50 +64,6 @@ HRESULT CVIBuffer_Instance_Point::Initialize_Prototype(INSTANCE_DESC* pArg)
 	m_InstanceBufferDesc.MiscFlags = 0;
 	m_InstanceBufferDesc.StructureByteStride = m_iVertexInstanceStride;
 
-	m_pInstances     = shared_ptr<VTXINSTANCE_PARTICLE[]>(new VTXINSTANCE_PARTICLE[m_iNumInstances]);
-	m_pSpeeds        = shared_ptr<f32_t[]>(new f32_t[m_iNumInstances]);
-	m_pSizes         = shared_ptr<f32_t[]>(new f32_t[m_iNumInstances]);
-	m_pAngles        = shared_ptr<f32_t[]>(new f32_t[m_iNumInstances]);
-	m_pPhases        = shared_ptr<f32_t[]>(new f32_t[m_iNumInstances]);
-	m_pBasePositions = shared_ptr<float3_t[]>(new float3_t[m_iNumInstances]);
-
-	m_isLoop        = pDesc->isLoop;
-	m_fWiggleAmount = pDesc->fWiggleAmount;
-	m_bGrowWithLife = pDesc->bGrowWithLife;
-
-	m_vPivot = pDesc->vPivot;
-
-	for (uint32_t i = 0; i < m_iNumInstances; i++)
-	{
-		f32_t fSize = CGameInstance::Get().Random(pDesc->vSize.x, pDesc->vSize.y);
-		m_pSpeeds[i] = CGameInstance::Get().Random(pDesc->vSpeed.x, pDesc->vSpeed.y);
-		m_pSizes[i] = fSize;
-		m_pAngles[i] = 0.f;
-		m_pPhases[i] = CGameInstance::Get().Random(0.f, XM_2PI);
-
-		m_pBasePositions[i] = float3_t(
-			CGameInstance::Get().Random(pDesc->vCenter.x - pDesc->vRange.x * 0.5f, pDesc->vCenter.x + pDesc->vRange.x * 0.5f),
-			CGameInstance::Get().Random(pDesc->vCenter.y - pDesc->vRange.y * 0.5f, pDesc->vCenter.y + pDesc->vRange.y * 0.5f),
-			CGameInstance::Get().Random(pDesc->vCenter.z - pDesc->vRange.z * 0.5f, pDesc->vCenter.z + pDesc->vRange.z * 0.5f));
-
-		f32_t fInitialSize = m_bGrowWithLife ? 0.f : fSize;
-
-		XMStoreFloat4(&m_pInstances[i].vRight, XMVectorSet(1.f, 0.f, 0.f, 0.f) * fInitialSize);
-		XMStoreFloat4(&m_pInstances[i].vUp, XMVectorSet(0.f, 1.f, 0.f, 0.f) * fInitialSize);
-		XMStoreFloat4(&m_pInstances[i].vLook, XMVectorSet(0.f, 0.f, 1.f, 0.f) * fSize);
-
-		m_pInstances[i].vTranslation = float4_t(m_pBasePositions[i].x, m_pBasePositions[i].y, m_pBasePositions[i].z, 1.f);
-
-		m_pInstances[i].vLifeTime = float2_t(0.f, CGameInstance::Get().Random(pDesc->vLifeTime.x, pDesc->vLifeTime.y));
-	}
-
-#pragma endregion
-
-	return S_OK;
-}
-
-HRESULT CVIBuffer_Instance_Point::Initialize(void* pArg)
-{
 	D3D11_SUBRESOURCE_DATA InstanceInitialData{};
 	InstanceInitialData.pSysMem = m_pInstances.get();
 
@@ -141,43 +106,8 @@ HRESULT CVIBuffer_Instance_Point::Bind_Resources()
 	return S_OK;
 }
 
-void CVIBuffer_Instance_Point::Update(f32_t fTimeDelta, f32_t fDegreePerSec)
+void CVIBuffer_Instance_Point::Update_Buffer()
 {
-	f32_t fAngleDelta = XMConvertToRadians(fDegreePerSec) * fTimeDelta;
-
-	for (uint32_t i = 0; i < m_iNumInstances; i++)
-	{
-		m_pAngles[i] += fAngleDelta;
-
-		f32_t& fElapsed = m_pInstances[i].vLifeTime.x;
-		f32_t  fMaxLife = m_pInstances[i].vLifeTime.y;
-
-		if (m_isLoop || m_bGrowWithLife)
-		{
-			fElapsed += fTimeDelta;
-
-			if (fElapsed >= fMaxLife)
-				fElapsed = m_isLoop ? 0.f : fMaxLife;
-		}
-
-		f32_t fLifeRatio = (fMaxLife > 0.f) ? min(1.f, fElapsed / fMaxLife) : 0.f;
-		f32_t fSize = m_pSizes[i] * (m_bGrowWithLife ? fLifeRatio : 1.f);
-
-		f32_t fCos = cosf(m_pAngles[i]);
-		f32_t fSin = sinf(m_pAngles[i]);
-
-		XMStoreFloat4(&m_pInstances[i].vRight, XMVectorSet(fCos, fSin, 0.f, 0.f) * fSize);
-		XMStoreFloat4(&m_pInstances[i].vUp, XMVectorSet(-fSin, fCos, 0.f, 0.f) * fSize);
-
-		f32_t fWiggle = sinf(fElapsed * 4.f + m_pPhases[i]) * m_fWiggleAmount;
-
-		m_pInstances[i].vTranslation = float4_t(
-			m_pBasePositions[i].x + fWiggle,
-			m_pBasePositions[i].y + m_pSpeeds[i] * fElapsed,
-			m_pBasePositions[i].z,
-			1.f);
-	}
-
 	D3D11_MAPPED_SUBRESOURCE SubResource{};
 
 	if (FAILED(m_pContext->Map(m_pVBInstance.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &SubResource)))
@@ -188,11 +118,11 @@ void CVIBuffer_Instance_Point::Update(f32_t fTimeDelta, f32_t fDegreePerSec)
 	m_pContext->Unmap(m_pVBInstance.Get(), 0);
 }
 
-unique_ptr<CVIBuffer_Instance_Point> CVIBuffer_Instance_Point::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, INSTANCE_DESC* pArg)
+unique_ptr<CVIBuffer_Instance_Point> CVIBuffer_Instance_Point::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 {
 	auto pInstance = unique_ptr<CVIBuffer_Instance_Point>(new CVIBuffer_Instance_Point(pDevice, pContext));
 
-	if (FAILED(pInstance->Initialize_Prototype(pArg)))
+	if (FAILED(pInstance->Initialize_Prototype()))
 	{
 		MSG_BOX("Failed to Created: CVIBuffer_Instance_Point");
 		return nullptr;
