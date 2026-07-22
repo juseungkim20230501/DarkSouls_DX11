@@ -268,6 +268,11 @@ const float4x4_t* CGameInstance::Get_InverseTransform(D3DTS eType)
 	return m_pPipeLine->Get_InverseTransform(eType);
 }
 
+bool_t CGameInstance::isIn_Frustum_World(const float3_t& vWorldPos, f32_t fRadius)
+{
+	return m_pPipeLine->isIn_Frustum_World(vWorldPos, fRadius);
+}
+
 HRESULT CGameInstance::Bind_CamPosition(shared_ptr<class CShader> pShader, const char_t* pConstantName)
 {
 	return m_pPipeLine->Bind_CamPosition(pShader, pConstantName);

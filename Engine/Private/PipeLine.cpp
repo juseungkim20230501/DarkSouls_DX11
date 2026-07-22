@@ -54,6 +54,17 @@ void CPipeLine::Update()
     }
 
     memcpy(&m_vCamPosition, &m_TransformInverseMatrices[ETOUI(D3DTS::VIEW)]._41, sizeof(float4_t));
+
+    /* Build a view-space frustum from the projection, then transform it to world space by the camera world matrix (inverse view). */
+    BoundingFrustum viewFrustum;
+    BoundingFrustum::CreateFromMatrix(viewFrustum, XMLoadFloat4x4(&m_TransformMatrices[ETOUI(D3DTS::PROJ)]));
+    viewFrustum.Transform(m_Frustum, XMLoadFloat4x4(&m_TransformInverseMatrices[ETOUI(D3DTS::VIEW)]));
+}
+
+bool_t CPipeLine::isIn_Frustum_World(const float3_t& vWorldPos, f32_t fRadius)
+{
+    BoundingSphere Sphere(vWorldPos, fRadius);
+    return DISJOINT != m_Frustum.Contains(Sphere);
 }
 
 unique_ptr<CPipeLine> CPipeLine::Create()
