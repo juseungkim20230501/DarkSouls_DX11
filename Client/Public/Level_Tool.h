@@ -9,6 +9,7 @@
 #include "Breakable_Wall.h"
 #include "Breakable_Balcony.h"
 #include "Bonfire.h"
+#include "Torch.h"
 #include "Wrecking_Ball.h"
 #include "Ladder.h"
 #include "Cell_Gate.h"
@@ -83,6 +84,12 @@ private:
 	vector<shared_ptr<CBonfire>>				m_PlacedBonfireObjects;
 	int32_t                                     m_iSelectedBonfire = { -1 };
 	CBonfire::BONFIRE_DESC						m_InputBonfireDesc = {};
+
+	/* For. Object_Torch */
+	vector<CTorch::TORCH_DESC>					m_PlacedTorch;
+	vector<shared_ptr<CTorch>>					m_PlacedTorchObjects;
+	int32_t                                     m_iSelectedTorch = { -1 };
+	CTorch::TORCH_DESC							m_InputTorchDesc = {};
 
 	/* For. Object_Wrecking_Ball */
 	vector<CWrecking_Ball::WRECKINGBALL_DESC>	m_PlacedWreckingBall;
@@ -191,6 +198,7 @@ private:
 	void Apply_Transform(shared_ptr<CBreakable_Wall> pBreakableWall, const CBreakable_Wall::BREAKABLEWALL_DESC& desc);
 	void Apply_Transform(shared_ptr<CBreakable_Balcony> pBreakableBalcony, const CBreakable_Balcony::BREAKABLEBALCONY_DESC& desc);
 	void Apply_Transform(shared_ptr<CBonfire> pBonfire, const CBonfire::BONFIRE_DESC& desc);
+	void Apply_Transform(shared_ptr<CTorch> pTorch, const CTorch::TORCH_DESC& desc);
 	void Apply_Transform(shared_ptr<CWrecking_Ball> pWreckingBall, const CWrecking_Ball::WRECKINGBALL_DESC& desc);
 	void Apply_Transform(shared_ptr<CLadder> pLadder, const CLadder::LADDER_DESC& desc);
 	void Apply_Transform(shared_ptr<CCell_Gate> pCellGate, const CCell_Gate::CELLGATE_DESC& desc);

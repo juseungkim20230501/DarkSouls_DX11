@@ -906,6 +906,34 @@ HRESULT CLevel_Tool::Ready_Layer_Object(const wstring_t& strLayerTag)
 
 	fclose(fp10);
 
+	FILE* fp11 = nullptr;
+	fopen_s(&fp11, "../Bin/Data/Torch_Placements.dat", "rb");
+	if (!fp11)
+		return S_OK;
+
+	uint32_t iTorchCount = 0;
+	fread(&iTorchCount, sizeof(uint32_t), 1, fp11);
+
+	for (uint32_t i = 0; i < iTorchCount; ++i)
+	{
+		CTorch::TORCH_DESC desc{};
+		fread(&desc, sizeof(CTorch::TORCH_DESC), 1, fp11);
+
+		shared_ptr<CGameObject> pObj{};
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(
+			ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Torch"),
+			ETOUI(LEVEL::TOOL), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp11);
+			return E_FAIL;
+		}
+
+		m_PlacedTorch.push_back(desc);
+		m_PlacedTorchObjects.push_back(dynamic_pointer_cast<CTorch>(pObj));
+	}
+
+	fclose(fp11);
+
 	return S_OK;
 }
 
@@ -1559,6 +1587,89 @@ void CLevel_Tool::Render_Panel_Spawn()
 					uint32_t iCount = static_cast<uint32_t>(m_PlacedBonfire.size());
 					fwrite(&iCount, sizeof(uint32_t), 1, fp);
 					fwrite(m_PlacedBonfire.data(), sizeof(CBonfire::BONFIRE_DESC), iCount, fp);
+					fclose(fp);
+				}
+			}
+
+			ImGui::EndTabItem();
+		}
+
+		if (ImGui::BeginTabItem("Torch"))
+		{
+			ImGui::DragFloat3("Position##new", &m_InputTorchDesc.vPosition.x, 0.1f);
+			ImGui::DragFloat("Scale##new", &m_InputTorchDesc.fScale, 0.01f, 0.01f, 100.f);
+			ImGui::ColorEdit4("Color##new", &m_InputTorchDesc.vColor.x);
+
+			if (ImGui::Button("Add"))
+			{
+				shared_ptr<CGameObject> pObj;
+				CGameInstance::Get().Add_GameObject_to_Layer(
+					ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Torch"),
+					ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), &m_InputTorchDesc, &pObj);
+
+				if (pObj)
+				{
+					m_PlacedTorch.push_back(m_InputTorchDesc);
+					m_PlacedTorchObjects.push_back(dynamic_pointer_cast<CTorch>(pObj));
+					m_iSelectedTorch = static_cast<int32_t>(m_PlacedTorch.size()) - 1;
+				}
+			}
+
+			ImGui::Separator();
+			ImGui::Text("Placed : %d", static_cast<int32_t>(m_PlacedTorch.size()));
+
+			for (int32_t i = 0; i < static_cast<int32_t>(m_PlacedTorch.size()); ++i)
+			{
+				const auto& p = m_PlacedTorch[i];
+				char label[64];
+				sprintf_s(label, "[%d] (%.1f, %.1f, %.1f)", i,
+					p.vPosition.x, p.vPosition.y, p.vPosition.z);
+
+				if (ImGui::Selectable(label, m_iSelectedTorch == i))
+					m_iSelectedTorch = i;
+			}
+
+			if (m_iSelectedTorch >= 0 && m_iSelectedTorch < static_cast<int32_t>(m_PlacedTorch.size()))
+			{
+				ImGui::Separator();
+				ImGui::Text("== Transform ==");
+
+				auto& desc   = m_PlacedTorch[m_iSelectedTorch];
+				auto  pTorch = m_PlacedTorchObjects[m_iSelectedTorch];
+				bool  bDirty = false;
+
+				bDirty |= ImGui::DragFloat3("Position##edit", &desc.vPosition.x, 0.1f);
+				bDirty |= ImGui::ColorEdit4("Color##edit", &desc.vColor.x);
+				/* Scale은 이펙트 생성 시점에만 반영됨 - 저장 후 재배치/재시작 시 적용 */
+				ImGui::DragFloat("Scale##edit", &desc.fScale, 0.01f, 0.01f, 100.f);
+
+				if (bDirty && pTorch)
+					Apply_Transform(pTorch, desc);
+
+				ImGui::Separator();
+				if (ImGui::Button("Delete##Torch"))
+				{
+					if (pTorch)
+						CGameInstance::Get().Remove_GameObject_from_Layer(ETOUI(LEVEL::TOOL), TEXT("Layer_Object"), pTorch);
+
+					m_PlacedTorch.erase(m_PlacedTorch.begin() + m_iSelectedTorch);
+					m_PlacedTorchObjects.erase(m_PlacedTorchObjects.begin() + m_iSelectedTorch);
+					m_iSelectedTorch = -1;
+				}
+			}
+
+			ImGui::Separator();
+			if (ImGui::Button("Save##Torch"))
+			{
+				CreateDirectoryA("../Bin/Data", nullptr);
+
+				FILE* fp = nullptr;
+				fopen_s(&fp, "../Bin/Data/Torch_Placements.dat", "wb");
+				if (fp)
+				{
+					uint32_t iCount = static_cast<uint32_t>(m_PlacedTorch.size());
+					fwrite(&iCount, sizeof(uint32_t), 1, fp);
+					fwrite(m_PlacedTorch.data(), sizeof(CTorch::TORCH_DESC), iCount, fp);
 					fclose(fp);
 				}
 			}
@@ -2903,6 +3014,16 @@ void CLevel_Tool::Apply_Transform(shared_ptr<CBonfire> pBonfire, const CBonfire:
 	pTransform->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), desc.fRotation);
 	pTransform->Set_State(STATE::POSITION,
 		XMVectorSet(desc.vPosition.x, desc.vPosition.y, desc.vPosition.z, 1.f));
+}
+
+void CLevel_Tool::Apply_Transform(shared_ptr<CTorch> pTorch, const CTorch::TORCH_DESC& desc)
+{
+	/* 빌보드 이펙트는 오너(토치) 위치를 추종하므로 위치만 옮기면 된다. 색상은 즉시 반영. */
+	auto pTransform = pTorch->Get_Transform();
+	pTransform->Set_State(STATE::POSITION,
+		XMVectorSet(desc.vPosition.x, desc.vPosition.y, desc.vPosition.z, 1.f));
+
+	pTorch->Set_Color(desc.vColor);
 }
 
 void CLevel_Tool::Apply_Transform(shared_ptr<CWrecking_Ball> pWreckingBall, const CWrecking_Ball::WRECKINGBALL_DESC& desc)

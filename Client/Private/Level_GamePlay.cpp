@@ -5,6 +5,7 @@
 #include "Breakable_Wall.h"
 #include "Breakable_Balcony.h"
 #include "Bonfire.h"
+#include "Torch.h"
 #include "Wrecking_Ball.h"
 #include "Ladder.h"
 #include "Cell_Gate.h"
@@ -750,6 +751,30 @@ HRESULT CLevel_GamePlay::Ready_Layer_Object(const wstring_t& strLayerTag)
 	}
 
 	fclose(fp10);
+
+	FILE* fp11 = nullptr;
+	fopen_s(&fp11, "../Bin/Data/Torch_Placements.dat", "rb");
+	if (!fp11)
+		return S_OK;
+
+	uint32_t iTorchCount = 0;
+	fread(&iTorchCount, sizeof(uint32_t), 1, fp11);
+
+	for (uint32_t i = 0; i < iTorchCount; ++i)
+	{
+		CTorch::TORCH_DESC desc{};
+		fread(&desc, sizeof(CTorch::TORCH_DESC), 1, fp11);
+
+		shared_ptr<CGameObject> pObj;
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Torch"),
+			ETOUI(LEVEL::GAMEPLAY), strLayerTag, &desc, &pObj)))
+		{
+			fclose(fp11);
+			return E_FAIL;
+		}
+	}
+
+	fclose(fp11);
 
 	return S_OK;
 }

@@ -5,6 +5,7 @@
 #include "Breakable_Wall.h"
 #include "Breakable_Balcony.h"
 #include "Bonfire.h"
+#include "Torch.h"
 #include "Wrecking_Ball.h"
 #include "Ladder.h"
 #include "Cell_Gate.h"
@@ -712,6 +713,11 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
         CBonfire::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
+    /* For. Prototype_GameObject_Torch */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Torch"),
+        CTorch::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
     /* For. Prototype_GameObject_Wrecking_Ball */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Wrecking_Ball"),
         CWrecking_Ball::Create(m_pDevice, m_pContext))))
@@ -1262,6 +1268,11 @@ HRESULT CLoader::Ready_For_Level_Tool()
     /* For. Porototype_GameObject_Bonfire */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Bonfire"),
         CBonfire::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_Torch */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Torch"),
+        CTorch::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     /* For. Prototype_GameObject_Wrecking_Ball */
