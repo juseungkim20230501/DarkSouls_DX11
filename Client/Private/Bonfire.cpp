@@ -2,6 +2,7 @@
 
 #include "GameInstance.h"
 #include "Player.h"
+#include "Torch.h"
 
 CBonfire::CBonfire(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CGameObject{ pDevice, pContext }
@@ -45,11 +46,21 @@ void CBonfire::Priority_Update(f32_t fTimeDelta)
 void CBonfire::Update(f32_t fTimeDelta)
 {
 	m_pColliderCom->Update(XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()));
+
+	/* Lazily spawn the flame once ignited (covers both Interact and future load-as-lit). */
+	if (m_isIgnited && !m_pFlame)
+		Ready_Flame();
+
+	if (m_pFlame)
+		m_pFlame->Update(fTimeDelta);
 }
 
 void CBonfire::Late_Update(f32_t fTimeDelta)
 {
 	CGameInstance::Get().Add_RenderObject(RENDERGROUP::NONBLEND, static_pointer_cast<CGameObject>(shared_from_this()));
+
+	if (m_pFlame)
+		m_pFlame->Late_Update(fTimeDelta);
 
 #ifdef _DEBUG
 	CGameInstance::Get().Add_DebugComponent(m_pColliderCom);
@@ -101,6 +112,24 @@ HRESULT CBonfire::Ready_Components()
 
 	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collider_AABB"),
 		TEXT("Com_Collider_AABB"), m_pColliderCom, &AABBDesc)))
+		return E_FAIL;
+
+	return S_OK;
+}
+
+HRESULT CBonfire::Ready_Flame()
+{
+	CTorch::TORCH_DESC Desc{};
+	Desc.fScale = 1.f;
+	Desc.vColor = float4_t(1.f, 1.f, 1.f, 1.f);
+
+	/* Place the flame a bit above the bonfire logs. */
+	vector_t vPos = m_pTransformCom->Get_State(STATE::POSITION) + XMVectorSet(0.f, 0.5f, 0.f, 0.f);
+	XMStoreFloat3(&Desc.vPosition, vPos);
+
+	m_pFlame = dynamic_pointer_cast<CTorch>(CGameInstance::Get().Clone_Prototype(
+		ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Torch"), &Desc));
+	if (!m_pFlame)
 		return E_FAIL;
 
 	return S_OK;
