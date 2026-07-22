@@ -65,11 +65,8 @@ void CWrecking_Ball::Priority_Update(f32_t fTimeDelta)
 
 void CWrecking_Ball::Update(f32_t fTimeDelta)
 {
-	if (CGameInstance::Get().Get_DIKeyState(DIK_7) & 0x80)
-	{
-		if (!m_isPlaying)
-			m_isPlaying = true;
-	}
+	if (!m_isPlaying && Is_PlayerNearby())
+		m_isPlaying = true;
 
 	if (m_isPlaying)
 	{
@@ -153,6 +150,23 @@ HRESULT CWrecking_Ball::Ready_Components()
 		return E_FAIL;
 
 	return S_OK;
+}
+
+bool_t CWrecking_Ball::Is_PlayerNearby() const
+{
+	constexpr f32_t fTriggerRange = 10.f;
+
+	vector_t vBallPos = m_pTransformCom->Get_State(STATE::POSITION);
+
+	for (const auto& pObj : CGameInstance::Get().Get_GameObjects_in_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Player")))
+	{
+		vector_t vDiff = pObj->Get_Transform()->Get_State(STATE::POSITION) - vBallPos;
+
+		if (XMVectorGetX(XMVector3Length(vDiff)) <= fTriggerRange)
+			return true;
+	}
+
+	return false;
 }
 
 HRESULT CWrecking_Ball::Bind_ShaderResources()

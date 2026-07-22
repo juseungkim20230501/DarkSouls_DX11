@@ -1,4 +1,4 @@
-#include "Ladder.h"
+﻿#include "Ladder.h"
 
 #include "GameInstance.h"
 #include "Player.h"
@@ -110,6 +110,15 @@ HRESULT CLadder::Bind_ShaderResources()
 void CLadder::Interact(CPlayer& player)
 {
 	player.Enter_Ladder(static_pointer_cast<CLadder>(shared_from_this()));
+}
+
+const wchar_t* CLadder::Get_InteractText(const CPlayer& player) const
+{
+	f32_t fPlayerY = XMVectorGetY(player.Get_Transform()->Get_State(STATE::POSITION));
+	f32_t fDistToTop = fabsf(fPlayerY - XMVectorGetY(Get_TopPosition()));
+	f32_t fDistToBottom = fabsf(fPlayerY - XMVectorGetY(Get_BottomPosition()));
+
+	return (fDistToBottom <= fDistToTop) ? TEXT("올라간다") : TEXT("내려간다");
 }
 
 unique_ptr<CLadder> CLadder::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)

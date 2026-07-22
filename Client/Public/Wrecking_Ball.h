@@ -54,6 +54,7 @@ private:
 private:
 	HRESULT Ready_Components();
 	HRESULT Bind_ShaderResources();
+	bool_t  Is_PlayerNearby() const;
 
 public:
 	static unique_ptr<CWrecking_Ball> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);

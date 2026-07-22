@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Client_Defines.h"
 #include "GameObject.h"
@@ -51,6 +51,7 @@ public:
 public:
 	virtual f32_t Get_InteractRange() const override { return 1.f; }
 	virtual void  Interact(CPlayer& player) override;
+	virtual const wchar_t* Get_InteractText(const CPlayer&) const override { return TEXT("연다"); }
 
 private:
 	enum class GATE_STATE { CLOSED_IDLE, OPENING };

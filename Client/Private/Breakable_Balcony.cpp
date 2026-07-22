@@ -3,6 +3,7 @@
 #include "GameInstance.h"
 #include "Collision.h"
 #include "Player.h"
+#include "Asylum_Demon.h"
 #include "Camera_Player.h"
 
 CBreakable_Balcony::CBreakable_Balcony(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
@@ -62,6 +63,12 @@ void CBreakable_Balcony::Update(f32_t fTimeDelta)
 		{
 			if (auto pCamera = dynamic_pointer_cast<CCamera_Player>(CameraObjects.front()))
 				pCamera->Set_ZoneOverride(1.8f, XMConvertToRadians(75.f));
+		}
+
+		for (const auto& pObj : CGameInstance::Get().Get_GameObjects_in_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Boss")))
+		{
+			if (auto pBoss = dynamic_pointer_cast<CAsylum_Demon>(pObj))
+				pBoss->Show_HPGauge();
 		}
 	}
 }
