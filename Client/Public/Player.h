@@ -16,7 +16,11 @@ class CBonfire;
 class CInventory;
 class CWeapon;
 class CHUD_Slot_Icon;
+class CHUD_Interact;
+class CHUD_Gain;
+class CHUD_LockOn_Reticle;
 class CMenu;
+class CEquip_Window;
 class ILockOnTarget;
 
 class CPlayer final : public CContainerObject
@@ -157,6 +161,7 @@ private:
 	shared_ptr<CCollision> m_pCollisionCom = { nullptr };
 	shared_ptr<CCollider> m_pColliderCom = { nullptr };
 	shared_ptr<CCollider> m_pFallAttackColliderCom = { nullptr };
+	shared_ptr<CCollider> m_pGuardColliderCom = { nullptr };
 
 	f32_t m_fFallSpeed = {};
 	f32_t m_fFallStartHeight = {};
@@ -170,9 +175,12 @@ private:
 	float4_t m_vLockOnPoint = {};
 	bool_t m_isAligningToCamera = { false };
 
+	shared_ptr<CHUD_LockOn_Reticle> m_pLockOnReticle = { nullptr };
+
 	shared_ptr<CInventory> m_pInventory = { nullptr };
 	ITEM_ID m_eEquippedWeaponID = { ITEM_ID::STRAIGHT_SWORD_HILT };
 	bool_t m_bShieldEquipped = { false };
+	bool_t m_bEstusUnlocked = { false };
 
 	shared_ptr<CHUD_Slot_Icon> m_pWeaponSlotIcon = { nullptr };
 	shared_ptr<CHUD_Slot_Icon> m_pShieldSlotIcon = { nullptr };
@@ -180,6 +188,9 @@ private:
 	shared_ptr<CHUD_Slot_Icon> m_pEquipWindowWeaponIcon = { nullptr };
 	shared_ptr<CHUD_Slot_Icon> m_pEquipWindowShieldIcon = { nullptr };
 	shared_ptr<CMenu> m_pMenuObject = { nullptr };
+	shared_ptr<CHUD_Interact> m_pInteractHUD = { nullptr };
+	shared_ptr<CHUD_Gain> m_pGainHUD = { nullptr };
+	shared_ptr<CEquip_Window> m_pEquipWindowObject = { nullptr };
 
 #ifdef _DEBUG
 	vector_t m_vSavePos = {};
@@ -190,6 +201,7 @@ private:
 	void Update_State(f32_t fTimeDelta);
 	void Update_LockOn(f32_t fTimeDelta);
 	void Try_LockOn();
+	void Set_LockOnTarget(shared_ptr<ILockOnTarget> pTarget);
 	void Face_LockOnTarget(f32_t fTimeDelta);
 	f32_t Steer_Facing(fvector_t vTargetLook, f32_t fTimeDelta);
 	void Update_LadderTransitions(bool_t isStillPlaying);
@@ -198,6 +210,8 @@ private:
 	void Update_Walk(f32_t fTimeDelta);
 	void Update_Ladder(f32_t fTimeDelta);
 	void Update_Menu();
+	bool_t Is_Guarding() const;
+	void Refresh_PotionSlot();
 
 private:
 	HRESULT Ready_PartObjects();
@@ -205,6 +219,7 @@ private:
 
 public:
 	const float4_t* Get_LockOnPointPtr() const { return &m_vLockOnPoint; }
+	void Set_LockOnReticle(shared_ptr<CHUD_LockOn_Reticle> pLockOnReticle) { m_pLockOnReticle = pLockOnReticle; }
 	CInventory* Get_Inventory() const { return m_pInventory.get(); }
 	void Equip_Weapon(ITEM_ID eWeaponID);
 	void Equip_Shield();
@@ -214,8 +229,15 @@ public:
 	void Set_EquipIcons(shared_ptr<CHUD_Slot_Icon> pWeaponIcon, shared_ptr<CHUD_Slot_Icon> pShieldIcon, shared_ptr<CHUD_Slot_Icon> pPotionIcon);
 	void Set_EquipWindowIcons(shared_ptr<CHUD_Slot_Icon> pWeaponIcon, shared_ptr<CHUD_Slot_Icon> pShieldIcon);
 	void Set_MenuObject(shared_ptr<CMenu> pMenuObject) { m_pMenuObject = pMenuObject; }
+	void Set_InteractHUD(shared_ptr<CHUD_Interact> pInteractHUD) { m_pInteractHUD = pInteractHUD; }
+	void Set_GainHUD(shared_ptr<CHUD_Gain> pGainHUD) { m_pGainHUD = pGainHUD; }
+	void Show_ItemGain(ITEM_ID eItemID, int32_t iCount);
+	void Set_EquipWindowObject(shared_ptr<CEquip_Window> pEquipWindowObject) { m_pEquipWindowObject = pEquipWindowObject; }
+	void Open_WeaponSelection();
+	void Open_ShieldSelection();
 	void Set_CollisionCom(shared_ptr<CCollision> pCollision) { m_pCollisionCom = pCollision; }
 	void Take_Damage(f32_t fDamage, CGameObject* pAttacker, float3_t vHitPos);
+	void Spawn_GuardSpark(const float3_t& vHitPos);
 	bool_t Is_FallAttacking() const { return ETOUI(PLAYER_STATE::FALL_ATTACK) == m_iState || ETOUI(PLAYER_STATE::FALL_ATTACK_READY) == m_iState; }
 	
 	void Enter_Ladder(shared_ptr<CLadder> pLadder);

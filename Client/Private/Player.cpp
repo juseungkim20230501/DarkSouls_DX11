@@ -11,10 +11,17 @@
 #include "Bonfire.h"
 #include "Inventory.h"
 #include "HUD_Slot_Icon.h"
+#include "HUD_Interact.h"
+#include "HUD_Gain.h"
+#include "HUD_LockOn_Reticle.h"
+#include "Equip_Window.h"
 #include "Menu.h"
 #include "Interactable.h"
 #include "LockOn_Target.h"
+#include "Item.h"
 #include "Asylum_Demon.h"
+#include "Arrow.h"
+#include "Effect_Particle.h"
 #include "Hollow.h"
 
 namespace
@@ -38,6 +45,7 @@ namespace
 		{ CPlayer::PLAYER_STATE::ATTACK_2,        { false, false, 0.22f, CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::GRAB,            { false, false, 1.f,   CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::SHIELD_UP,       { false, true,  0.5f,  CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::SHIELD_HIT_STAGGER, { false, false, 0.5f, CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::PARRY,           { false, false, 0.5f,  CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::BACKSTEP,        { false, false, 0.5f,  CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::RUN_STOP,        { false, false, 0.5f,  CPlayer::PLAYER_STATE::IDLE } },
@@ -132,7 +140,8 @@ namespace
 			if (!pTarget)
 				continue;
 
-			f32_t fDist = pSelfTransformCom->Compute_DistanceToTarget(pObj->Get_Transform());
+			vector_t vDiff = pObj->Get_Transform()->Get_State(STATE::POSITION) - pSelfTransformCom->Get_State(STATE::POSITION);
+			f32_t fDist = XMVectorGetX(XMVector3Length(vDiff));
 
 			if (fDist > pTarget->Get_InteractRange())
 				continue;
@@ -183,6 +192,103 @@ namespace
 
 		return pNearest;
 	}
+
+	constexpr f32_t fParryRange        = 2.2f;
+	constexpr f32_t fParryWindowStart  = 0.05f;
+	constexpr f32_t fParryWindowEnd    = 0.5f;
+	constexpr f32_t fParryFrontDotThreshold = 0.3f;
+
+	constexpr f32_t fFrontstabRange        = 1.8f;
+	constexpr f32_t fFrontstabDotThreshold = -0.5f;
+
+	shared_ptr<CHollow> Find_ParryTarget(const shared_ptr<CTransform>& pSelfTransformCom)
+	{
+		vector_t vPlayerLook = XMVector3Normalize(XMVectorSetY(pSelfTransformCom->Get_State(STATE::LOOK), 0.f));
+
+		shared_ptr<CHollow> pNearest = nullptr;
+		f32_t fNearestDist = {};
+
+		for (const auto& pObj : CGameInstance::Get().Get_GameObjects_in_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Monster")))
+		{
+			auto pHollow = dynamic_pointer_cast<CHollow>(pObj);
+
+			if (!pHollow || !pHollow->Can_Be_Parried())
+				continue;
+
+			f32_t fDist = pSelfTransformCom->Compute_DistanceToTarget(pHollow->Get_Transform());
+
+			if (fDist > fParryRange)
+				continue;
+
+			vector_t vToHollow = XMVector3Normalize(XMVectorSetY(
+				pHollow->Get_Transform()->Get_State(STATE::POSITION) - pSelfTransformCom->Get_State(STATE::POSITION), 0.f));
+
+			if (XMVectorGetX(XMVector3Dot(vPlayerLook, vToHollow)) < fParryFrontDotThreshold)
+				continue;
+
+			if (!pNearest || fDist < fNearestDist)
+			{
+				pNearest = pHollow;
+				fNearestDist = fDist;
+			}
+		}
+
+		return pNearest;
+	}
+
+	shared_ptr<CHollow> Find_FrontstabTarget(const shared_ptr<CTransform>& pSelfTransformCom)
+	{
+		vector_t vPlayerLook = XMVector3Normalize(XMVectorSetY(pSelfTransformCom->Get_State(STATE::LOOK), 0.f));
+
+		shared_ptr<CHollow> pNearest = nullptr;
+		f32_t fNearestDist = {};
+
+		for (const auto& pObj : CGameInstance::Get().Get_GameObjects_in_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Monster")))
+		{
+			auto pHollow = dynamic_pointer_cast<CHollow>(pObj);
+
+			if (!pHollow || pHollow->Is_LockOnDead() || !pHollow->Is_Riposte_Ready())
+				continue;
+
+			f32_t fDist = pSelfTransformCom->Compute_DistanceToTarget(pHollow->Get_Transform());
+
+			if (fDist > fFrontstabRange)
+				continue;
+
+			vector_t vHollowLook = XMVector3Normalize(XMVectorSetY(pHollow->Get_Transform()->Get_State(STATE::LOOK), 0.f));
+
+			/* 서로 마주보고 있어야 앞잡 성립 */
+			if (XMVectorGetX(XMVector3Dot(vPlayerLook, vHollowLook)) > fFrontstabDotThreshold)
+				continue;
+
+			if (!pNearest || fDist < fNearestDist)
+			{
+				pNearest = pHollow;
+				fNearestDist = fDist;
+			}
+		}
+
+		return pNearest;
+	}
+
+	shared_ptr<CHollow> Find_RecentlyDamagedHollow()
+	{
+		shared_ptr<CHollow> pBest = nullptr;
+		f32_t fBestTimer = 0.f;
+
+		for (const auto& pObj : CGameInstance::Get().Get_GameObjects_in_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Monster")))
+		{
+			auto pHollow = dynamic_pointer_cast<CHollow>(pObj);
+
+			if (!pHollow || pHollow->Get_GaugeShowTimer() <= fBestTimer)
+				continue;
+
+			pBest = pHollow;
+			fBestTimer = pHollow->Get_GaugeShowTimer();
+		}
+
+		return pBest;
+	}
 }
 
 CPlayer::CPlayer(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
@@ -215,12 +321,13 @@ HRESULT CPlayer::Initialize(void* pArg)
 		return E_FAIL;
 
 	m_pInventory = CInventory::Create();
+	m_pInventory->Add_Item(m_eEquippedWeaponID);
 
 	/* Player Starting POS */
-	m_pTransformCom->Set_State(STATE::POSITION, XMVectorSet(15.8f, -15.2f, 47.f, 1.f));
-	m_pTransformCom->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), 270.f);
+	//m_pTransformCom->Set_State(STATE::POSITION, XMVectorSet(15.8f, -15.2f, 47.f, 1.f));
+	//m_pTransformCom->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), 270.f);
 
-	m_iState = ETOUI(PLAYER_STATE::BONFIRE_SIT);
+	//m_iState = ETOUI(PLAYER_STATE::BONFIRE_SIT);
 
 	return S_OK;
 }
@@ -309,6 +416,20 @@ void CPlayer::Update(f32_t fTimeDelta)
 		}
 	}
 
+	if (ETOUI(PLAYER_STATE::PARRY) == m_iState)
+	{
+		auto pArmModel = static_pointer_cast<CModel>(CGameInstance::Get().Get_Component(
+			ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Player"), TEXT("Part_Arm"), TEXT("Com_Model"), 0));
+
+		f32_t fProgress = pArmModel->Get_CurrentAnimProgress();
+
+		if (fProgress >= fParryWindowStart && fProgress <= fParryWindowEnd)
+		{
+			if (auto pParryTarget = Find_ParryTarget(m_pTransformCom))
+				pParryTarget->Trigger_Parry();
+		}
+	}
+
 	if (m_isCursorLocked)
 	{
 		if (Is_Falling_State(static_cast<PLAYER_STATE>(m_iState)))
@@ -321,13 +442,64 @@ void CPlayer::Update(f32_t fTimeDelta)
 
 	m_pColliderCom->Update(XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()));
 	m_pFallAttackColliderCom->Update(XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()));
+	m_pGuardColliderCom->Update(XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr()));
+
+	if (Is_Guarding())
+	{
+		CGameInstance::Get().Add_HurtBox(m_pGuardColliderCom, this, ETOI(TEAM::PLAYER),
+			[this](f32_t fDamage, CGameObject* pAttacker, float3_t vHitPos)
+			{
+				if (auto pHollow = dynamic_cast<CHollow*>(pAttacker))
+				{
+					pHollow->Trigger_GuardRecoil();
+					m_iState = ETOUI(PLAYER_STATE::SHIELD_HIT_STAGGER);
+					Spawn_GuardSpark(vHitPos);
+				}
+				else
+					Take_Damage(fDamage, pAttacker, vHitPos);
+			});
+	}
 
 	CGameInstance::Get().Add_HurtBox(m_pColliderCom, this, ETOI(TEAM::PLAYER),
 		[this](f32_t fDamage, CGameObject* pAttacker, float3_t vHitPos) { Take_Damage(fDamage, pAttacker, vHitPos); });
 }
 
+bool_t CPlayer::Is_Guarding() const
+{
+	bool_t isRBDown = 0 != (CGameInstance::Get().Get_DIMouseState(DIM::RB) & 0x80);
+
+	return m_bShieldEquipped && isRBDown &&
+		(ETOUI(PLAYER_STATE::SHIELD_UP) == m_iState || ETOUI(PLAYER_STATE::SHIELD_HIT_STAGGER) == m_iState ||
+			Is_Locomotion_State(static_cast<PLAYER_STATE>(m_iState)));
+}
+
 void CPlayer::Take_Damage(f32_t fDamage, CGameObject* pAttacker, float3_t vHitPos)
 {
+	if (auto pHollow = dynamic_cast<CHollow*>(pAttacker))
+	{
+		vector_t vToHit = XMVectorSetY(XMVectorSubtract(XMLoadFloat3(&vHitPos), m_pTransformCom->Get_State(STATE::POSITION)), 0.f);
+
+		if (Is_Guarding() && XMVectorGetX(XMVector3Dot(vToHit, m_pTransformCom->Get_State(STATE::LOOK))) > 0.f)
+		{
+			pHollow->Trigger_GuardRecoil();
+			m_iState = ETOUI(PLAYER_STATE::SHIELD_HIT_STAGGER);
+			Spawn_GuardSpark(vHitPos);
+			return;
+		}
+	}
+	else if (dynamic_cast<CArrow*>(pAttacker))
+	{
+		vector_t vToHit = XMVectorSetY(XMVectorSubtract(XMLoadFloat3(&vHitPos), m_pTransformCom->Get_State(STATE::POSITION)), 0.f);
+
+		/* 화살은 튕겨낼 대상이 없으니 상태·스파크만. 화살 소멸은 화살 쪽 HitBox 콜백이 처리. */
+		if (Is_Guarding() && XMVectorGetX(XMVector3Dot(vToHit, m_pTransformCom->Get_State(STATE::LOOK))) > 0.f)
+		{
+			m_iState = ETOUI(PLAYER_STATE::SHIELD_HIT_STAGGER);
+			Spawn_GuardSpark(vHitPos);
+			return;
+		}
+	}
+
 	m_fHP = max(0.f, m_fHP - fDamage);
 
 	if (dynamic_cast<CAsylum_Demon*>(pAttacker))
@@ -350,6 +522,46 @@ void CPlayer::Take_Damage(f32_t fDamage, CGameObject* pAttacker, float3_t vHitPo
 #endif
 }
 
+void CPlayer::Spawn_GuardSpark(const float3_t& vHitPos)
+{
+	CEffect_Particle::PARTICLE_DESC Desc{};
+	Desc.iPrototypeLevelIndex = ETOUI(LEVEL::GAMEPLAY);
+
+	CEffect_Particle::PARTICLE_LAYER_DESC Layer{};
+	Layer.strTextureTag = TEXT("Prototype_Component_Texture_Spark");
+	Layer.iNumInstances = 1;
+	Layer.iPassIndex    = 0;						
+	Layer.isLoop        = false;					
+	Layer.vSize         = float2_t(0.4f, 0.4f);
+	Layer.vLifeTime     = float2_t(0.25f, 0.25f);	
+	Layer.iNumCols      = 5;
+	Layer.iNumRows      = 1;
+	Desc.Layers.push_back(Layer);
+
+	CEffect_Particle::PARTICLE_LAYER_DESC Debris{};
+	Debris.strTextureTag = TEXT("Prototype_Component_Texture_Spark_2");
+	Debris.iNumInstances = 25;
+	Debris.iPassIndex    = 0;						
+	Debris.isLoop        = false;					
+	Debris.vSize         = float2_t(0.01f, 0.02f);
+	Debris.vLifeTime     = float2_t(0.4f, 0.7f);
+
+	vector_t vBurstDir = XMVector3Normalize(m_pTransformCom->Get_State(STATE::LOOK)) + XMVectorSet(0.f, 0.4f, 0.f, 0.f);
+	XMStoreFloat3(&Debris.vDirection, vBurstDir);
+	Debris.fSpreadAngle  = 70.f;
+	Debris.vSpeed        = float2_t(1.5f, 3.f);
+	Debris.vAccel        = float3_t(0.f, -4.f, 0.f);
+	Debris.fFadeOutRatio = 0.4f;
+	Desc.Layers.push_back(Debris);
+
+	shared_ptr<CGameObject> pEffect;
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Effect_Particle"),
+		ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Effect"), &Desc, &pEffect)))
+		return;
+
+	pEffect->Get_Transform()->Set_State(STATE::POSITION, XMVectorSetW(XMLoadFloat3(&vHitPos), 1.f));
+}
+
 void CPlayer::Update_LockOn(f32_t fTimeDelta)
 {
 	constexpr f32_t fLockOnBreakRange = 25.f;
@@ -361,7 +573,7 @@ void CPlayer::Update_LockOn(f32_t fTimeDelta)
 	if (isWheelPressed)
 	{
 		if (m_pLockOnTarget)
-			m_pLockOnTarget.reset();
+			Set_LockOnTarget(nullptr);
 		else
 			Try_LockOn();
 	}
@@ -373,13 +585,29 @@ void CPlayer::Update_LockOn(f32_t fTimeDelta)
 
 		if (m_pLockOnTarget->Is_LockOnDead() ||
 			XMVectorGetX(XMVector3Length(vToPoint)) > fLockOnBreakRange)
-			m_pLockOnTarget.reset();
+			Set_LockOnTarget(nullptr);
 		else
 			m_vLockOnPoint = float4_t(vPoint.x, vPoint.y, vPoint.z, 1.f);
 	}
 
 	if (!m_pLockOnTarget)
 		m_vLockOnPoint.w = 0.f;
+
+	if (m_pLockOnReticle)
+	{
+		float2_t vScreenPos{};
+		float3_t vLockOnPos{ m_vLockOnPoint.x, m_vLockOnPoint.y, m_vLockOnPoint.z };
+
+		if (m_vLockOnPoint.w > 0.f && CGameInstance::Get().World_To_Screen(vLockOnPos, vScreenPos))
+		{
+			m_pLockOnReticle->Set_Anchor(vScreenPos.x, vScreenPos.y);
+			m_pLockOnReticle->Set_Visible(true);
+		}
+		else
+		{
+			m_pLockOnReticle->Set_Visible(false);
+		}
+	}
 
 	if (m_isAligningToCamera)
 	{
@@ -452,8 +680,27 @@ void CPlayer::Try_LockOn()
 		}
 	}
 
-	m_pLockOnTarget = pBest;
+	Set_LockOnTarget(pBest);
 	m_isAligningToCamera = (nullptr == pBest);
+}
+
+void CPlayer::Set_LockOnTarget(shared_ptr<ILockOnTarget> pTarget)
+{
+	if (m_pLockOnTarget)
+	{
+		auto pOldHollow = dynamic_pointer_cast<CHollow>(m_pLockOnTarget);
+		if (pOldHollow)
+			pOldHollow->Set_LockedOn(false);
+	}
+
+	m_pLockOnTarget = pTarget;
+
+	if (m_pLockOnTarget)
+	{
+		auto pNewHollow = dynamic_pointer_cast<CHollow>(m_pLockOnTarget);
+		if (pNewHollow)
+			pNewHollow->Set_LockedOn(true);
+	}
 }
 
 void CPlayer::Face_LockOnTarget(f32_t fTimeDelta)
@@ -507,8 +754,8 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 	bool_t	isEPressed = isEDown && false == m_isPrevEDown;
 	m_isPrevEDown = isEDown;
 
-	constexpr f32_t	fSpaceTapThreshold = 0.2f; /* 이보다 짧게 누르면 탭(구르기), 길게 누르고 있으면 홀드(달리기) */
-	constexpr f32_t	fRunRollGraceDuration = 0.25f; /* 달리다 롤을 넣으려고 스페이스를 뗐다 다시 누르는 그 텀 동안 "방금 달리고 있었음"을 기억해두는 시간 */
+	constexpr f32_t	fSpaceTapThreshold = 0.2f;
+	constexpr f32_t	fRunRollGraceDuration = 0.25f;
 	bool_t	isSpaceDown = 0 != (CGameInstance::Get().Get_DIKeyState(DIK_SPACE) & 0x80);
 	bool_t	isSpaceReleased = false == isSpaceDown && m_isPrevSpaceDown;
 	bool_t	isSpaceTap = isSpaceReleased && m_fSpaceHeldTime < fSpaceTapThreshold;
@@ -522,8 +769,8 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 	f32_t	fAnimProgress = pLeg->Get_Animation_Progress();
 	f32_t	fCancelThreshold = Get_CancelThreshold(static_cast<PLAYER_STATE>(m_iState));
 
-	bool_t	isCancelLocked = isMustFinish && fAnimProgress < fCancelThreshold;	/* 새 입력을 막을지(캔슬 윈도우 전) */
-	bool_t	isStillPlaying = isMustFinish && fAnimProgress < 1.f;				/* 입력이 없을 때 자동 전환을 막을지(완전히 끝나기 전) */
+	bool_t	isCancelLocked = isMustFinish && fAnimProgress < fCancelThreshold;
+	bool_t	isStillPlaying = isMustFinish && fAnimProgress < 1.f;
 
 	vector_t vInputDir = XMVectorZero();
 
@@ -548,6 +795,15 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 
 	bool_t bHasMovInput = XMVectorGetX(XMVector3LengthSq(vInputDir)) > 0.001f;
 
+	if (m_pInteractHUD)
+	{
+		auto pNearbyInteractable = (ETOUI(PLAYER_STATE::IDLE) == m_iState)
+			? Find_Nearby<IInteractable>(m_pTransformCom) : nullptr;
+
+		const wchar_t* pInteractText = pNearbyInteractable ? pNearbyInteractable->Get_InteractText(*this) : nullptr;
+		m_pInteractHUD->Set_Text(pInteractText ? pInteractText : TEXT(""));
+	}
+
 	if (Is_Ladder_State(static_cast<PLAYER_STATE>(m_iState)))
 	{
 		Update_LadderTransitions(isStillPlaying);
@@ -571,6 +827,13 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 		? Find_Nearby<IInteractable>(m_pTransformCom) : nullptr)
 	{
 		pInteractable->Interact(*this);
+	}
+	else if (auto pFrontstabTarget = (isLBPressed && false == isCancelLocked)
+		? Find_FrontstabTarget(m_pTransformCom) : nullptr)
+	{
+		m_iState = ETOUI(PLAYER_STATE::GRAB);
+		m_bAttackHasHit = false;
+		pFrontstabTarget->Trigger_Frontstab();
 	}
 	else if (auto pBackstabTarget = (isLBPressed && false == isCancelLocked)
 		? Find_BackstabTarget(m_pTransformCom) : nullptr)
@@ -620,9 +883,11 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 	{
 		m_iState = ETOUI(PLAYER_STATE::SHIELD_UP);
 	}
-	else if (isRPressed && ETOUI(PLAYER_STATE::IDLE) == m_iState)
+	else if (isRPressed && ETOUI(PLAYER_STATE::IDLE) == m_iState && m_pInventory->Get_Count(ITEM_ID::ESTUS_FLASK) > 0)
 	{
 		m_iState = ETOUI(PLAYER_STATE::POTION_HOLD);
+		m_pInventory->Remove_Item(ITEM_ID::ESTUS_FLASK);
+		Refresh_PotionSlot();
 	}
 	else if (bHasMovInput)
 	{
@@ -825,8 +1090,22 @@ void CPlayer::Enter_ItemPickup()
 {
 	m_iState = ETOUI(PLAYER_STATE::ITEM_PICKUP);
 
-	if (m_pPotionSlotIcon)
-		m_pPotionSlotIcon->Set_Item(Get_EquippedPotionID());
+	Refresh_PotionSlot();
+}
+
+void CPlayer::Refresh_PotionSlot()
+{
+	if (!m_pPotionSlotIcon)
+		return;
+
+	ITEM_ID ePotionID = Get_EquippedPotionID();
+	m_pPotionSlotIcon->Set_Item(ePotionID);
+
+	if (ITEM_ID::ESTUS_FLASK == ePotionID)
+		m_bEstusUnlocked = true;
+
+	if (ITEM_ID::END != ePotionID)
+		m_pPotionSlotIcon->Set_Label(CItem::Get_ItemName(ePotionID), m_pInventory->Get_Count(ePotionID));
 }
 
 void CPlayer::Equip_Weapon(ITEM_ID eWeaponID)
@@ -876,8 +1155,7 @@ void CPlayer::Set_EquipIcons(shared_ptr<CHUD_Slot_Icon> pWeaponIcon, shared_ptr<
 	if (m_pShieldSlotIcon)
 		m_pShieldSlotIcon->Set_Item(Get_EquippedShieldID());
 
-	if (m_pPotionSlotIcon)
-		m_pPotionSlotIcon->Set_Item(Get_EquippedPotionID());
+	Refresh_PotionSlot();
 }
 
 void CPlayer::Set_EquipWindowIcons(shared_ptr<CHUD_Slot_Icon> pWeaponIcon, shared_ptr<CHUD_Slot_Icon> pShieldIcon)
@@ -892,6 +1170,41 @@ void CPlayer::Set_EquipWindowIcons(shared_ptr<CHUD_Slot_Icon> pWeaponIcon, share
 		m_pEquipWindowShieldIcon->Set_Item(Get_EquippedShieldID());
 }
 
+void CPlayer::Show_ItemGain(ITEM_ID eItemID, int32_t iCount)
+{
+	if (m_pGainHUD)
+		m_pGainHUD->Show(eItemID, iCount);
+
+	Refresh_PotionSlot();
+}
+
+void CPlayer::Open_WeaponSelection()
+{
+	if (!m_pEquipWindowObject)
+		return;
+
+	constexpr ITEM_ID eWeaponItems[] = { ITEM_ID::STRAIGHT_SWORD_HILT, ITEM_ID::DRAKE_SWORD };
+
+	vector<ITEM_ID> Owned;
+	for (ITEM_ID eItemID : eWeaponItems)
+		if (m_pInventory->Has_Item(eItemID))
+			Owned.push_back(eItemID);
+
+	m_pEquipWindowObject->Show_Selection(Owned, [this](ITEM_ID eItemID) { Equip_Weapon(eItemID); });
+}
+
+void CPlayer::Open_ShieldSelection()
+{
+	if (!m_pEquipWindowObject)
+		return;
+
+	vector<ITEM_ID> Owned;
+	if (m_pInventory->Has_Item(ITEM_ID::SPIDER_SHIELD))
+		Owned.push_back(ITEM_ID::SPIDER_SHIELD);
+
+	m_pEquipWindowObject->Show_Selection(Owned, [this](ITEM_ID) { Equip_Shield(); });
+}
+
 void CPlayer::Enter_Bonfire(shared_ptr<CBonfire> pBonfire)
 {
 	m_pCurrentBonfire = pBonfire;
@@ -899,6 +1212,16 @@ void CPlayer::Enter_Bonfire(shared_ptr<CBonfire> pBonfire)
 	if (pBonfire->Is_Ignited())
 	{
 		m_iState = ETOUI(PLAYER_STATE::BONFIRE_SIT);
+
+		/* 휴식 시 에스트병 충전 (획득한 적 있을 때만) */
+		constexpr int32_t iMaxEstusCount = 5;
+		int32_t iCurrentCount = m_pInventory->Get_Count(ITEM_ID::ESTUS_FLASK);
+
+		if (m_bEstusUnlocked && iCurrentCount < iMaxEstusCount)
+		{
+			m_pInventory->Add_Item(ITEM_ID::ESTUS_FLASK, iMaxEstusCount - iCurrentCount);
+			Refresh_PotionSlot();
+		}
 	}
 	else
 	{
@@ -1197,6 +1520,10 @@ void CPlayer::Late_Update(f32_t fTimeDelta)
 {
 	__super::Late_Update(fTimeDelta);
 
+	LIGHT_DESC* pLightDesc = CGameInstance::Get().Get_LightDesc(1);
+	if (nullptr != pLightDesc)
+		pLightDesc->vPosition = *CGameInstance::Get().Get_CamPosition();
+
 	CGameInstance::Get().Add_RenderObject(RENDERGROUP::NONBLEND, static_pointer_cast<CGameObject>(shared_from_this()));
 
 #ifdef _DEBUG
@@ -1215,6 +1542,9 @@ void CPlayer::Late_Update(f32_t fTimeDelta)
 
 	if (ETOUI(PLAYER_STATE::FALL_ATTACK) == m_iState || ETOUI(PLAYER_STATE::FALL_ATTACK_READY) == m_iState)
 		CGameInstance::Get().Add_DebugComponent(m_pFallAttackColliderCom);
+
+	if (Is_Guarding())
+		CGameInstance::Get().Add_DebugComponent(m_pGuardColliderCom);
 #endif // _DEBUG
 }
 
@@ -1400,6 +1730,15 @@ HRESULT CPlayer::Ready_Components()
 
 	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collider_Sphere"),
 		TEXT("Com_FallAttack_Collider_Sphere"), m_pFallAttackColliderCom, &SphereDesc)))
+		return E_FAIL;
+
+	/* For. Com_Guard_Collider_Sphere — 가드 중 몸통보다 앞(방패 위치)에서 공격을 받아내는 허트박스 */
+	CBounding_Sphere::BOUNDING_SPHERE_DESC GuardSphereDesc{};
+	GuardSphereDesc.vCenter = float3_t(0.f, 1.1f, 0.45f);
+	GuardSphereDesc.fRadius = 0.45f;
+
+	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collider_Sphere"),
+		TEXT("Com_Guard_Collider_Sphere"), m_pGuardColliderCom, &GuardSphereDesc)))
 		return E_FAIL;
 
 	return S_OK;
