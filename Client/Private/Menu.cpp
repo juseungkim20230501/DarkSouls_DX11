@@ -180,8 +180,6 @@ void CMenu::Set_EquipWindowFrame(shared_ptr<CEquip_Window> pEquipWindowFrame)
 {
 	m_pEquipWindowFrame = pEquipWindowFrame;
 
-	/* Sync immediately: the frame defaults to visible when created, and may be wired up
-	   after CMenu::Set_Visible(false) already ran, so it would otherwise stay stuck open. */
 	if (m_pEquipWindowFrame)
 		m_pEquipWindowFrame->Set_Visible(m_bEquipWindowOpen);
 }

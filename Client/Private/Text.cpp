@@ -107,6 +107,7 @@ HRESULT CText::Initialize(void* pArg)
 
 	m_fScale = pDesc->fScale;
 	m_bFadeIn = pDesc->bFadeIn;
+	m_bCentered = pDesc->bCentered;
 
 	if (FAILED(__super::Initialize(pDesc)))
 		return E_FAIL;
@@ -144,6 +145,9 @@ HRESULT CText::Render()
 {
 	f32_t fCursorX = m_fX;
 
+	if (m_bCentered)
+		fCursorX -= Compute_TextWidth() * 0.5f;
+
 	for (wchar_t ch : m_strText)
 	{
 		const FONT_GLYPH* pGlyph = Find_FontGlyph(static_cast<uint32_t>(ch));
@@ -179,6 +183,20 @@ HRESULT CText::Render()
 	}
 
 	return S_OK;
+}
+
+f32_t CText::Compute_TextWidth() const
+{
+	f32_t fWidth = 0.f;
+
+	for (wchar_t ch : m_strText)
+	{
+		const FONT_GLYPH* pGlyph = Find_FontGlyph(static_cast<uint32_t>(ch));
+
+		fWidth += pGlyph ? pGlyph->iAdvance * m_fScale : g_iFontFullWidth * 0.5f * m_fScale;
+	}
+
+	return fWidth;
 }
 
 HRESULT CText::Ready_Components()

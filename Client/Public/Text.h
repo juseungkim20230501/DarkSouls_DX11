@@ -18,6 +18,7 @@ public:
 	{
 		f32_t fScale = { 1.f };
 		bool_t bFadeIn = { false };
+		bool_t bCentered = { false };
 	} TEXT_DESC;
 
 public:
@@ -46,6 +47,7 @@ public:
 private:
 	HRESULT Ready_Components();
 	HRESULT Bind_ShaderResources(shared_ptr<CTexture> pTextureCom, const float4x4_t& WorldMatrix, const float2_t& vUVOffset, const float2_t& vUVScale);
+	f32_t Compute_TextWidth() const;
 
 private:
 	shared_ptr<CShader> m_pShaderCom = { nullptr };
@@ -56,6 +58,7 @@ private:
 	wstring_t m_strText = {};
 	f32_t m_fScale = { 1.f };
 	bool_t m_bFadeIn = { false };
+	bool_t m_bCentered = { false };
 
 public:
 	static unique_ptr<CText> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);

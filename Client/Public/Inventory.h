@@ -24,6 +24,7 @@ public:
 	void Add_Item(ITEM_ID eItemID, int32_t iCount = 1);
 	void Remove_Item(ITEM_ID eItemID, int32_t iCount = 1);
 	bool_t Has_Item(ITEM_ID eItemID) const;
+	int32_t Get_Count(ITEM_ID eItemID) const;
 
 private:
 	vector<ITEM_SLOT> m_Items;

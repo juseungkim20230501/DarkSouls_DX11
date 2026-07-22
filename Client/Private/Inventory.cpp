@@ -49,6 +49,17 @@ bool_t CInventory::Has_Item(ITEM_ID eItemID) const
 	return false;
 }
 
+int32_t CInventory::Get_Count(ITEM_ID eItemID) const
+{
+	for (const auto& Slot : m_Items)
+	{
+		if (Slot.eItemID == eItemID)
+			return Slot.iCount;
+	}
+
+	return 0;
+}
+
 unique_ptr<CInventory> CInventory::Create()
 {
 	return unique_ptr<CInventory>(new CInventory);

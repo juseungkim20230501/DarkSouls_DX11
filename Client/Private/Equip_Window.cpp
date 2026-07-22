@@ -3,6 +3,7 @@
 #include "GameInstance.h"
 #include "Text.h"
 #include "HUD_Slot_Icon.h"
+#include "Item.h"
 
 namespace
 {
@@ -66,6 +67,14 @@ HRESULT CEquip_Window::Initialize(void* pArg)
 		m_fSlotIconY[i] = pDesc->fSlotIconY[i];
 		m_fSlotIconSizeX[i] = pDesc->fSlotIconSizeX[i];
 		m_fSlotIconSizeY[i] = pDesc->fSlotIconSizeY[i];
+	}
+
+	for (uint32_t i = 0; i < SELECTION_SLOT_COUNT; ++i)
+	{
+		m_fSelectionSlotX[i] = pDesc->fSelectionSlotX[i];
+		m_fSelectionSlotY[i] = pDesc->fSelectionSlotY[i];
+		m_fSelectionSlotSizeX[i] = pDesc->fSelectionSlotSizeX[i];
+		m_fSelectionSlotSizeY[i] = pDesc->fSelectionSlotSizeY[i];
 	}
 
 	if (FAILED(__super::Initialize(pDesc)))
@@ -177,6 +186,25 @@ HRESULT CEquip_Window::Render()
 			return E_FAIL;
 	}
 
+	for (uint32_t i = 0; i < SELECTION_SLOT_COUNT; ++i)
+	{
+		if (!m_bSelectionSlotVisible[i])
+			continue;
+
+		float4x4_t SelectionSlotWorldMatrix = Compute_WorldMatrix(m_fSelectionSlotX[i], m_fSelectionSlotY[i], m_fSelectionSlotSizeX[i], m_fSelectionSlotSizeY[i]);
+		if (FAILED(Bind_ShaderResources_Sub(m_pTextureCom_SlotIcon, SelectionSlotWorldMatrix, g_vSlotIconUVOffset, g_vSlotIconUVScale)))
+			return E_FAIL;
+
+		if (FAILED(m_pVIBufferCom->Bind_Resources()))
+			return E_FAIL;
+
+		if (FAILED(m_pShaderCom->Begin(2)))
+			return E_FAIL;
+
+		if (FAILED(m_pVIBufferCom->Render()))
+			return E_FAIL;
+	}
+
 	return S_OK;
 }
 
@@ -223,6 +251,17 @@ void CEquip_Window::Set_SlotIconRect(uint32_t iIndex, f32_t fX, f32_t fY, f32_t 
 	m_fSlotIconSizeY[iIndex] = fSizeY;
 }
 
+void CEquip_Window::Set_SelectionSlotRect(uint32_t iIndex, f32_t fX, f32_t fY, f32_t fSizeX, f32_t fSizeY)
+{
+	if (iIndex >= SELECTION_SLOT_COUNT)
+		return;
+
+	m_fSelectionSlotX[iIndex] = fX;
+	m_fSelectionSlotY[iIndex] = fY;
+	m_fSelectionSlotSizeX[iIndex] = fSizeX;
+	m_fSelectionSlotSizeY[iIndex] = fSizeY;
+}
+
 void CEquip_Window::Set_Visible(bool_t bVisible)
 {
 	m_bVisible = bVisible;
@@ -238,6 +277,9 @@ void CEquip_Window::Set_Visible(bool_t bVisible)
 		if (m_pSlotItemIcons[i])
 			m_pSlotItemIcons[i]->Set_Visible(m_bVisible);
 	}
+
+	if (!m_bVisible)
+		Hide_Selection();
 }
 
 void CEquip_Window::Set_TitleText(shared_ptr<CText> pTitleText)
@@ -265,6 +307,84 @@ void CEquip_Window::Set_SlotItemIcon(uint32_t iIndex, shared_ptr<CHUD_Slot_Icon>
 
 	if (m_pSlotItemIcons[iIndex])
 		m_pSlotItemIcons[iIndex]->Set_Visible(m_bVisible);
+}
+
+void CEquip_Window::Set_SelectionSlotIcon(uint32_t iIndex, shared_ptr<CHUD_Slot_Icon> pIcon)
+{
+	if (iIndex >= SELECTION_SLOT_COUNT)
+		return;
+
+	m_pSelectionIcons[iIndex] = pIcon;
+
+	if (m_pSelectionIcons[iIndex])
+		m_pSelectionIcons[iIndex]->Set_Visible(false);
+}
+
+void CEquip_Window::Set_SelectionSlotText(uint32_t iIndex, shared_ptr<CText> pText)
+{
+	if (iIndex >= SELECTION_SLOT_COUNT)
+		return;
+
+	m_pSelectionTexts[iIndex] = pText;
+
+	if (m_pSelectionTexts[iIndex])
+		m_pSelectionTexts[iIndex]->Set_Visible(false);
+}
+
+void CEquip_Window::Show_Selection(const vector<ITEM_ID>& items, function<void(ITEM_ID)> OnSelect)
+{
+	for (uint32_t i = 0; i < SELECTION_SLOT_COUNT; ++i)
+	{
+		if (i < items.size())
+		{
+			ITEM_ID eItemID = items[i];
+
+			if (m_pSelectionIcons[i])
+			{
+				m_pSelectionIcons[i]->Set_Item(eItemID);
+				m_pSelectionIcons[i]->Set_OnClick([this, eItemID, OnSelect]()
+				{
+					if (OnSelect)
+						OnSelect(eItemID);
+
+					Hide_Selection();
+				});
+				m_pSelectionIcons[i]->Set_Visible(true);
+			}
+
+			if (m_pSelectionTexts[i])
+			{
+				m_pSelectionTexts[i]->Set_Text(CItem::Get_ItemName(eItemID));
+				m_pSelectionTexts[i]->Set_Visible(true);
+			}
+
+			m_bSelectionSlotVisible[i] = true;
+		}
+		else
+		{
+			if (m_pSelectionIcons[i])
+				m_pSelectionIcons[i]->Set_Visible(false);
+
+			if (m_pSelectionTexts[i])
+				m_pSelectionTexts[i]->Set_Visible(false);
+
+			m_bSelectionSlotVisible[i] = false;
+		}
+	}
+}
+
+void CEquip_Window::Hide_Selection()
+{
+	for (uint32_t i = 0; i < SELECTION_SLOT_COUNT; ++i)
+	{
+		if (m_pSelectionIcons[i])
+			m_pSelectionIcons[i]->Set_Visible(false);
+
+		if (m_pSelectionTexts[i])
+			m_pSelectionTexts[i]->Set_Visible(false);
+
+		m_bSelectionSlotVisible[i] = false;
+	}
 }
 
 HRESULT CEquip_Window::Ready_Components()
