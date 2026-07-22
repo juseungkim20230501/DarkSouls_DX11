@@ -1,4 +1,4 @@
-#include "Elite_Knight.h"
+﻿#include "Elite_Knight.h"
 #include "GameInstance.h"
 
 #include "Body_Player.h"
@@ -7,6 +7,33 @@
 #include "Leg_Player.h"
 
 #include "Player.h"
+#include "Inventory.h"
+#include "Text.h"
+
+namespace
+{
+	typedef struct tagDialogueLine
+	{
+		const wchar_t* pText;
+		ITEM_ID        eGiveItem;
+		int32_t        iGiveCount;
+	} DIALOGUE_LINE;
+
+	const DIALOGUE_LINE g_EliteKnightDialogue[] = {
+		{ TEXT("너는... 망자가 아니구나"),                  ITEM_ID::END,              0 },
+		{ TEXT("다행이다..."),                              ITEM_ID::END,              0 },
+		{ TEXT("난 이제 틀렸어..."),                        ITEM_ID::END,              0 },
+		{ TEXT("곧 죽을 거야. 그러면 분별력을 잃겠지..."),  ITEM_ID::END,              0 },
+		{ TEXT("나 대신 불사의 사명을 완수해줘"),           ITEM_ID::END,              0 },
+		{ TEXT("이걸 가지고 가. 에스트 병이야"),            ITEM_ID::END,              0 },
+		{ nullptr,                                          ITEM_ID::ESTUS_FLASK,      5 },
+		{ TEXT("그리고 이것도"),                            ITEM_ID::END,              0 },
+		{ nullptr,                                          ITEM_ID::KEY_SECOND_FLOOR, 1 },
+		{ TEXT("이제 됐으니 잘가라"),                       ITEM_ID::END,              0 },
+	};
+
+	constexpr f32_t fDialogueBreakDistance = 0.5f;
+}
 
 CElite_Knight::CElite_Knight(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CContainerObject{ pDevice, pContext }
@@ -58,20 +85,71 @@ void CElite_Knight::Priority_Update(f32_t fTimeDelta)
 void CElite_Knight::Update(f32_t fTimeDelta)
 {
 	__super::Update(fTimeDelta);
+
+	if (m_pDialogueText)
+		m_pDialogueText->Update(fTimeDelta);
+
+	if (m_bTalking && m_pPlayerTransformCom &&
+		m_pTransformCom->Compute_DistanceToTarget(m_pPlayerTransformCom) > Get_InteractRange() + fDialogueBreakDistance)
+		Close_Dialogue();
 }
 
 void CElite_Knight::Late_Update(f32_t fTimeDelta)
 {
 	__super::Late_Update(fTimeDelta);
 
-#ifdef _DEBUG
-	CGameInstance::Get().Add_DebugComponent(m_pColliderCom);
-#endif // _DEBUG
+	if (m_pDialogueText)
+		m_pDialogueText->Late_Update(fTimeDelta);
 }
 
 HRESULT CElite_Knight::Render()
 {
 	return S_OK;
+}
+
+void CElite_Knight::Interact(CPlayer& player)
+{
+	if (!m_bTalking)
+	{
+		m_bTalking = true;
+		m_iDialogueIndex = m_bDialogueDone ? static_cast<int32_t>(_countof(g_EliteKnightDialogue)) - 1 : 0;
+		m_pPlayerTransformCom = player.Get_Transform();
+		Show_DialogueLine(player);
+		return;
+	}
+
+	if (++m_iDialogueIndex >= static_cast<int32_t>(_countof(g_EliteKnightDialogue)))
+	{
+		m_bDialogueDone = true;
+		Close_Dialogue();
+		return;
+	}
+
+	Show_DialogueLine(player);
+}
+
+void CElite_Knight::Show_DialogueLine(CPlayer& player)
+{
+	const DIALOGUE_LINE& Line = g_EliteKnightDialogue[m_iDialogueIndex];
+
+	m_pDialogueText->Set_Text(Line.pText ? Line.pText : TEXT(""));
+
+	if (ITEM_ID::END == Line.eGiveItem)
+		return;
+
+	bool_t& bGiven = (ITEM_ID::ESTUS_FLASK == Line.eGiveItem) ? m_bGaveEstus : m_bGaveKey;
+	if (bGiven)
+		return;
+
+	bGiven = true;
+	player.Get_Inventory()->Add_Item(Line.eGiveItem, Line.iGiveCount);
+	player.Show_ItemGain(Line.eGiveItem, Line.iGiveCount);
+}
+
+void CElite_Knight::Close_Dialogue()
+{
+	m_bTalking = false;
+	m_pDialogueText->Set_Text(TEXT(""));
 }
 
 HRESULT CElite_Knight::Ready_PartObjects()
@@ -120,6 +198,19 @@ HRESULT CElite_Knight::Ready_Components()
 
 	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collider_AABB"),
 		TEXT("Com_Collider_AABB"), m_pColliderCom, &AABBDesc)))
+		return E_FAIL;
+
+	/* For. 대화 자막 텍스트 (화면 하단 중앙, 원작처럼 프레임 없음) */
+	CText::TEXT_DESC TextDesc{};
+	TextDesc.fX = 640.f;
+	TextDesc.fY = 620.f;
+	TextDesc.fScale = 0.7f;
+	TextDesc.bCentered = true;
+
+	m_pDialogueText = dynamic_pointer_cast<CText>(CGameInstance::Get().Clone_Prototype(
+		ETOUI(LEVEL::STATIC), TEXT("Prototype_GameObject_Text"), &TextDesc));
+
+	if (!m_pDialogueText)
 		return E_FAIL;
 
 	return S_OK;

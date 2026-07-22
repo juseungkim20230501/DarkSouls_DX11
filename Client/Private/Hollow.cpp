@@ -2,6 +2,15 @@
 
 #include "GameInstance.h"
 #include "Collision.h"
+#include "HUD_Monster_Gauge.h"
+#include "Arrow.h"
+
+namespace
+{
+	constexpr f32_t fHollowMaxHP = 120.f;
+	constexpr f32_t fGaugeShowDuration = 3.f;
+	constexpr uint32_t iArrowPoolSize = 7;
+}
 
 CHollow::CHollow(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CGameObject{ pDevice, pContext }
@@ -74,6 +83,12 @@ HRESULT CHollow::Initialize(void* pArg)
 		m_iMoanAnim = ETOUI(pDesc->eMoanAnim);
 	}
 
+	if (m_eVariant == VARIANT::BOW)
+	{
+		if (FAILED(Ready_Arrows()))
+			return E_FAIL;
+	}
+
 	m_pModelCom->Set_RootMotionBone("c2500 Armature <Hollow>");
 
 	if (m_eVariant == VARIANT::NORMAL)
@@ -98,16 +113,40 @@ void CHollow::Update(f32_t fTimeDelta)
 	m_bAttackColliderActive = false;
 
 	m_fAttackCooldown = max(0.f, m_fAttackCooldown - fTimeDelta);
+	m_fGaugeShowTimer = max(0.f, m_fGaugeShowTimer - fTimeDelta);
 
 	if (m_pCurrentState)
 		m_pCurrentState->Update(*this, fTimeDelta);
 
 	Update_Collider();
+	Update_HPGauge(fTimeDelta);
 
 	if (!m_isDead)
 	{
 		CGameInstance::Get().Add_HurtBox(m_pBodyColliderCom, this, ETOI(TEAM::ENEMY),
 			[this](f32_t fDamage, CGameObject*, float3_t) { Take_Damage(fDamage); });
+	}
+}
+
+void CHollow::Update_HPGauge(f32_t fTimeDelta)
+{
+	if (!m_pHPGauge)
+		return;
+
+	m_pHPGauge->Update(fTimeDelta);
+
+	bool_t bShow = !m_isDead && (m_isLockedOn || m_fGaugeShowTimer > 0.f);
+
+	float2_t vScreenPos{};
+	if (bShow && CGameInstance::Get().World_To_Screen(Get_LockOnPosition(), vScreenPos))
+	{
+		m_pHPGauge->Set_Anchor(vScreenPos.x, vScreenPos.y);
+		m_pHPGauge->Set_FillRatio(Get_HPRatio());
+		m_pHPGauge->Set_Visible(true);
+	}
+	else
+	{
+		m_pHPGauge->Set_Visible(false);
 	}
 }
 
@@ -120,12 +159,18 @@ float3_t CHollow::Get_LockOnPosition()
 	return vPoint;
 }
 
+f32_t CHollow::Get_HPRatio() const
+{
+	return m_fHP / fHollowMaxHP;
+}
+
 void CHollow::Take_Damage(f32_t fDamage)
 {
 	if (m_isDead)
 		return;
 
 	m_fHP = max(0.f, m_fHP - fDamage);
+	m_fGaugeShowTimer = fGaugeShowDuration;
 
 #ifdef _DEBUG
 	wchar_t buf[128];
@@ -145,6 +190,60 @@ void CHollow::Trigger_Backstab()
 		return;
 
 	Change_State(make_unique<CHollowState_BackstabHit>());
+}
+
+bool_t CHollow::Can_Be_Parried()
+{
+	if (m_isDead || !m_pCurrentState)
+		return false;
+
+	return m_pCurrentState->Can_Be_Parried(*this);
+}
+
+void CHollow::Trigger_Parry()
+{
+	if (m_isDead)
+		return;
+
+	Change_State(make_unique<CHollowState_Parried>());
+}
+
+void CHollow::Trigger_Frontstab()
+{
+	if (m_isDead)
+		return;
+
+	Change_State(make_unique<CHollowState_BackstabHit>(ETOUI(HOLLOW_STATE::FRONTSTAB_HIT), 0.92f));
+}
+
+void CHollow::Trigger_GuardRecoil()
+{
+	if (m_isDead)
+		return;
+
+	Change_State(make_unique<CHollowState_GuardRecoil>());
+}
+
+void CHollow::Set_CollisionCom(shared_ptr<CCollision> pCollision)
+{
+	m_pCollisionCom = pCollision;
+
+	for (const auto& pArrow : m_pArrows)
+		pArrow->Set_CollisionCom(pCollision);
+}
+
+bool_t CHollow::Fire_Arrow(fvector_t vStartPos, fvector_t vTargetPos, f32_t fDamage)
+{
+	for (const auto& pArrow : m_pArrows)
+	{
+		if (!pArrow->Is_Active())
+		{
+			pArrow->Fire(vStartPos, vTargetPos, fDamage);
+			return true;
+		}
+	}
+
+	return false;
 }
 
 void CHollow::Change_State(unique_ptr<IHollowState> pNewState)
@@ -232,6 +331,9 @@ void CHollow::Late_Update(f32_t fTimeDelta)
 {
 	CGameInstance::Get().Add_RenderObject(RENDERGROUP::NONBLEND, static_pointer_cast<CGameObject>(shared_from_this()));
 
+	if (m_pHPGauge)
+		m_pHPGauge->Late_Update(fTimeDelta);
+
 #ifdef _DEBUG
 	//if (m_bAttackColliderActive)
 	CGameInstance::Get().Add_DebugComponent(m_pAttackColliderCom);
@@ -303,6 +405,61 @@ HRESULT CHollow::Ready_Components()
 	if (FAILED(__super::Add_Component(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Collider_Sphere"),
 		TEXT("Com_Attack_Collider_Sphere"), m_pAttackColliderCom, &SphereDesc)))
 		return E_FAIL;
+
+	if (FAILED(Ready_HPGauge()))
+		return E_FAIL;
+
+	return S_OK;
+}
+
+HRESULT CHollow::Ready_HPGauge()
+{
+	CHUD_Monster_Gauge::HUD_MONSTER_GAUGE_DESC GaugeDesc{};
+	GaugeDesc.fSizeX = 200.f;
+	GaugeDesc.fSizeY = 20.f;
+	GaugeDesc.fX = 0.f;
+	GaugeDesc.fY = -60.f;
+	GaugeDesc.vUVOffset = { 0.5172f, 0.5688f };
+	GaugeDesc.vUVScale  = { 0.1063f, 0.0156f };
+	GaugeDesc.vFillUVOffset = { 0.5172f, 0.5375f };
+	GaugeDesc.vFillUVScale  = { 0.1031f, 0.0156f };
+	GaugeDesc.fFillX = 0.f;
+	GaugeDesc.fFillY = -60.f;
+	GaugeDesc.fFillSizeX = 200.f;
+	GaugeDesc.fFillSizeY = 20.f;
+
+	FILE* fp = nullptr;
+	fopen_s(&fp, "../Bin/Data/HUD_MonsterGauge_Placements.dat", "rb");
+	if (fp)
+	{
+		fread(&GaugeDesc, sizeof(CHUD_Monster_Gauge::HUD_MONSTER_GAUGE_DESC), 1, fp);
+		fclose(fp);
+	}
+
+	m_pHPGauge = dynamic_pointer_cast<CHUD_Monster_Gauge>(
+		CGameInstance::Get().Clone_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Monster_Gauge"), &GaugeDesc));
+
+	if (!m_pHPGauge)
+		return E_FAIL;
+
+	return S_OK;
+}
+
+HRESULT CHollow::Ready_Arrows()
+{
+	for (uint32_t i = 0; i < iArrowPoolSize; ++i)
+	{
+		shared_ptr<CGameObject> pObj;
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Arrow"),
+			ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Arrow"), nullptr, &pObj)))
+			return E_FAIL;
+
+		auto pArrow = dynamic_pointer_cast<CArrow>(pObj);
+		if (!pArrow)
+			return E_FAIL;
+
+		m_pArrows.push_back(pArrow);
+	}
 
 	return S_OK;
 }

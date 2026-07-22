@@ -16,7 +16,9 @@ namespace
 	constexpr f32_t fHollow_AttackSteerSpeed  = 90.f;
 	constexpr f32_t fHollow_AttackCooldownTime = 1.f;
 	constexpr f32_t fHollow_AttackDamage      = 15.f;
-	constexpr f32_t fHollow_BowAttackRange    = 8.f;
+	constexpr f32_t fHollow_BowAttackRange    = 15.f;
+	constexpr f32_t fHollow_BowFireProgress   = 100.f / 160.f;
+	constexpr f32_t fHollow_BowArrowDamage    = 15.f;
 
 	typedef struct tagHollowAttackDef
 	{
@@ -257,14 +259,31 @@ void CHollowState_Attack::Update(CHollow& hollow, f32_t fTimeDelta)
 		hollow.m_pTransformCom->Set_State(STATE::RIGHT, XMVector3Normalize(XMVector3TransformNormal(hollow.m_pTransformCom->Get_State(STATE::RIGHT), matSteer)));
 	}
 
-	/* 활쏘기는 히트 윈도우가 0-0 이라 히트박스 등록 안 됨 (발사체 미구현) */
-	const bool_t bInHitWindow = fProgress >= m_fHitStart && fProgress <= m_fHitEnd && m_fHitEnd > 0.f;
-	hollow.m_bAttackColliderActive = bInHitWindow;
-
-	if (!m_bHasHit && bInHitWindow)
+	if (hollow.m_eVariant == CHollow::VARIANT::BOW)
 	{
-		CGameInstance::Get().Add_HitBox(hollow.m_pAttackColliderCom, &hollow, ETOI(TEAM::ENEMY), fHollow_AttackDamage,
-			[this](CGameObject*) { m_bHasHit = true; });
+		if (!m_bHasHit && fProgress >= fHollow_BowFireProgress && hollow.m_pTargetTransformCom)
+		{
+			matrix_t matWorld     = XMLoadFloat4x4(hollow.m_pTransformCom->Get_WorldMatrixPtr());
+			matrix_t matArrowBone = hollow.m_pModelCom->Get_BoneMatrix("arrow") * matWorld;
+
+			vector_t vSpawnPos  = matArrowBone.r[3];
+			vector_t vTargetPos = hollow.m_pTargetTransformCom->Get_State(STATE::POSITION)
+				+ XMVectorSet(0.f, fHollow_TargetChestHeight, 0.f, 0.f);
+
+			hollow.Fire_Arrow(vSpawnPos, vTargetPos, fHollow_BowArrowDamage);
+			m_bHasHit = true;
+		}
+	}
+	else
+	{
+		const bool_t bInHitWindow = fProgress >= m_fHitStart && fProgress <= m_fHitEnd && m_fHitEnd > 0.f;
+		hollow.m_bAttackColliderActive = bInHitWindow;
+
+		if (!m_bHasHit && bInHitWindow)
+		{
+			CGameInstance::Get().Add_HitBox(hollow.m_pAttackColliderCom, &hollow, ETOI(TEAM::ENEMY), fHollow_AttackDamage,
+				[this](CGameObject*) { m_bHasHit = true; });
+		}
 	}
 
 	vector_t vWorldDelta = XMVector3TransformNormal(vRootMotionDelta, XMLoadFloat4x4(hollow.m_pTransformCom->Get_WorldMatrixPtr()));
@@ -277,6 +296,14 @@ void CHollowState_Attack::Update(CHollow& hollow, f32_t fTimeDelta)
 		hollow.Change_State(make_unique<CHollowState_Idle>());
 		return;
 	}
+}
+
+bool_t CHollowState_Attack::Can_Be_Parried(CHollow& hollow) const
+{
+	if (m_fHitEnd <= 0.f)
+		return false;
+
+	return hollow.m_pModelCom->Get_CurrentAnimProgress() <= m_fHitEnd;
 }
 
 // ─── Hit ─────────────────────────────────────────────────────────────────────
@@ -351,22 +378,74 @@ void CHollowState_Moan::Update(CHollow& hollow, f32_t fTimeDelta)
 void CHollowState_BackstabHit::Enter(CHollow& hollow)
 {
 	hollow.m_isAggro = true;
-	hollow.m_pModelCom->Set_Animation(ETOUI(STATE_ENUM::BACKSTAB_HIT), false);
+	hollow.m_pModelCom->Set_Animation(m_iAnimIndex, false);
 }
 
 void CHollowState_BackstabHit::Update(CHollow& hollow, f32_t fTimeDelta)
 {
-	constexpr f32_t fBackstabHitSpeedMul = 0.75f;
-
 	vector_t vRootMotionDelta{};
-	bool_t bFinished = hollow.m_pModelCom->Play_Animation(fTimeDelta * fBackstabHitSpeedMul, &vRootMotionDelta);
+	bool_t bFinished = hollow.m_pModelCom->Play_Animation(fTimeDelta * m_fSpeedMul, &vRootMotionDelta);
 
 	vector_t vWorldDelta = XMVector3TransformNormal(vRootMotionDelta, XMLoadFloat4x4(hollow.m_pTransformCom->Get_WorldMatrixPtr()));
 	hollow.Move_WithCollision(vWorldDelta);
-	hollow.Update_Ground(fTimeDelta * fBackstabHitSpeedMul);
+	hollow.Update_Ground(fTimeDelta * m_fSpeedMul);
 
 	if (bFinished)
 		hollow.Change_State(make_unique<CHollowState_Idle>());
+}
+
+// ─── Parried ─────────────────────────────────────────────────────────────────
+
+void CHollowState_Parried::Enter(CHollow& hollow)
+{
+	hollow.m_isAggro = true;
+	hollow.m_bRiposteReady = true;
+	hollow.m_pModelCom->Set_Animation(ETOUI(STATE_ENUM::CAN_PARRY), false);
+}
+
+void CHollowState_Parried::Update(CHollow& hollow, f32_t fTimeDelta)
+{
+	vector_t vRootMotionDelta{};
+	bool_t bFinished = hollow.m_pModelCom->Play_Animation(fTimeDelta, &vRootMotionDelta);
+
+	vector_t vWorldDelta = XMVector3TransformNormal(vRootMotionDelta, XMLoadFloat4x4(hollow.m_pTransformCom->Get_WorldMatrixPtr()));
+	hollow.Move_WithCollision(vWorldDelta);
+	hollow.Update_Ground(fTimeDelta);
+
+	if (bFinished)
+	{
+		hollow.m_fAttackCooldown = fHollow_AttackCooldownTime;
+		hollow.Change_State(make_unique<CHollowState_Idle>());
+	}
+}
+
+void CHollowState_Parried::Exit(CHollow& hollow)
+{
+	hollow.m_bRiposteReady = false;
+}
+
+// ─── GuardRecoil ─────────────────────────────────────────────────────────────
+
+void CHollowState_GuardRecoil::Enter(CHollow& hollow)
+{
+	hollow.m_isAggro = true;
+	hollow.m_pModelCom->Set_Animation(ETOUI(STATE_ENUM::GUARD_RECOIL), false);
+}
+
+void CHollowState_GuardRecoil::Update(CHollow& hollow, f32_t fTimeDelta)
+{
+	vector_t vRootMotionDelta{};
+	bool_t bFinished = hollow.m_pModelCom->Play_Animation(fTimeDelta, &vRootMotionDelta);
+
+	vector_t vWorldDelta = XMVector3TransformNormal(vRootMotionDelta, XMLoadFloat4x4(hollow.m_pTransformCom->Get_WorldMatrixPtr()));
+	hollow.Move_WithCollision(vWorldDelta);
+	hollow.Update_Ground(fTimeDelta);
+
+	if (bFinished)
+	{
+		hollow.m_fAttackCooldown = fHollow_AttackCooldownTime;
+		hollow.Change_State(make_unique<CHollowState_Idle>());
+	}
 }
 
 NS_END

@@ -13,6 +13,7 @@ NS_END
 
 NS_BEGIN(Client)
 class IBossState;
+class CHUD_Boss_Gauge;
 
 class CAsylum_Demon final : public CGameObject, public ILockOnTarget
 {
@@ -86,14 +87,17 @@ public:
 public:
 	void Set_CollisionCom(shared_ptr<CCollision> pCollision) { m_pCollisionCom = pCollision; }
 	void Set_TargetTransformCom(shared_ptr<CTransform> pTransform) { m_pTargetTransformCom = pTransform; }
+	void Set_HPGauge(shared_ptr<CHUD_Boss_Gauge> pHPGauge);
 	void Take_Damage(f32_t fDamage);
 	float3_t Get_HeadPosition() const;
 	void Trigger_Appear();
 	void Trigger_LookUp();
+	void Show_HPGauge();
 
 public:
 	virtual float3_t Get_LockOnPosition() override;
 	virtual bool_t   Is_LockOnDead() const override { return m_fHP <= 0.f; }
+	virtual f32_t    Get_HPRatio() const override;
 
 public:
 	virtual HRESULT Initialize_Prototype() override;
@@ -113,6 +117,7 @@ private:
 
 private:
 	shared_ptr<CTransform> m_pTargetTransformCom;
+	shared_ptr<CHUD_Boss_Gauge> m_pHPGauge;
 
 	friend class CState_Idle;
 	friend class CState_Turn;
@@ -126,8 +131,8 @@ private:
 private:
 	bool_t m_isMeeting      = { false };
 	float  m_fAttackCooldown = {};
-	f32_t  m_fAppearFallY    = { 0.f };	/* APPEAR 클립에 박힌 총 root motion Y 낙하거리 — 생성 시 한 번만 계산해둠 */
-	bool_t m_bAttackColliderActive = { false };	/* 이번 프레임에 공격 콜라이더가 히트 판정 활성 구간인지 — 디버그 렌더링용, 매 프레임 갱신됨 */
+	f32_t  m_fAppearFallY    = { 0.f };
+	bool_t m_bAttackColliderActive = { false };
 	f32_t  m_fHP = { 500.f };
 
 	unique_ptr<IBossState> m_pCurrentState;

@@ -2,6 +2,12 @@
 
 #include "GameInstance.h"
 #include "Player.h"
+#include "HUD_Boss_Gauge.h"
+
+namespace
+{
+	constexpr f32_t fBossMaxHP = 500.f;
+}
 
 CAsylum_Demon::CAsylum_Demon(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
 	: CGameObject{ pDevice, pContext }
@@ -78,11 +84,36 @@ void CAsylum_Demon::Trigger_Appear()
 
 	m_isMeeting = true;
 	Change_State(make_unique<CState_Appear>());
+
+	if (m_pHPGauge)
+		m_pHPGauge->Set_Visible(true);
+}
+
+f32_t CAsylum_Demon::Get_HPRatio() const
+{
+	return m_fHP / fBossMaxHP;
+}
+
+void CAsylum_Demon::Set_HPGauge(shared_ptr<CHUD_Boss_Gauge> pHPGauge)
+{
+	m_pHPGauge = pHPGauge;
+
+	if (m_pHPGauge)
+		m_pHPGauge->Set_FillRatio(m_fHP / fBossMaxHP);
 }
 
 void CAsylum_Demon::Trigger_LookUp()
 {
+	if (m_pHPGauge)
+		m_pHPGauge->Set_Visible(false);
+
 	Change_State(make_unique<CState_LookUp>());
+}
+
+void CAsylum_Demon::Show_HPGauge()
+{
+	if (m_pHPGauge)
+		m_pHPGauge->Set_Visible(true);
 }
 
 void CAsylum_Demon::Priority_Update(f32_t fTimeDelta)
@@ -124,6 +155,9 @@ void CAsylum_Demon::Update(f32_t fTimeDelta)
 void CAsylum_Demon::Take_Damage(f32_t fDamage)
 {
 	m_fHP = max(0.f, m_fHP - fDamage);
+
+	if (m_pHPGauge)
+		m_pHPGauge->Set_FillRatio(m_fHP / fBossMaxHP);
 
 #ifdef _DEBUG
 	wchar_t buf[128];

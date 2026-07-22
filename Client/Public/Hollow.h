@@ -13,6 +13,8 @@ NS_END
 
 NS_BEGIN(Client)
 class IHollowState;
+class CHUD_Monster_Gauge;
+class CArrow;
 
 class CHollow final : public CGameObject, public ILockOnTarget
 {
@@ -74,6 +76,8 @@ public:
 		MOAN_STAND,             // a00_7004 서서 움
 		BOW_SHOOT_1,            // a02_3000 활쏘기 1
 		BOW_SHOOT_2,            // a02_3001 활쏘기 2
+		CAN_PARRY,				// a00_2100 패링 가능
+		GUARD_RECOIL,			// a00_3500 
 
 		END
 	};
@@ -100,14 +104,23 @@ public:
 	void          Set_AnimationIndex(uint32_t iAnimIndex);
 
 public:
-	void Set_CollisionCom(shared_ptr<CCollision> pCollision) { m_pCollisionCom = pCollision; }
+	void Set_CollisionCom(shared_ptr<CCollision> pCollision);
 	void Set_TargetTransformCom(shared_ptr<CTransform> pTransform) { m_pTargetTransformCom = pTransform; }
 	void Take_Damage(f32_t fDamage);
 	void Trigger_Backstab();
+	bool_t Can_Be_Parried();
+	void Trigger_Parry();
+	bool_t Is_Riposte_Ready() const { return m_bRiposteReady; }
+	void Trigger_Frontstab();
+	void Trigger_GuardRecoil();
+	f32_t Get_GaugeShowTimer() const { return m_fGaugeShowTimer; }
+	void Set_LockedOn(bool_t isLockedOn) { m_isLockedOn = isLockedOn; }
+	bool_t Fire_Arrow(fvector_t vStartPos, fvector_t vTargetPos, f32_t fDamage);
 
 public:
 	virtual float3_t Get_LockOnPosition() override;
 	virtual bool_t   Is_LockOnDead() const override { return m_isDead; }
+	virtual f32_t    Get_HPRatio() const override;
 
 public:
 	virtual HRESULT Initialize_Prototype() override;
@@ -123,8 +136,10 @@ private:
 	shared_ptr<CCollision> m_pCollisionCom = { nullptr };
 	shared_ptr<CCollider>  m_pBodyColliderCom = { nullptr };
 	shared_ptr<CCollider>  m_pAttackColliderCom = { nullptr };
+	shared_ptr<CHUD_Monster_Gauge> m_pHPGauge = { nullptr };
 	uint32_t               m_iMeshMask  = { 0xFFFFFFFF };
 	VARIANT                m_eVariant   = { VARIANT::NORMAL };
+	vector<shared_ptr<CArrow>> m_pArrows;
 
 private:
 	shared_ptr<CTransform> m_pTargetTransformCom;
@@ -137,14 +152,19 @@ private:
 	friend class CHollowState_Death;
 	friend class CHollowState_Moan;
 	friend class CHollowState_BackstabHit;
+	friend class CHollowState_Parried;
+	friend class CHollowState_GuardRecoil;
 
 private:
 	bool_t m_isAggro         = { false };
 	bool_t m_isDead          = { false };
 	f32_t  m_fAttackCooldown = {};
 	f32_t  m_fHP             = { 120.f };
+	f32_t  m_fGaugeShowTimer = { 0.f };
+	bool_t m_isLockedOn      = { false };
 	uint32_t m_iMoanAnim     = { ETOUI(HOLLOW_STATE::MOAN_KNEEL) };
 	bool_t m_bAttackColliderActive = { false };
+	bool_t m_bRiposteReady   = { false };
 
 	unique_ptr<IHollowState> m_pCurrentState;
 	unique_ptr<IHollowState> m_pPendingDestroy;
@@ -155,10 +175,13 @@ public:
 private:
 	void Update_Ground(f32_t fTimeDelta);
 	void Update_Collider();
+	void Update_HPGauge(f32_t fTimeDelta);
 	void Move_WithCollision(fvector_t vWorldDelta);
 
 private:
 	HRESULT Ready_Components();
+	HRESULT Ready_HPGauge();
+	HRESULT Ready_Arrows();
 	HRESULT Bind_ShaderResources();
 
 public:

@@ -11,6 +11,7 @@ public:
 	virtual void Enter(CHollow& hollow)                    PURE;
 	virtual void Update(CHollow& hollow, f32_t fTimeDelta) PURE;
 	virtual void Exit(CHollow& hollow)                     PURE;
+	virtual bool_t Can_Be_Parried(CHollow&) const { return false; }
 };
 
 class CHollowState_Idle final : public IHollowState
@@ -53,6 +54,7 @@ public:
 	void Enter(CHollow& hollow) override;
 	void Update(CHollow& hollow, f32_t fTimeDelta) override;
 	void Exit(CHollow& hollow) override {}
+	bool_t Can_Be_Parried(CHollow& hollow) const override;
 private:
 	uint32_t m_iAnimIndex  = {};
 	f32_t    m_fSteerStart = 0.f;
@@ -87,6 +89,28 @@ public:
 };
 
 class CHollowState_BackstabHit final : public IHollowState
+{
+public:
+	explicit CHollowState_BackstabHit(uint32_t iAnimIndex = ETOUI(CHollow::HOLLOW_STATE::BACKSTAB_HIT), f32_t fSpeedMul = 0.75f)
+		: m_iAnimIndex{ iAnimIndex }, m_fSpeedMul{ fSpeedMul } {}
+	void Enter(CHollow& hollow) override;
+	void Update(CHollow& hollow, f32_t fTimeDelta) override;
+	void Exit(CHollow& hollow) override {}
+private:
+	uint32_t m_iAnimIndex = {};
+	f32_t    m_fSpeedMul  = { 0.75f };
+};
+
+class CHollowState_Parried final : public IHollowState
+{
+public:
+	void Enter(CHollow& hollow) override;
+	void Update(CHollow& hollow, f32_t fTimeDelta) override;
+	void Exit(CHollow& hollow) override;
+};
+
+/* 공격이 플레이어 방패에 막혀 튕겨남 */
+class CHollowState_GuardRecoil final : public IHollowState
 {
 public:
 	void Enter(CHollow& hollow) override;
