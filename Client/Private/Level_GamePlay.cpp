@@ -24,7 +24,11 @@
 
 #include "HUD_Equip.h"
 #include "HUD_Gauge.h"
+#include "HUD_Boss_Gauge.h"
+#include "HUD_LockOn_Reticle.h"
 #include "HUD_Icon.h"
+#include "HUD_Interact.h"
+#include "HUD_Gain.h"
 #include "HUD_Slot_Icon.h"
 #include "Menu.h"
 #include "Equip_Window.h"
@@ -98,10 +102,22 @@ HRESULT CLevel_GamePlay::Ready_Lights()
 {
 	LIGHT_DESC			LightDesc{};
 	LightDesc.eType = LIGHT::DIRECTIONAL;
-	LightDesc.vDirection = float4_t(1.f, -1.f, -1.f, 0.f);
-	LightDesc.vDiffuse = float4_t(1.f, 1.f, 1.f, 1.f);
-	LightDesc.vAmbient = float4_t(0.4f, 0.4f, 0.4f, 1.f);
+	LightDesc.vDirection = float4_t(1.f, -1.f, 1.f, 0.f);
+	LightDesc.vDiffuse = float4_t(0.7f, 0.7f, 0.7f, 1.f);
+	LightDesc.vAmbient = float4_t(0.3f, 0.3f, 0.3f, 1.f);
 	LightDesc.vSpecular = float4_t(1.f, 1.f, 1.f, 1.f);
+
+	if (FAILED(CGameInstance::Get().Add_Light(LightDesc)))
+		return E_FAIL;
+
+	ZeroMemory(&LightDesc, sizeof(LIGHT_DESC));
+
+	LightDesc.eType = LIGHT::POINT;
+	LightDesc.vPosition = float4_t(0.f, 0.f, 0.f, 1.f);
+	LightDesc.vDiffuse = float4_t(1.f, 1.f, 1.f, 1.f);
+	LightDesc.vAmbient = float4_t(0.f, 0.f, 0.f, 0.f);
+	LightDesc.vSpecular = float4_t(1.f, 1.f, 1.f, 1.f);
+	LightDesc.fRange = 10.f;
 
 	if (FAILED(CGameInstance::Get().Add_Light(LightDesc)))
 		return E_FAIL;
@@ -447,6 +463,8 @@ HRESULT CLevel_GamePlay::Ready_Layer_Boss(const wstring_t& strLayerTag)
 			pBoss->Set_CollisionCom(m_pCollision);
 		if (m_pPlayer)
 			pBoss->Set_TargetTransformCom(m_pPlayer->Get_Transform());
+
+		m_pBoss = pBoss;
 	}
 
 	fclose(fp);
@@ -819,6 +837,66 @@ HRESULT CLevel_GamePlay::Ready_Layer_UI(const wstring_t& strLayerTag)
 		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &StaminaGaugeDesc)))
 		return E_FAIL;
 
+	/* 보스 HP 게이지: 위치/크기는 임시값 — 실제 화면에서 눈으로 보고 조정 필요 */
+	CHUD_Boss_Gauge::HUD_BOSS_GAUGE_DESC BossGaugeDesc{};
+	BossGaugeDesc.fSizeX = 600.f;
+	BossGaugeDesc.fSizeY = 24.f;
+	BossGaugeDesc.fX = 640.f;
+	BossGaugeDesc.fY = 60.f;
+	BossGaugeDesc.vUVOffset = { 0.0141f, 0.8438f };
+	BossGaugeDesc.vUVScale  = { 0.6141f, 0.0500f };
+	BossGaugeDesc.vFillUVOffset = { 0.0047f, 0.4750f };
+	BossGaugeDesc.vFillUVScale  = { 0.0609f, 0.0250f };
+	BossGaugeDesc.fNameX = 350.f;
+	BossGaugeDesc.fNameY = 34.f;
+	BossGaugeDesc.fFillX = 640.f;
+	BossGaugeDesc.fFillY = 60.f;
+	BossGaugeDesc.fFillSizeX = 600.f;
+	BossGaugeDesc.fFillSizeY = 24.f;
+
+	fopen_s(&fp, "../Bin/Data/HUD_BossGauge_Placements.dat", "rb");
+	if (fp)
+	{
+		fread(&BossGaugeDesc, sizeof(CHUD_Boss_Gauge::HUD_BOSS_GAUGE_DESC), 1, fp);
+		fclose(fp);
+	}
+
+	shared_ptr<CGameObject> pBossGaugeObj{};
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Boss_Gauge"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &BossGaugeDesc, &pBossGaugeObj)))
+		return E_FAIL;
+
+	if (m_pBoss)
+	{
+		auto pBossGauge = dynamic_pointer_cast<CHUD_Boss_Gauge>(pBossGaugeObj);
+		pBossGauge->Set_Name(TEXT("수용소의 데몬"));
+		m_pBoss->Set_HPGauge(pBossGauge);
+	}
+
+	/* 락온 표식: 위치/크기는 임시값 — 실제 화면에서 눈으로 보고 조정 필요 */
+	CHUD_LockOn_Reticle::HUD_LOCKON_RETICLE_DESC ReticleDesc{};
+	ReticleDesc.fSizeX = 80.f;
+	ReticleDesc.fSizeY = 80.f;
+	ReticleDesc.fX = 0.f;
+	ReticleDesc.fY = 0.f;
+	ReticleDesc.vUVOffset = { 0.2864f, 0.1219f };
+	ReticleDesc.vUVScale  = { 0.0777f, 0.1531f };
+
+	fopen_s(&fp, "../Bin/Data/HUD_LockOnReticle_Placements.dat", "rb");
+	if (fp)
+	{
+		fread(&ReticleDesc, sizeof(CHUD_LockOn_Reticle::HUD_LOCKON_RETICLE_DESC), 1, fp);
+		fclose(fp);
+	}
+
+	shared_ptr<CGameObject> pReticleObj{};
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_LockOn_Reticle"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &ReticleDesc, &pReticleObj)))
+		return E_FAIL;
+
+	if (m_pPlayer)
+		m_pPlayer->Set_LockOnReticle(dynamic_pointer_cast<CHUD_LockOn_Reticle>(pReticleObj));
+
 	CHUD_Icon::HUD_ICON_DESC IconDesc{};
 	fopen_s(&fp, "../Bin/Data/HUD_Icon_Placements.dat", "rb");
 	if (fp)
@@ -830,6 +908,59 @@ HRESULT CLevel_GamePlay::Ready_Layer_UI(const wstring_t& strLayerTag)
 	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Icon"),
 		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &IconDesc)))
 		return E_FAIL;
+
+	CHUD_Interact::HUD_INTERACT_DESC InteractDesc{};
+	InteractDesc.fSizeX = 300.f;
+	InteractDesc.fSizeY = 50.f;
+	InteractDesc.fX = 640.f;
+	InteractDesc.fY = 550.f;
+	InteractDesc.vUVOffset = { 0.3969f, 0.5938f };
+	InteractDesc.vUVScale  = { 0.6031f, 0.1047f };
+
+	fopen_s(&fp, "../Bin/Data/HUD_Interact_Placements.dat", "rb");
+	if (fp)
+	{
+		fread(&InteractDesc, sizeof(CHUD_Interact::HUD_INTERACT_DESC), 1, fp);
+		fclose(fp);
+	}
+
+	shared_ptr<CGameObject> pInteractObj{};
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Interact"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &InteractDesc, &pInteractObj)))
+		return E_FAIL;
+
+	if (m_pPlayer)
+		m_pPlayer->Set_InteractHUD(dynamic_pointer_cast<CHUD_Interact>(pInteractObj));
+
+	CHUD_Gain::HUD_GAIN_DESC GainDesc{};
+	GainDesc.fSizeX = 320.f;
+	GainDesc.fSizeY = 70.f;
+	GainDesc.fX = 640.f;
+	GainDesc.fY = 120.f;
+	GainDesc.vUVOffset = { 0.3969f, 0.5938f };
+	GainDesc.vUVScale  = { 0.6031f, 0.1047f };
+	GainDesc.fIconX = 516.f;
+	GainDesc.fIconY = 120.f;
+	GainDesc.fIconSize = 48.f;
+	GainDesc.fNameX = 548.f;
+	GainDesc.fNameY = 110.f;
+	GainDesc.fCountX = 548.f;
+	GainDesc.fCountY = 132.f;
+
+	fopen_s(&fp, "../Bin/Data/HUD_Gain_Placements.dat", "rb");
+	if (fp)
+	{
+		fread(&GainDesc, sizeof(CHUD_Gain::HUD_GAIN_DESC), 1, fp);
+		fclose(fp);
+	}
+
+	shared_ptr<CGameObject> pGainObj{};
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Gain"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &GainDesc, &pGainObj)))
+		return E_FAIL;
+
+	if (m_pPlayer)
+		m_pPlayer->Set_GainHUD(dynamic_pointer_cast<CHUD_Gain>(pGainObj));
 
 	/* Equip slot icons: left=shield, bottom=potion, right=weapon (top slot unused for now) */
 	CHUD_Slot_Icon::HUD_SLOT_ICON_DESC WeaponIconDesc{};
@@ -987,6 +1118,18 @@ HRESULT CLevel_GamePlay::Ready_Layer_UI(const wstring_t& strLayerTag)
 			EquipWindowDesc.fSlotIconSizeX[i] = 60.f;
 			EquipWindowDesc.fSlotIconSizeY[i] = 70.f;
 		}
+
+		/* 오른쪽 선택 목록: 아이템 아이콘과 같은 자리에 슬롯 배경을 먼저 깔아줌 */
+		constexpr f32_t fSelectionSlotPosX = 950.f;
+		constexpr f32_t fSelectionSlotPosY[CEquip_Window::SELECTION_SLOT_COUNT] = { 280.f, 340.f, 400.f, 460.f };
+
+		for (uint32_t i = 0; i < CEquip_Window::SELECTION_SLOT_COUNT; ++i)
+		{
+			EquipWindowDesc.fSelectionSlotX[i] = fSelectionSlotPosX;
+			EquipWindowDesc.fSelectionSlotY[i] = fSelectionSlotPosY[i];
+			EquipWindowDesc.fSelectionSlotSizeX[i] = 50.f;
+			EquipWindowDesc.fSelectionSlotSizeY[i] = 60.f;
+		}
 	}
 
 	fopen_s(&fp, "../Bin/Data/HUD_EquipWindow_Placements.dat", "rb");
@@ -1057,17 +1200,23 @@ HRESULT CLevel_GamePlay::Ready_Layer_UI(const wstring_t& strLayerTag)
 	if (pEquipWindowObj)
 		pEquipWindowObj->Set_TooltipText(pEquipTooltipText);
 
-	/* Equip window slot 0/1: reflects the player's currently equipped weapon / shield */
+	if (m_pPlayer)
+		m_pPlayer->Set_EquipWindowObject(pEquipWindowObj);
+
+	/* Equip window slot 0/1: reflects the player's currently equipped weapon / shield, click to open selection */
 	CHUD_Slot_Icon::HUD_SLOT_ICON_DESC EquipWeaponIconDesc{};
 	EquipWeaponIconDesc.fSizeX = 50.f;
 	EquipWeaponIconDesc.fSizeY = 50.f;
 	EquipWeaponIconDesc.fX = 520.f;
 	EquipWeaponIconDesc.fY = 320.f;
+	EquipWeaponIconDesc.OnClick = [this]() { if (m_pPlayer) m_pPlayer->Open_WeaponSelection(); };
 
 	fopen_s(&fp, "../Bin/Data/HUD_EquipWeaponIcon_Placements.dat", "rb");
 	if (fp)
 	{
+		function<void()> OnClick = EquipWeaponIconDesc.OnClick;
 		fread(&EquipWeaponIconDesc, sizeof(CHUD_Slot_Icon::HUD_SLOT_ICON_DESC), 1, fp);
+		EquipWeaponIconDesc.OnClick = OnClick;
 		fclose(fp);
 	}
 
@@ -1085,11 +1234,14 @@ HRESULT CLevel_GamePlay::Ready_Layer_UI(const wstring_t& strLayerTag)
 	EquipShieldIconDesc.fSizeY = 50.f;
 	EquipShieldIconDesc.fX = 640.f;
 	EquipShieldIconDesc.fY = 320.f;
+	EquipShieldIconDesc.OnClick = [this]() { if (m_pPlayer) m_pPlayer->Open_ShieldSelection(); };
 
 	fopen_s(&fp, "../Bin/Data/HUD_EquipShieldIcon_Placements.dat", "rb");
 	if (fp)
 	{
+		function<void()> OnClick = EquipShieldIconDesc.OnClick;
 		fread(&EquipShieldIconDesc, sizeof(CHUD_Slot_Icon::HUD_SLOT_ICON_DESC), 1, fp);
+		EquipShieldIconDesc.OnClick = OnClick;
 		fclose(fp);
 	}
 
@@ -1140,6 +1292,63 @@ HRESULT CLevel_GamePlay::Ready_Layer_UI(const wstring_t& strLayerTag)
 
 			if (pEquipWindowObj)
 				pEquipWindowObj->Set_SlotItemIcon(2 + i, pArmorIcon);
+		}
+	}
+
+	/* Weapon/shield selection list: appears to the right of the window when slot 0/1 is clicked */
+	{
+		constexpr f32_t fSelectionIconX = 950.f;
+		constexpr f32_t fSelectionTextX = 985.f;
+		constexpr f32_t fSelectionY[CEquip_Window::SELECTION_SLOT_COUNT] = { 280.f, 340.f, 400.f, 460.f };
+
+		CHUD_Slot_Icon::HUD_SLOT_ICON_DESC SelectionIconDescs[CEquip_Window::SELECTION_SLOT_COUNT]{};
+		for (uint32_t i = 0; i < CEquip_Window::SELECTION_SLOT_COUNT; ++i)
+		{
+			SelectionIconDescs[i].fSizeX = 40.f;
+			SelectionIconDescs[i].fSizeY = 40.f;
+			SelectionIconDescs[i].fX = fSelectionIconX;
+			SelectionIconDescs[i].fY = fSelectionY[i];
+		}
+
+		fopen_s(&fp, "../Bin/Data/HUD_EquipSelectionIcon_Placements.dat", "rb");
+		if (fp)
+		{
+			fread(SelectionIconDescs, sizeof(CHUD_Slot_Icon::HUD_SLOT_ICON_DESC), CEquip_Window::SELECTION_SLOT_COUNT, fp);
+			fclose(fp);
+		}
+
+		CText::TEXT_DESC SelectionTextDescs[CEquip_Window::SELECTION_SLOT_COUNT]{};
+		for (uint32_t i = 0; i < CEquip_Window::SELECTION_SLOT_COUNT; ++i)
+		{
+			SelectionTextDescs[i].fX = fSelectionTextX;
+			SelectionTextDescs[i].fY = fSelectionY[i];
+			SelectionTextDescs[i].fScale = 0.5f;
+		}
+
+		fopen_s(&fp, "../Bin/Data/HUD_EquipSelectionText_Placements.dat", "rb");
+		if (fp)
+		{
+			fread(SelectionTextDescs, sizeof(CText::TEXT_DESC), CEquip_Window::SELECTION_SLOT_COUNT, fp);
+			fclose(fp);
+		}
+
+		for (uint32_t i = 0; i < CEquip_Window::SELECTION_SLOT_COUNT; ++i)
+		{
+			pObj = nullptr;
+			if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Slot_Icon"),
+				ETOUI(LEVEL::GAMEPLAY), strLayerTag, &SelectionIconDescs[i], &pObj)))
+				return E_FAIL;
+
+			if (pEquipWindowObj)
+				pEquipWindowObj->Set_SelectionSlotIcon(i, dynamic_pointer_cast<CHUD_Slot_Icon>(pObj));
+
+			pObj = nullptr;
+			if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::STATIC), TEXT("Prototype_GameObject_Text"),
+				ETOUI(LEVEL::GAMEPLAY), strLayerTag, &SelectionTextDescs[i], &pObj)))
+				return E_FAIL;
+
+			if (pEquipWindowObj)
+				pEquipWindowObj->Set_SelectionSlotText(i, dynamic_pointer_cast<CText>(pObj));
 		}
 	}
 

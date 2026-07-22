@@ -133,17 +133,11 @@
     <Filter Include="02. GameObjects\Object\Breakable\Balcony">
       <UniqueIdentifier>{65de6741-f1fd-48c2-b535-1d694ca5e7af}</UniqueIdentifier>
     </Filter>
-    <Filter Include="02. GameObjects\Player\Inventory">
-      <UniqueIdentifier>{1e1840ff-4c0a-49a2-8bc6-3a34bb72e01b}</UniqueIdentifier>
-    </Filter>
     <Filter Include="03. UIObjects">
       <UniqueIdentifier>{5cc69a39-dd35-4df0-8c74-518d1ac0ab5d}</UniqueIdentifier>
     </Filter>
     <Filter Include="02. GameObjects\Item">
       <UniqueIdentifier>{57ea6fd8-624a-4cf1-ba28-fe33b1df8c84}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="02. GameObjects\VFX">
-      <UniqueIdentifier>{3b4d66ee-e37b-4485-96b4-2c4673da2849}</UniqueIdentifier>
     </Filter>
     <Filter Include="03. UIObjects\Menu">
       <UniqueIdentifier>{ae031999-eb05-49ae-96c5-3ed8c4c2fe9d}</UniqueIdentifier>
@@ -180,6 +174,36 @@
     </Filter>
     <Filter Include="03. UIObjects\HUD\Icon\Slot">
       <UniqueIdentifier>{e9c7b168-efcd-41a9-84c6-4dfc2419f042}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\HUD\Interact">
+      <UniqueIdentifier>{808f98e3-3bda-4153-bff2-b811e65a5384}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\HUD\Gain">
+      <UniqueIdentifier>{503fe081-a072-4b51-8681-3f1e452bc0be}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\HUD\Boss_Gauge">
+      <UniqueIdentifier>{993cbba8-2af2-4930-bf94-a531cf14d634}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\HUD\Monster_Gauge">
+      <UniqueIdentifier>{2d6b1a1e-8d3f-4b7c-9a2e-6f4c8e0b7d5a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\HUD\LockOn_Reticle">
+      <UniqueIdentifier>{7c4e9a3f-1b6d-4e2a-8f5c-3d9a6b1e4c7f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Monster\Hollow">
+      <UniqueIdentifier>{ffaf0bf6-b400-4235-b8d1-6b2de13d63aa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Monster\Hollow\Arrow">
+      <UniqueIdentifier>{3321c66e-eedf-4165-9b44-2bdcd989aacb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Player\Inventory">
+      <UniqueIdentifier>{1e1840ff-4c0a-49a2-8bc6-3a34bb72e01b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Torch">
+      <UniqueIdentifier>{8bea330b-9ccb-42cb-95d2-3877970e4e46}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Effect">
+      <UniqueIdentifier>{3b4d66ee-e37b-4485-96b4-2c4673da2849}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -242,9 +266,6 @@
     </ClCompile>
     <ClCompile Include="..\Private\Map.cpp">
       <Filter>02. GameObjects\Map</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Private\Hollow.cpp">
-      <Filter>02. GameObjects\Monster</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Player.cpp">
       <Filter>02. GameObjects\Player</Filter>
@@ -318,8 +339,11 @@
     <ClCompile Include="..\Private\Item.cpp">
       <Filter>02. GameObjects\Item</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\VFX_Particle.cpp">
-      <Filter>02. GameObjects\VFX</Filter>
+    <ClCompile Include="..\Private\Effect.cpp">
+      <Filter>02. GameObjects\Effect</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Effect_Particle.cpp">
+      <Filter>02. GameObjects\Effect</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\HUD_Equip.cpp">
       <Filter>03. UIObjects\HUD\Equip</Filter>
@@ -327,8 +351,23 @@
     <ClCompile Include="..\Private\HUD_Gauge.cpp">
       <Filter>03. UIObjects\HUD\Gauge</Filter>
     </ClCompile>
+    <ClCompile Include="..\Private\HUD_Boss_Gauge.cpp">
+      <Filter>03. UIObjects\HUD\Boss_Gauge</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\HUD_Monster_Gauge.cpp">
+      <Filter>03. UIObjects\HUD\Monster_Gauge</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\HUD_LockOn_Reticle.cpp">
+      <Filter>03. UIObjects\HUD\LockOn_Reticle</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\HUD_Gain.cpp">
+      <Filter>03. UIObjects\HUD\Gain</Filter>
+    </ClCompile>
     <ClCompile Include="..\Private\HUD_Icon.cpp">
       <Filter>03. UIObjects\HUD\Icon</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\HUD_Interact.cpp">
+      <Filter>03. UIObjects\HUD\Interact</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\HUD_Slot_Icon.cpp">
       <Filter>03. UIObjects\HUD\Icon\Slot</Filter>
@@ -341,6 +380,15 @@
     </ClCompile>
     <ClCompile Include="..\Private\Text.cpp">
       <Filter>03. UIObjects\Text</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Arrow.cpp">
+      <Filter>02. GameObjects\Monster\Hollow\Arrow</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Hollow.cpp">
+      <Filter>02. GameObjects\Monster\Hollow</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Torch.cpp">
+      <Filter>02. GameObjects\Torch</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -422,9 +470,6 @@
     <ClInclude Include="..\Public\Map.h">
       <Filter>02. GameObjects\Map</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Hollow.h">
-      <Filter>02. GameObjects\Monster</Filter>
-    </ClInclude>
     <ClInclude Include="..\Public\Player.h">
       <Filter>02. GameObjects\Player</Filter>
     </ClInclude>
@@ -503,8 +548,11 @@
     <ClInclude Include="..\Public\Item.h">
       <Filter>02. GameObjects\Item</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\VFX_Particle.h">
-      <Filter>02. GameObjects\VFX</Filter>
+    <ClInclude Include="..\Public\Effect.h">
+      <Filter>02. GameObjects\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Effect_Particle.h">
+      <Filter>02. GameObjects\Effect</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\HUD_Equip.h">
       <Filter>03. UIObjects\HUD\Equip</Filter>
@@ -512,8 +560,23 @@
     <ClInclude Include="..\Public\HUD_Gauge.h">
       <Filter>03. UIObjects\HUD\Gauge</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\HUD_Boss_Gauge.h">
+      <Filter>03. UIObjects\HUD\Boss_Gauge</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\HUD_Monster_Gauge.h">
+      <Filter>03. UIObjects\HUD\Monster_Gauge</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\HUD_LockOn_Reticle.h">
+      <Filter>03. UIObjects\HUD\LockOn_Reticle</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\HUD_Gain.h">
+      <Filter>03. UIObjects\HUD\Gain</Filter>
+    </ClInclude>
     <ClInclude Include="..\Public\HUD_Icon.h">
       <Filter>03. UIObjects\HUD\Icon</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\HUD_Interact.h">
+      <Filter>03. UIObjects\HUD\Interact</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\HUD_Slot_Icon.h">
       <Filter>03. UIObjects\HUD\Icon\Slot</Filter>
@@ -526,6 +589,15 @@
     </ClInclude>
     <ClInclude Include="..\Public\Text.h">
       <Filter>03. UIObjects\Text</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Arrow.h">
+      <Filter>02. GameObjects\Monster\Hollow\Arrow</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Hollow.h">
+      <Filter>02. GameObjects\Monster\Hollow</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Torch.h">
+      <Filter>02. GameObjects\Torch</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

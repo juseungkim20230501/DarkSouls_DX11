@@ -242,6 +242,92 @@ HRESULT CLevel_Tool::Ready_Layer_HUD(const wstring_t& strLayerTag)
 
 	m_pStaminaGaugeObject = dynamic_pointer_cast<CHUD_Gauge>(pObj);
 
+	m_InputBossGaugeDesc.fSizeX = 600.f;
+	m_InputBossGaugeDesc.fSizeY = 24.f;
+	m_InputBossGaugeDesc.fX = 640.f;
+	m_InputBossGaugeDesc.fY = 60.f;
+	m_InputBossGaugeDesc.vUVOffset = { 0.0141f, 0.8438f };
+	m_InputBossGaugeDesc.vUVScale  = { 0.6141f, 0.0500f };
+	m_InputBossGaugeDesc.vFillUVOffset = { 0.0047f, 0.4750f };
+	m_InputBossGaugeDesc.vFillUVScale  = { 0.0609f, 0.0250f };
+	m_InputBossGaugeDesc.fNameX = 350.f;
+	m_InputBossGaugeDesc.fNameY = 34.f;
+	m_InputBossGaugeDesc.fFillX = 640.f;
+	m_InputBossGaugeDesc.fFillY = 60.f;
+	m_InputBossGaugeDesc.fFillSizeX = 600.f;
+	m_InputBossGaugeDesc.fFillSizeY = 24.f;
+
+	fopen_s(&fp, "../Bin/Data/HUD_BossGauge_Placements.dat", "rb");
+	if (fp)
+	{
+		fread(&m_InputBossGaugeDesc, sizeof(CHUD_Boss_Gauge::HUD_BOSS_GAUGE_DESC), 1, fp);
+		fclose(fp);
+	}
+
+	pObj = nullptr;
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Boss_Gauge"),
+		ETOUI(LEVEL::TOOL), strLayerTag, &m_InputBossGaugeDesc, &pObj)))
+		return E_FAIL;
+
+	m_pBossGaugeObject = dynamic_pointer_cast<CHUD_Boss_Gauge>(pObj);
+	if (m_pBossGaugeObject)
+	{
+		m_pBossGaugeObject->Set_Name(TEXT("Asylum Demon"));
+		m_pBossGaugeObject->Set_Visible(true);
+	}
+
+	m_InputMonsterGaugeDesc.fSizeX = 200.f;
+	m_InputMonsterGaugeDesc.fSizeY = 20.f;
+	m_InputMonsterGaugeDesc.fX = 640.f;
+	m_InputMonsterGaugeDesc.fY = 100.f;
+	m_InputMonsterGaugeDesc.vUVOffset = { 0.5172f, 0.5688f };
+	m_InputMonsterGaugeDesc.vUVScale  = { 0.1063f, 0.0156f };
+	m_InputMonsterGaugeDesc.vFillUVOffset = { 0.5172f, 0.5375f };
+	m_InputMonsterGaugeDesc.vFillUVScale  = { 0.1031f, 0.0156f };
+	m_InputMonsterGaugeDesc.fFillX = 640.f;
+	m_InputMonsterGaugeDesc.fFillY = 100.f;
+	m_InputMonsterGaugeDesc.fFillSizeX = 200.f;
+	m_InputMonsterGaugeDesc.fFillSizeY = 20.f;
+
+	fopen_s(&fp, "../Bin/Data/HUD_MonsterGauge_Placements.dat", "rb");
+	if (fp)
+	{
+		fread(&m_InputMonsterGaugeDesc, sizeof(CHUD_Monster_Gauge::HUD_MONSTER_GAUGE_DESC), 1, fp);
+		fclose(fp);
+	}
+
+	pObj = nullptr;
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Monster_Gauge"),
+		ETOUI(LEVEL::TOOL), strLayerTag, &m_InputMonsterGaugeDesc, &pObj)))
+		return E_FAIL;
+
+	m_pMonsterGaugeObject = dynamic_pointer_cast<CHUD_Monster_Gauge>(pObj);
+	if (m_pMonsterGaugeObject)
+		m_pMonsterGaugeObject->Set_Visible(true);
+
+	m_InputLockOnReticleDesc.fSizeX = 80.f;
+	m_InputLockOnReticleDesc.fSizeY = 80.f;
+	m_InputLockOnReticleDesc.fX = 640.f;
+	m_InputLockOnReticleDesc.fY = 360.f;
+	m_InputLockOnReticleDesc.vUVOffset = { 0.2864f, 0.1219f };
+	m_InputLockOnReticleDesc.vUVScale  = { 0.0777f, 0.1531f };
+
+	fopen_s(&fp, "../Bin/Data/HUD_LockOnReticle_Placements.dat", "rb");
+	if (fp)
+	{
+		fread(&m_InputLockOnReticleDesc, sizeof(CHUD_LockOn_Reticle::HUD_LOCKON_RETICLE_DESC), 1, fp);
+		fclose(fp);
+	}
+
+	pObj = nullptr;
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_LockOn_Reticle"),
+		ETOUI(LEVEL::TOOL), strLayerTag, &m_InputLockOnReticleDesc, &pObj)))
+		return E_FAIL;
+
+	m_pLockOnReticleObject = dynamic_pointer_cast<CHUD_LockOn_Reticle>(pObj);
+	if (m_pLockOnReticleObject)
+		m_pLockOnReticleObject->Set_Visible(true);
+
 	m_InputHUDIconDesc.fSizeX = 50.f;
 	m_InputHUDIconDesc.fSizeY = 50.f;
 	m_InputHUDIconDesc.fX = 40.f;
@@ -262,6 +348,61 @@ HRESULT CLevel_Tool::Ready_Layer_HUD(const wstring_t& strLayerTag)
 		return E_FAIL;
 
 	m_pHUDIconObject = dynamic_pointer_cast<CHUD_Icon>(pObj);
+
+	m_InputHUDInteractDesc.fSizeX = 300.f;
+	m_InputHUDInteractDesc.fSizeY = 50.f;
+	m_InputHUDInteractDesc.fX = 640.f;
+	m_InputHUDInteractDesc.fY = 550.f;
+	m_InputHUDInteractDesc.vUVOffset = { 0.3969f, 0.5938f };
+	m_InputHUDInteractDesc.vUVScale  = { 0.6031f, 0.1047f };
+
+	fopen_s(&fp, "../Bin/Data/HUD_Interact_Placements.dat", "rb");
+	if (fp)
+	{
+		fread(&m_InputHUDInteractDesc, sizeof(CHUD_Interact::HUD_INTERACT_DESC), 1, fp);
+		fclose(fp);
+	}
+
+	pObj = nullptr;
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Interact"),
+		ETOUI(LEVEL::TOOL), strLayerTag, &m_InputHUDInteractDesc, &pObj)))
+		return E_FAIL;
+
+	m_pHUDInteractObject = dynamic_pointer_cast<CHUD_Interact>(pObj);
+
+	if (m_pHUDInteractObject)
+		m_pHUDInteractObject->Set_Text(TEXT("상호작용"));
+
+	m_InputHUDGainDesc.fSizeX = 320.f;
+	m_InputHUDGainDesc.fSizeY = 70.f;
+	m_InputHUDGainDesc.fX = 640.f;
+	m_InputHUDGainDesc.fY = 120.f;
+	m_InputHUDGainDesc.vUVOffset = { 0.3969f, 0.5938f };
+	m_InputHUDGainDesc.vUVScale  = { 0.6031f, 0.1047f };
+	m_InputHUDGainDesc.fIconX = 516.f;
+	m_InputHUDGainDesc.fIconY = 120.f;
+	m_InputHUDGainDesc.fIconSize = 48.f;
+	m_InputHUDGainDesc.fNameX = 548.f;
+	m_InputHUDGainDesc.fNameY = 110.f;
+	m_InputHUDGainDesc.fCountX = 548.f;
+	m_InputHUDGainDesc.fCountY = 132.f;
+
+	fopen_s(&fp, "../Bin/Data/HUD_Gain_Placements.dat", "rb");
+	if (fp)
+	{
+		fread(&m_InputHUDGainDesc, sizeof(CHUD_Gain::HUD_GAIN_DESC), 1, fp);
+		fclose(fp);
+	}
+
+	pObj = nullptr;
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Gain"),
+		ETOUI(LEVEL::TOOL), strLayerTag, &m_InputHUDGainDesc, &pObj)))
+		return E_FAIL;
+
+	m_pHUDGainObject = dynamic_pointer_cast<CHUD_Gain>(pObj);
+
+	if (m_pHUDGainObject)
+		m_pHUDGainObject->Show(ITEM_ID::ESTUS_FLASK, 3);
 
 	m_InputWeaponSlotIconDesc.fSizeX = 50.f;
 	m_InputWeaponSlotIconDesc.fSizeY = 50.f;
@@ -410,6 +551,17 @@ HRESULT CLevel_Tool::Ready_Layer_HUD(const wstring_t& strLayerTag)
 			m_InputEquipWindowDesc.fSlotIconY[i] = fSlotIconPosY[i];
 			m_InputEquipWindowDesc.fSlotIconSizeX[i] = 60.f;
 			m_InputEquipWindowDesc.fSlotIconSizeY[i] = 70.f;
+		}
+
+		constexpr f32_t fSelectionSlotPosX = 950.f;
+		constexpr f32_t fSelectionSlotPosY[CEquip_Window::SELECTION_SLOT_COUNT] = { 280.f, 340.f, 400.f, 460.f };
+
+		for (uint32_t i = 0; i < CEquip_Window::SELECTION_SLOT_COUNT; ++i)
+		{
+			m_InputEquipWindowDesc.fSelectionSlotX[i] = fSelectionSlotPosX;
+			m_InputEquipWindowDesc.fSelectionSlotY[i] = fSelectionSlotPosY[i];
+			m_InputEquipWindowDesc.fSelectionSlotSizeX[i] = 50.f;
+			m_InputEquipWindowDesc.fSelectionSlotSizeY[i] = 60.f;
 		}
 	}
 
@@ -563,6 +715,67 @@ HRESULT CLevel_Tool::Ready_Layer_HUD(const wstring_t& strLayerTag)
 			if (m_pEquipWindowObject)
 				m_pEquipWindowObject->Set_SlotItemIcon(2 + i, m_pArmorIconObjects[i]);
 		}
+	}
+
+	/* Weapon/shield selection list placement preview */
+	{
+		constexpr f32_t fSelectionIconX = 950.f;
+		constexpr f32_t fSelectionTextX = 985.f;
+		constexpr f32_t fSelectionY[CEquip_Window::SELECTION_SLOT_COUNT] = { 280.f, 340.f, 400.f, 460.f };
+
+		for (uint32_t i = 0; i < CEquip_Window::SELECTION_SLOT_COUNT; ++i)
+		{
+			m_InputEquipSelectionIconDesc[i].fSizeX = 40.f;
+			m_InputEquipSelectionIconDesc[i].fSizeY = 40.f;
+			m_InputEquipSelectionIconDesc[i].fX = fSelectionIconX;
+			m_InputEquipSelectionIconDesc[i].fY = fSelectionY[i];
+		}
+
+		fopen_s(&fp, "../Bin/Data/HUD_EquipSelectionIcon_Placements.dat", "rb");
+		if (fp)
+		{
+			fread(m_InputEquipSelectionIconDesc, sizeof(CHUD_Slot_Icon::HUD_SLOT_ICON_DESC), CEquip_Window::SELECTION_SLOT_COUNT, fp);
+			fclose(fp);
+		}
+
+		for (uint32_t i = 0; i < CEquip_Window::SELECTION_SLOT_COUNT; ++i)
+		{
+			m_InputEquipSelectionTextDesc[i].fX = fSelectionTextX;
+			m_InputEquipSelectionTextDesc[i].fY = fSelectionY[i];
+			m_InputEquipSelectionTextDesc[i].fScale = 0.5f;
+		}
+
+		fopen_s(&fp, "../Bin/Data/HUD_EquipSelectionText_Placements.dat", "rb");
+		if (fp)
+		{
+			fread(m_InputEquipSelectionTextDesc, sizeof(CText::TEXT_DESC), CEquip_Window::SELECTION_SLOT_COUNT, fp);
+			fclose(fp);
+		}
+
+		for (uint32_t i = 0; i < CEquip_Window::SELECTION_SLOT_COUNT; ++i)
+		{
+			pObj = nullptr;
+			if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Slot_Icon"),
+				ETOUI(LEVEL::TOOL), strLayerTag, &m_InputEquipSelectionIconDesc[i], &pObj)))
+				return E_FAIL;
+
+			m_pEquipSelectionIconObjects[i] = dynamic_pointer_cast<CHUD_Slot_Icon>(pObj);
+			if (m_pEquipWindowObject)
+				m_pEquipWindowObject->Set_SelectionSlotIcon(i, m_pEquipSelectionIconObjects[i]);
+
+			pObj = nullptr;
+			if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::STATIC), TEXT("Prototype_GameObject_Text"),
+				ETOUI(LEVEL::TOOL), strLayerTag, &m_InputEquipSelectionTextDesc[i], &pObj)))
+				return E_FAIL;
+
+			m_pEquipSelectionTextObjects[i] = dynamic_pointer_cast<CText>(pObj);
+			if (m_pEquipWindowObject)
+				m_pEquipWindowObject->Set_SelectionSlotText(i, m_pEquipSelectionTextObjects[i]);
+		}
+
+		/* 배치 확인용 미리보기 — 실제 게임에선 Player가 인벤토리 기준으로 채움 */
+		if (m_pEquipWindowObject)
+			m_pEquipWindowObject->Show_Selection({ ITEM_ID::STRAIGHT_SWORD_HILT, ITEM_ID::DRAKE_SWORD, ITEM_ID::SPIDER_SHIELD }, nullptr);
 	}
 
 	return S_OK;
@@ -2560,6 +2773,129 @@ void CLevel_Tool::Render_Panel_Spawn()
 			}
 
 			ImGui::Separator();
+			ImGui::Text("Boss HP Gauge");
+
+			/* 게임 중엔 보스 조우 전까지 숨겨져 있으니, 패널이 열려있는 동안은 강제로 보이게 함 */
+			if (m_pBossGaugeObject)
+				m_pBossGaugeObject->Set_Visible(true);
+
+			ImGui::Text("Frame");
+			bool bBossGaugeDirty = false;
+			bBossGaugeDirty |= ImGui::DragFloat("X##bossgaugeframe", &m_InputBossGaugeDesc.fX, 1.f);
+			bBossGaugeDirty |= ImGui::DragFloat("Y##bossgaugeframe", &m_InputBossGaugeDesc.fY, 1.f);
+			bBossGaugeDirty |= ImGui::DragFloat("SizeX##bossgaugeframe", &m_InputBossGaugeDesc.fSizeX, 1.f);
+			bBossGaugeDirty |= ImGui::DragFloat("SizeY##bossgaugeframe", &m_InputBossGaugeDesc.fSizeY, 1.f);
+
+			if (bBossGaugeDirty && m_pBossGaugeObject)
+				m_pBossGaugeObject->Set_Rect(m_InputBossGaugeDesc.fX, m_InputBossGaugeDesc.fY, m_InputBossGaugeDesc.fSizeX, m_InputBossGaugeDesc.fSizeY);
+
+			ImGui::Text("Fill");
+			bool bBossGaugeFillRectDirty = false;
+			bBossGaugeFillRectDirty |= ImGui::DragFloat("X##bossgaugefill", &m_InputBossGaugeDesc.fFillX, 1.f);
+			bBossGaugeFillRectDirty |= ImGui::DragFloat("Y##bossgaugefill", &m_InputBossGaugeDesc.fFillY, 1.f);
+			bBossGaugeFillRectDirty |= ImGui::DragFloat("SizeX##bossgaugefill", &m_InputBossGaugeDesc.fFillSizeX, 1.f);
+			bBossGaugeFillRectDirty |= ImGui::DragFloat("SizeY##bossgaugefill", &m_InputBossGaugeDesc.fFillSizeY, 1.f);
+
+			if (bBossGaugeFillRectDirty && m_pBossGaugeObject)
+				m_pBossGaugeObject->Set_FillRect(m_InputBossGaugeDesc.fFillX, m_InputBossGaugeDesc.fFillY, m_InputBossGaugeDesc.fFillSizeX, m_InputBossGaugeDesc.fFillSizeY);
+
+			static f32_t fBossGaugeFillPreview = 1.f;
+			if (ImGui::SliderFloat("Fill Ratio##bossgauge", &fBossGaugeFillPreview, 0.f, 1.f) && m_pBossGaugeObject)
+				m_pBossGaugeObject->Set_FillRatio(fBossGaugeFillPreview);
+
+			bool bBossGaugeNameDirty = false;
+			bBossGaugeNameDirty |= ImGui::DragFloat("NameX##bossgauge", &m_InputBossGaugeDesc.fNameX, 1.f);
+			bBossGaugeNameDirty |= ImGui::DragFloat("NameY##bossgauge", &m_InputBossGaugeDesc.fNameY, 1.f);
+
+			if (bBossGaugeNameDirty && m_pBossGaugeObject)
+				m_pBossGaugeObject->Set_NamePosition(m_InputBossGaugeDesc.fNameX, m_InputBossGaugeDesc.fNameY);
+
+			if (ImGui::Button("Save##BossGauge"))
+			{
+				CreateDirectoryA("../Bin/Data", nullptr);
+
+				FILE* fp = nullptr;
+				fopen_s(&fp, "../Bin/Data/HUD_BossGauge_Placements.dat", "wb");
+				if (fp)
+				{
+					fwrite(&m_InputBossGaugeDesc, sizeof(CHUD_Boss_Gauge::HUD_BOSS_GAUGE_DESC), 1, fp);
+					fclose(fp);
+				}
+			}
+
+			ImGui::Separator();
+			ImGui::Text("Monster HP Gauge");
+
+			/* 데미지/락온 표시 로직은 미구현 — 툴에서는 배치 확인을 위해 강제로 보이게 함 */
+			if (m_pMonsterGaugeObject)
+				m_pMonsterGaugeObject->Set_Visible(true);
+
+			ImGui::Text("Frame");
+			bool bMonsterGaugeDirty = false;
+			bMonsterGaugeDirty |= ImGui::DragFloat("X##monstergaugeframe", &m_InputMonsterGaugeDesc.fX, 1.f);
+			bMonsterGaugeDirty |= ImGui::DragFloat("Y##monstergaugeframe", &m_InputMonsterGaugeDesc.fY, 1.f);
+			bMonsterGaugeDirty |= ImGui::DragFloat("SizeX##monstergaugeframe", &m_InputMonsterGaugeDesc.fSizeX, 1.f);
+			bMonsterGaugeDirty |= ImGui::DragFloat("SizeY##monstergaugeframe", &m_InputMonsterGaugeDesc.fSizeY, 1.f);
+
+			if (bMonsterGaugeDirty && m_pMonsterGaugeObject)
+				m_pMonsterGaugeObject->Set_Rect(m_InputMonsterGaugeDesc.fX, m_InputMonsterGaugeDesc.fY, m_InputMonsterGaugeDesc.fSizeX, m_InputMonsterGaugeDesc.fSizeY);
+
+			ImGui::Text("Fill");
+			bool bMonsterGaugeFillRectDirty = false;
+			bMonsterGaugeFillRectDirty |= ImGui::DragFloat("X##monstergaugefill", &m_InputMonsterGaugeDesc.fFillX, 1.f);
+			bMonsterGaugeFillRectDirty |= ImGui::DragFloat("Y##monstergaugefill", &m_InputMonsterGaugeDesc.fFillY, 1.f);
+			bMonsterGaugeFillRectDirty |= ImGui::DragFloat("SizeX##monstergaugefill", &m_InputMonsterGaugeDesc.fFillSizeX, 1.f);
+			bMonsterGaugeFillRectDirty |= ImGui::DragFloat("SizeY##monstergaugefill", &m_InputMonsterGaugeDesc.fFillSizeY, 1.f);
+
+			if (bMonsterGaugeFillRectDirty && m_pMonsterGaugeObject)
+				m_pMonsterGaugeObject->Set_FillRect(m_InputMonsterGaugeDesc.fFillX, m_InputMonsterGaugeDesc.fFillY, m_InputMonsterGaugeDesc.fFillSizeX, m_InputMonsterGaugeDesc.fFillSizeY);
+
+			static f32_t fMonsterGaugeFillPreview = 1.f;
+			if (ImGui::SliderFloat("Fill Ratio##monstergauge", &fMonsterGaugeFillPreview, 0.f, 1.f) && m_pMonsterGaugeObject)
+				m_pMonsterGaugeObject->Set_FillRatio(fMonsterGaugeFillPreview);
+
+			if (ImGui::Button("Save##MonsterGauge"))
+			{
+				CreateDirectoryA("../Bin/Data", nullptr);
+
+				FILE* fp = nullptr;
+				fopen_s(&fp, "../Bin/Data/HUD_MonsterGauge_Placements.dat", "wb");
+				if (fp)
+				{
+					fwrite(&m_InputMonsterGaugeDesc, sizeof(CHUD_Monster_Gauge::HUD_MONSTER_GAUGE_DESC), 1, fp);
+					fclose(fp);
+				}
+			}
+
+			ImGui::Separator();
+			ImGui::Text("LockOn Reticle");
+
+			if (m_pLockOnReticleObject)
+				m_pLockOnReticleObject->Set_Visible(true);
+
+			bool bReticleDirty = false;
+			bReticleDirty |= ImGui::DragFloat("X##reticle", &m_InputLockOnReticleDesc.fX, 1.f);
+			bReticleDirty |= ImGui::DragFloat("Y##reticle", &m_InputLockOnReticleDesc.fY, 1.f);
+			bReticleDirty |= ImGui::DragFloat("SizeX##reticle", &m_InputLockOnReticleDesc.fSizeX, 1.f);
+			bReticleDirty |= ImGui::DragFloat("SizeY##reticle", &m_InputLockOnReticleDesc.fSizeY, 1.f);
+
+			if (bReticleDirty && m_pLockOnReticleObject)
+				m_pLockOnReticleObject->Set_Rect(m_InputLockOnReticleDesc.fX, m_InputLockOnReticleDesc.fY, m_InputLockOnReticleDesc.fSizeX, m_InputLockOnReticleDesc.fSizeY);
+
+			if (ImGui::Button("Save##LockOnReticle"))
+			{
+				CreateDirectoryA("../Bin/Data", nullptr);
+
+				FILE* fp = nullptr;
+				fopen_s(&fp, "../Bin/Data/HUD_LockOnReticle_Placements.dat", "wb");
+				if (fp)
+				{
+					fwrite(&m_InputLockOnReticleDesc, sizeof(CHUD_LockOn_Reticle::HUD_LOCKON_RETICLE_DESC), 1, fp);
+					fclose(fp);
+				}
+			}
+
+			ImGui::Separator();
 			ImGui::Text("HUD Icon");
 
 			bool bIconDirty = false;
@@ -2580,6 +2916,82 @@ void CLevel_Tool::Render_Panel_Spawn()
 				if (fp)
 				{
 					fwrite(&m_InputHUDIconDesc, sizeof(CHUD_Icon::HUD_ICON_DESC), 1, fp);
+					fclose(fp);
+				}
+			}
+
+			ImGui::Separator();
+			ImGui::Text("HUD Interact");
+
+			bool bInteractDirty = false;
+			bInteractDirty |= ImGui::DragFloat("X##interact", &m_InputHUDInteractDesc.fX, 1.f);
+			bInteractDirty |= ImGui::DragFloat("Y##interact", &m_InputHUDInteractDesc.fY, 1.f);
+			bInteractDirty |= ImGui::DragFloat("SizeX##interact", &m_InputHUDInteractDesc.fSizeX, 1.f);
+			bInteractDirty |= ImGui::DragFloat("SizeY##interact", &m_InputHUDInteractDesc.fSizeY, 1.f);
+
+			if (bInteractDirty && m_pHUDInteractObject)
+				m_pHUDInteractObject->Set_Rect(m_InputHUDInteractDesc.fX, m_InputHUDInteractDesc.fY, m_InputHUDInteractDesc.fSizeX, m_InputHUDInteractDesc.fSizeY);
+
+			if (ImGui::Button("Save##HUDInteract"))
+			{
+				CreateDirectoryA("../Bin/Data", nullptr);
+
+				FILE* fp = nullptr;
+				fopen_s(&fp, "../Bin/Data/HUD_Interact_Placements.dat", "wb");
+				if (fp)
+				{
+					fwrite(&m_InputHUDInteractDesc, sizeof(CHUD_Interact::HUD_INTERACT_DESC), 1, fp);
+					fclose(fp);
+				}
+			}
+
+			ImGui::Separator();
+			ImGui::Text("HUD Gain");
+
+			/* 자동 숨김 타이머가 있으니 패널이 열려있는 동안은 계속 갱신해서 항상 보이게 함 */
+			if (m_pHUDGainObject)
+				m_pHUDGainObject->Show(ITEM_ID::ESTUS_FLASK, 3);
+
+			bool bGainDirty = false;
+			bGainDirty |= ImGui::DragFloat("X##gain", &m_InputHUDGainDesc.fX, 1.f);
+			bGainDirty |= ImGui::DragFloat("Y##gain", &m_InputHUDGainDesc.fY, 1.f);
+			bGainDirty |= ImGui::DragFloat("SizeX##gain", &m_InputHUDGainDesc.fSizeX, 1.f);
+			bGainDirty |= ImGui::DragFloat("SizeY##gain", &m_InputHUDGainDesc.fSizeY, 1.f);
+
+			if (bGainDirty && m_pHUDGainObject)
+				m_pHUDGainObject->Set_Rect(m_InputHUDGainDesc.fX, m_InputHUDGainDesc.fY, m_InputHUDGainDesc.fSizeX, m_InputHUDGainDesc.fSizeY);
+
+			bool bGainIconDirty = false;
+			bGainIconDirty |= ImGui::DragFloat("IconX##gain", &m_InputHUDGainDesc.fIconX, 1.f);
+			bGainIconDirty |= ImGui::DragFloat("IconY##gain", &m_InputHUDGainDesc.fIconY, 1.f);
+			bGainIconDirty |= ImGui::DragFloat("IconSize##gain", &m_InputHUDGainDesc.fIconSize, 1.f);
+
+			if (bGainIconDirty && m_pHUDGainObject)
+				m_pHUDGainObject->Set_IconRect(m_InputHUDGainDesc.fIconX, m_InputHUDGainDesc.fIconY, m_InputHUDGainDesc.fIconSize);
+
+			bool bGainNameDirty = false;
+			bGainNameDirty |= ImGui::DragFloat("NameX##gain", &m_InputHUDGainDesc.fNameX, 1.f);
+			bGainNameDirty |= ImGui::DragFloat("NameY##gain", &m_InputHUDGainDesc.fNameY, 1.f);
+
+			if (bGainNameDirty && m_pHUDGainObject)
+				m_pHUDGainObject->Set_NamePosition(m_InputHUDGainDesc.fNameX, m_InputHUDGainDesc.fNameY);
+
+			bool bGainCountDirty = false;
+			bGainCountDirty |= ImGui::DragFloat("CountX##gain", &m_InputHUDGainDesc.fCountX, 1.f);
+			bGainCountDirty |= ImGui::DragFloat("CountY##gain", &m_InputHUDGainDesc.fCountY, 1.f);
+
+			if (bGainCountDirty && m_pHUDGainObject)
+				m_pHUDGainObject->Set_CountPosition(m_InputHUDGainDesc.fCountX, m_InputHUDGainDesc.fCountY);
+
+			if (ImGui::Button("Save##HUDGain"))
+			{
+				CreateDirectoryA("../Bin/Data", nullptr);
+
+				FILE* fp = nullptr;
+				fopen_s(&fp, "../Bin/Data/HUD_Gain_Placements.dat", "wb");
+				if (fp)
+				{
+					fwrite(&m_InputHUDGainDesc, sizeof(CHUD_Gain::HUD_GAIN_DESC), 1, fp);
 					fclose(fp);
 				}
 			}
@@ -2806,6 +3218,25 @@ void CLevel_Tool::Render_Panel_Spawn()
 				ImGui::PopID();
 			}
 
+			ImGui::Text("Equip Window - Selection Slot Backgrounds");
+
+			for (uint32_t i = 0; i < CEquip_Window::SELECTION_SLOT_COUNT; ++i)
+			{
+				ImGui::PushID(static_cast<int32_t>(i) + 300);
+				ImGui::Text("Slot %u", i);
+
+				bool bSelectionSlotBgDirty = false;
+				bSelectionSlotBgDirty |= ImGui::DragFloat("X##selectionSlotBg", &m_InputEquipWindowDesc.fSelectionSlotX[i], 1.f);
+				bSelectionSlotBgDirty |= ImGui::DragFloat("Y##selectionSlotBg", &m_InputEquipWindowDesc.fSelectionSlotY[i], 1.f);
+				bSelectionSlotBgDirty |= ImGui::DragFloat("SizeX##selectionSlotBg", &m_InputEquipWindowDesc.fSelectionSlotSizeX[i], 1.f);
+				bSelectionSlotBgDirty |= ImGui::DragFloat("SizeY##selectionSlotBg", &m_InputEquipWindowDesc.fSelectionSlotSizeY[i], 1.f);
+
+				if (bSelectionSlotBgDirty && m_pEquipWindowObject)
+					m_pEquipWindowObject->Set_SelectionSlotRect(i, m_InputEquipWindowDesc.fSelectionSlotX[i], m_InputEquipWindowDesc.fSelectionSlotY[i], m_InputEquipWindowDesc.fSelectionSlotSizeX[i], m_InputEquipWindowDesc.fSelectionSlotSizeY[i]);
+
+				ImGui::PopID();
+			}
+
 			if (ImGui::Button("Save##EquipWindow"))
 			{
 				CreateDirectoryA("../Bin/Data", nullptr);
@@ -2949,6 +3380,52 @@ void CLevel_Tool::Render_Panel_Spawn()
 				if (fp)
 				{
 					fwrite(m_InputArmorIconDesc, sizeof(CHUD_Slot_Icon::HUD_SLOT_ICON_DESC), 4, fp);
+					fclose(fp);
+				}
+			}
+
+			ImGui::Text("Equip Window - Weapon/Shield Selection List");
+
+			for (uint32_t i = 0; i < CEquip_Window::SELECTION_SLOT_COUNT; ++i)
+			{
+				ImGui::PushID(static_cast<int32_t>(i) + 200);
+				ImGui::Text("Slot %d", i);
+
+				bool bSelectionIconDirty = false;
+				bSelectionIconDirty |= ImGui::DragFloat("IconX##selection", &m_InputEquipSelectionIconDesc[i].fX, 1.f);
+				bSelectionIconDirty |= ImGui::DragFloat("IconY##selection", &m_InputEquipSelectionIconDesc[i].fY, 1.f);
+				bSelectionIconDirty |= ImGui::DragFloat("IconSizeX##selection", &m_InputEquipSelectionIconDesc[i].fSizeX, 1.f);
+				bSelectionIconDirty |= ImGui::DragFloat("IconSizeY##selection", &m_InputEquipSelectionIconDesc[i].fSizeY, 1.f);
+
+				if (bSelectionIconDirty && m_pEquipSelectionIconObjects[i])
+					m_pEquipSelectionIconObjects[i]->Set_Rect(m_InputEquipSelectionIconDesc[i].fX, m_InputEquipSelectionIconDesc[i].fY, m_InputEquipSelectionIconDesc[i].fSizeX, m_InputEquipSelectionIconDesc[i].fSizeY);
+
+				bool bSelectionTextDirty = false;
+				bSelectionTextDirty |= ImGui::DragFloat("TextX##selection", &m_InputEquipSelectionTextDesc[i].fX, 1.f);
+				bSelectionTextDirty |= ImGui::DragFloat("TextY##selection", &m_InputEquipSelectionTextDesc[i].fY, 1.f);
+
+				if (bSelectionTextDirty && m_pEquipSelectionTextObjects[i])
+					m_pEquipSelectionTextObjects[i]->Set_Position(m_InputEquipSelectionTextDesc[i].fX, m_InputEquipSelectionTextDesc[i].fY);
+
+				ImGui::PopID();
+			}
+
+			if (ImGui::Button("Save##EquipSelection"))
+			{
+				CreateDirectoryA("../Bin/Data", nullptr);
+
+				FILE* fp = nullptr;
+				fopen_s(&fp, "../Bin/Data/HUD_EquipSelectionIcon_Placements.dat", "wb");
+				if (fp)
+				{
+					fwrite(m_InputEquipSelectionIconDesc, sizeof(CHUD_Slot_Icon::HUD_SLOT_ICON_DESC), CEquip_Window::SELECTION_SLOT_COUNT, fp);
+					fclose(fp);
+				}
+
+				fopen_s(&fp, "../Bin/Data/HUD_EquipSelectionText_Placements.dat", "wb");
+				if (fp)
+				{
+					fwrite(m_InputEquipSelectionTextDesc, sizeof(CText::TEXT_DESC), CEquip_Window::SELECTION_SLOT_COUNT, fp);
 					fclose(fp);
 				}
 			}

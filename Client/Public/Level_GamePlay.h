@@ -10,6 +10,8 @@ NS_END
 
 NS_BEGIN(Client)
 
+class CAsylum_Demon;
+
 class CLevel_GamePlay final : public CLevel
 {
 private:
@@ -26,6 +28,7 @@ public:
 private:
 	shared_ptr<CPlayer>           m_pPlayer    = { nullptr };
 	shared_ptr<CCollision> m_pCollision = { nullptr };
+	shared_ptr<CAsylum_Demon> m_pBoss = { nullptr };
 
 private:
 	HRESULT Ready_Lights();

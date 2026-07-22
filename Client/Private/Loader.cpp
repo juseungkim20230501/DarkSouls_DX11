@@ -14,6 +14,7 @@
 #include "Stone_Gate.h"
 #include "Elite_Knight.h"
 #include "Item.h"
+#include "Effect_Particle.h"
 
 #include "Button.h"
 #include "Terrain.h"
@@ -24,7 +25,12 @@
 
 #include "HUD_Equip.h"
 #include "HUD_Gauge.h"
+#include "HUD_Boss_Gauge.h"
+#include "HUD_Monster_Gauge.h"
+#include "HUD_LockOn_Reticle.h"
 #include "HUD_Icon.h"
+#include "HUD_Interact.h"
+#include "HUD_Gain.h"
 #include "HUD_Slot_Icon.h"
 #include "Menu.h"
 #include "Equip_Window.h"
@@ -40,6 +46,7 @@
 
 #include "Asylum_Demon.h"
 #include "Hollow.h"
+#include "Arrow.h"
 
 #include "GameInstance.h"
 
@@ -176,6 +183,21 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
         CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/Glow/s01049.dds"), 1))))
         return E_FAIL;
 
+    /* For.Prototype_Component_Texture_Torch */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Texture_Torch"),
+        CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/Torch/Torch.dds"), 1))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_Texture_Spark */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Texture_Spark"),
+        CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/Spark/s01040.dds"), 1))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_Texture_Spark_2 */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Texture_Spark_2"),
+        CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/Spark/s00014.dds"), 1))))
+        return E_FAIL;
+
     /* For.Prototype_Component_Texture_Menu03 */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Texture_Menu03"),
         CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/UI/Menu03.dds"), 1))))
@@ -264,6 +286,11 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
     /* For. Prototype_Component_Model_Shiled_Spider_Shield */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_Shield_Spider_Shield"),
         CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Weapon/WP_A_1520.bin", EquipmentPreTransformMatrix))))
+        return E_FAIL;
+
+    /* For. Prototype_Component_Model_WP_A_1100 */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Model_WP_A_1100"),
+        CModel::Create(m_pDevice, m_pContext, "../Bin/Resources/Models/Weapon/WP_A_1100.bin", EquipmentPreTransformMatrix))))
         return E_FAIL;
 
     /* For. Prototype_Component_Model_Asylum_Demon */
@@ -585,45 +612,9 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
         CCollider::Create(m_pDevice, m_pContext, COLLIDER::SPHERE))))
         return E_FAIL;
 
-    /* For.Prototype_Component_VIBuffer_Instance_Point_Glow */
-    CVIBuffer_Instance_Point::INSTANCE_PARTICLE_DESC ItemGlowInstanceDesc{};
-    ItemGlowInstanceDesc.iNumInstance = 1;
-    ItemGlowInstanceDesc.vSize = float2_t(0.7f, 0.7f);
-    ItemGlowInstanceDesc.vCenter = float3_t(0.f, 0.f, 0.f);
-    ItemGlowInstanceDesc.vLifeTime = float2_t(1.f, 1.f);
-
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VIBuffer_Instance_Point_Glow"),
-        CVIBuffer_Instance_Point::Create(m_pDevice, m_pContext, &ItemGlowInstanceDesc))))
-        return E_FAIL;
-
-    /* For.Prototype_Component_VIBuffer_Instance_Point_Glow_2 */
-    ItemGlowInstanceDesc.iNumInstance = 10;
-    ItemGlowInstanceDesc.vSize = float2_t(0.05f, 0.1f);
-    ItemGlowInstanceDesc.vCenter = float3_t(0.f, -0.2f, 0.f);
-    ItemGlowInstanceDesc.vLifeTime = float2_t(1.5f, 2.f);
-    ItemGlowInstanceDesc.vRange = float3_t(0.3f, 0.3f, 0.3f);
-    ItemGlowInstanceDesc.vSpeed = float2_t(0.1f, 0.15f);
-    ItemGlowInstanceDesc.isLoop = true;
-    ItemGlowInstanceDesc.fWiggleAmount = 0.05f;
-    ItemGlowInstanceDesc.bGrowWithLife = false;
-
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VIBuffer_Instance_Point_Glow_2"),
-        CVIBuffer_Instance_Point::Create(m_pDevice, m_pContext, &ItemGlowInstanceDesc))))
-        return E_FAIL;
-
-    /* For.Prototype_Component_VIBuffer_Instance_Point_Glow_3 */
-    ItemGlowInstanceDesc.iNumInstance = 1;
-    ItemGlowInstanceDesc.vSize = float2_t(0.8f, 0.8f);
-    ItemGlowInstanceDesc.vCenter = float3_t(0.f, 0.f, 0.f);
-    ItemGlowInstanceDesc.vRange = float3_t(0.f, 0.f, 0.f);
-    ItemGlowInstanceDesc.vLifeTime = float2_t(5.f, 5.f);
-    ItemGlowInstanceDesc.vSpeed = float2_t(0.f, 0.f);
-    ItemGlowInstanceDesc.isLoop = true;
-    ItemGlowInstanceDesc.fWiggleAmount = 0.f;
-    ItemGlowInstanceDesc.bGrowWithLife = true;
-
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VIBuffer_Instance_Point_Glow_3"),
-        CVIBuffer_Instance_Point::Create(m_pDevice, m_pContext, &ItemGlowInstanceDesc))))
+    /* For.Prototype_Component_VIBuffer_Instance_Point */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VIBuffer_Instance_Point"),
+        CVIBuffer_Instance_Point::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     lstrcpy(m_szLoadingText, TEXT("Collision Loading..."));
@@ -656,6 +647,11 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
     /* For. Prototype_GameObject_Hollow */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Hollow"),
         CHollow::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_Arrow */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Arrow"),
+        CArrow::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     /* For.Prototype_GameObject_Player */
@@ -758,6 +754,11 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
         CItem::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
+    /* For. Prototype_GameObject_Effect_Particle */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Effect_Particle"),
+        CEffect_Particle::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
     /* For. Prototype_GameObject_HUD_Equip */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Equip"),
         CHUD_Equip::Create(m_pDevice, m_pContext))))
@@ -768,6 +769,21 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
         CHUD_Gauge::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
+    /* For. Prototype_GameObject_HUD_Boss_Gauge */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Boss_Gauge"),
+        CHUD_Boss_Gauge::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_HUD_Monster_Gauge */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Monster_Gauge"),
+        CHUD_Monster_Gauge::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_HUD_LockOn_Reticle */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_LockOn_Reticle"),
+        CHUD_LockOn_Reticle::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
     /* For. Prototype_GameObject_HUD_Icon */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Icon"),
         CHUD_Icon::Create(m_pDevice, m_pContext))))
@@ -776,6 +792,16 @@ HRESULT CLoader::Ready_For_Level_GamePlay()
     /* For. Prototype_GameObject_HUD_Slot_Icon */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Slot_Icon"),
         CHUD_Slot_Icon::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_HUD_Interact */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Interact"),
+        CHUD_Interact::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_HUD_Gain */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Gain"),
+        CHUD_Gain::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     /* For. Prototype_GameObject_Menu */
@@ -811,6 +837,21 @@ HRESULT CLoader::Ready_For_Level_Tool()
     /* For.Prototype_Component_Texture_Glow_3 */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Texture_Glow_3"),
         CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/Glow/s01049.dds"), 1))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_Texture_Torch */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Texture_Torch"),
+        CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/Torch/Torch.dds"), 1))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_Texture_Spark */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Texture_Spark"),
+        CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/Torch/s01040.dds"), 1))))
+        return E_FAIL;
+
+    /* For.Prototype_Component_Texture_Spark_2 */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_Texture_Spark_2"),
+        CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/Spark/s00014.dds"), 1))))
         return E_FAIL;
 
     /* For. Prototype_Component_Texture_BackGround */
@@ -1148,45 +1189,9 @@ HRESULT CLoader::Ready_For_Level_Tool()
         CCollider::Create(m_pDevice, m_pContext, COLLIDER::SPHERE))))
         return E_FAIL;
 
-    /* For.Prototype_Component_VIBuffer_Instance_Point_Glow */
-    CVIBuffer_Instance_Point::INSTANCE_PARTICLE_DESC ItemGlowInstanceDesc{};
-    ItemGlowInstanceDesc.iNumInstance = 1;
-    ItemGlowInstanceDesc.vSize = float2_t(0.7f, 0.7f);
-    ItemGlowInstanceDesc.vCenter = float3_t(0.f, 0.f, 0.f);
-    ItemGlowInstanceDesc.vLifeTime = float2_t(1.f, 1.f);
-
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VIBuffer_Instance_Point_Glow"),
-        CVIBuffer_Instance_Point::Create(m_pDevice, m_pContext, &ItemGlowInstanceDesc))))
-        return E_FAIL;
-
-    /* For.Prototype_Component_VIBuffer_Instance_Point_Glow_2 */
-    ItemGlowInstanceDesc.iNumInstance = 10;
-    ItemGlowInstanceDesc.vSize = float2_t(0.05f, 0.1f);
-    ItemGlowInstanceDesc.vCenter = float3_t(0.f, -0.35f, 0.f);
-    ItemGlowInstanceDesc.vLifeTime = float2_t(1.5f, 2.f);
-    ItemGlowInstanceDesc.vRange = float3_t(0.3f, 0.3f, 0.3f);
-    ItemGlowInstanceDesc.vSpeed = float2_t(0.2f, 0.3f);
-    ItemGlowInstanceDesc.isLoop = true;
-    ItemGlowInstanceDesc.fWiggleAmount = 0.05f;
-    ItemGlowInstanceDesc.bGrowWithLife = false;
-
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VIBuffer_Instance_Point_Glow_2"),
-        CVIBuffer_Instance_Point::Create(m_pDevice, m_pContext, &ItemGlowInstanceDesc))))
-        return E_FAIL;
-
-    /* For.Prototype_Component_VIBuffer_Instance_Point_Glow_3 */
-    ItemGlowInstanceDesc.iNumInstance = 1;
-    ItemGlowInstanceDesc.vSize = float2_t(0.8f, 0.8f);
-    ItemGlowInstanceDesc.vCenter = float3_t(0.f, 0.f, 0.f);
-    ItemGlowInstanceDesc.vRange = float3_t(0.f, 0.f, 0.f);
-    ItemGlowInstanceDesc.vLifeTime = float2_t(2.f, 2.f);
-    ItemGlowInstanceDesc.vSpeed = float2_t(0.f, 0.f);
-    ItemGlowInstanceDesc.isLoop = true;
-    ItemGlowInstanceDesc.fWiggleAmount = 0.f;
-    ItemGlowInstanceDesc.bGrowWithLife = true;
-
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VIBuffer_Instance_Point_Glow_3"),
-        CVIBuffer_Instance_Point::Create(m_pDevice, m_pContext, &ItemGlowInstanceDesc))))
+    /* For.Prototype_Component_VIBuffer_Instance_Point */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_Component_VIBuffer_Instance_Point"),
+        CVIBuffer_Instance_Point::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     lstrcpy(m_szLoadingText, TEXT("Prototype Loading..."));
@@ -1315,6 +1320,11 @@ HRESULT CLoader::Ready_For_Level_Tool()
         CItem::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
+    /* For. Prototype_GameObject_Effect_Particle */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Effect_Particle"),
+        CEffect_Particle::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
     /* For. Prototype_GameObject_HUD_Equip */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Equip"),
         CHUD_Equip::Create(m_pDevice, m_pContext))))
@@ -1325,6 +1335,21 @@ HRESULT CLoader::Ready_For_Level_Tool()
         CHUD_Gauge::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
+    /* For. Prototype_GameObject_HUD_Boss_Gauge */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Boss_Gauge"),
+        CHUD_Boss_Gauge::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_HUD_Monster_Gauge */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Monster_Gauge"),
+        CHUD_Monster_Gauge::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_HUD_LockOn_Reticle */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_LockOn_Reticle"),
+        CHUD_LockOn_Reticle::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
     /* For. Prototype_GameObject_HUD_Icon */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Icon"),
         CHUD_Icon::Create(m_pDevice, m_pContext))))
@@ -1333,6 +1358,16 @@ HRESULT CLoader::Ready_For_Level_Tool()
     /* For. Prototype_GameObject_HUD_Slot_Icon */
     if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Slot_Icon"),
         CHUD_Slot_Icon::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_HUD_Interact */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Interact"),
+        CHUD_Interact::Create(m_pDevice, m_pContext))))
+        return E_FAIL;
+
+    /* For. Prototype_GameObject_HUD_Gain */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Gain"),
+        CHUD_Gain::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     /* For. Prototype_GameObject_Menu */

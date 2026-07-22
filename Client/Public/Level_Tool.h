@@ -20,7 +20,12 @@
 #include "Item.h"
 #include "HUD_Equip.h"
 #include "HUD_Gauge.h"
+#include "HUD_Boss_Gauge.h"
+#include "HUD_Monster_Gauge.h"
+#include "HUD_LockOn_Reticle.h"
 #include "HUD_Icon.h"
+#include "HUD_Interact.h"
+#include "HUD_Gain.h"
 #include "HUD_Slot_Icon.h"
 #include "Menu.h"
 #include "Equip_Window.h"
@@ -149,9 +154,29 @@ private:
 	shared_ptr<CHUD_Gauge>						m_pStaminaGaugeObject;
 	CHUD_Gauge::HUD_GAUGE_DESC					m_InputStaminaGaugeDesc = {};
 
+	/* For. HUD_Boss_Gauge */
+	shared_ptr<CHUD_Boss_Gauge>					m_pBossGaugeObject;
+	CHUD_Boss_Gauge::HUD_BOSS_GAUGE_DESC			m_InputBossGaugeDesc = {};
+
+	/* For. HUD_Monster_Gauge */
+	shared_ptr<CHUD_Monster_Gauge>					m_pMonsterGaugeObject;
+	CHUD_Monster_Gauge::HUD_MONSTER_GAUGE_DESC		m_InputMonsterGaugeDesc = {};
+
+	/* For. HUD_LockOn_Reticle */
+	shared_ptr<CHUD_LockOn_Reticle>					m_pLockOnReticleObject;
+	CHUD_LockOn_Reticle::HUD_LOCKON_RETICLE_DESC		m_InputLockOnReticleDesc = {};
+
 	/* For. HUD_Icon */
 	shared_ptr<CHUD_Icon>						m_pHUDIconObject;
 	CHUD_Icon::HUD_ICON_DESC					m_InputHUDIconDesc = {};
+
+	/* For. HUD_Interact */
+	shared_ptr<CHUD_Interact>					m_pHUDInteractObject;
+	CHUD_Interact::HUD_INTERACT_DESC			m_InputHUDInteractDesc = {};
+
+	/* For. HUD_Gain */
+	shared_ptr<CHUD_Gain>						m_pHUDGainObject;
+	CHUD_Gain::HUD_GAIN_DESC					m_InputHUDGainDesc = {};
 
 	/* For. HUD_Slot_Icon (Weapon / Shield / Potion) */
 	shared_ptr<CHUD_Slot_Icon>					m_pWeaponSlotIconObject;
@@ -178,6 +203,10 @@ private:
 	CHUD_Slot_Icon::HUD_SLOT_ICON_DESC			m_InputEquipWeaponIconDesc = {};
 	shared_ptr<CHUD_Slot_Icon>					m_pEquipShieldIconObject;
 	CHUD_Slot_Icon::HUD_SLOT_ICON_DESC			m_InputEquipShieldIconDesc = {};
+	shared_ptr<CHUD_Slot_Icon>					m_pEquipSelectionIconObjects[CEquip_Window::SELECTION_SLOT_COUNT];
+	CHUD_Slot_Icon::HUD_SLOT_ICON_DESC			m_InputEquipSelectionIconDesc[CEquip_Window::SELECTION_SLOT_COUNT] = {};
+	shared_ptr<CText>							m_pEquipSelectionTextObjects[CEquip_Window::SELECTION_SLOT_COUNT];
+	CText::TEXT_DESC							m_InputEquipSelectionTextDesc[CEquip_Window::SELECTION_SLOT_COUNT] = {};
 
 	/* For. Atlas UV Picker */
 	unique_ptr<CTexture>						m_pAtlasPreviewTexture;
