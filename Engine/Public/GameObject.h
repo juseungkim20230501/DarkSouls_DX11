@@ -22,6 +22,10 @@ public:
 	shared_ptr<CComponent> Get_Component(const wstring_t& strComponentTag);
 
 public:
+	void   Set_Dead() { m_isDead = true; }
+	bool_t Is_Dead() const { return m_isDead; }
+
+public:
 	virtual HRESULT Initialize_Prototype() override;
 	virtual HRESULT Initialize(void* pArg) override;
 	virtual void Priority_Update(f32_t fTimeDelta);
@@ -34,6 +38,9 @@ protected:
 
 protected:
 	shared_ptr<CTransform> m_pTransformCom = { nullptr };
+
+protected:
+	bool_t m_isDead = { false };
 
 protected:
 	CComponent* Find_Component(const wstring_t& strComponentTag);

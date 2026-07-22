@@ -81,6 +81,11 @@ void CLayer::Update(f32_t fTimeDelta)
 		if (pGameObject)
 			pGameObject->Update(fTimeDelta);
 	}
+
+	m_GameObjects.remove_if([](const shared_ptr<CGameObject>& pGameObject)
+		{
+			return pGameObject && pGameObject->Is_Dead();
+		});
 }
 
 void CLayer::Late_Update(f32_t fTimeDelta)
