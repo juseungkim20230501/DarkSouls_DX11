@@ -122,7 +122,9 @@ PS_OUT PS_MAIN(PS_IN In)
         vNormal = In.vNormal.xyz;
     else
     {
-        vNormal = vNormalDesc.xyz * 2.f - 1.f;
+        /* DS normal maps store XY in RG only (B=0); reconstruct Z */
+        vNormal.xy = vNormalDesc.xy * 2.f - 1.f;
+        vNormal.z = sqrt(saturate(1.f - dot(vNormal.xy, vNormal.xy)));
 
         float3x3 WorldMatrix = float3x3(In.vTangent.xyz, In.vBinormal.xyz, In.vNormal.xyz);
 
