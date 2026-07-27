@@ -25,6 +25,8 @@ HRESULT CLevel_Logo::Initialize()
 	if (FAILED(Ready_Layer_UI(TEXT("Layer_UI"))))
 		return E_FAIL;
 
+	CGameInstance::Get().Play_BGM(TEXT("BGM_Title"), 0.5f);
+
 	return S_OK;
 }
 
@@ -32,6 +34,8 @@ void CLevel_Logo::Update(f32_t fTimeDelta)
 {
 	if (m_isRequestChange || CGameInstance::Get().Get_DIKeyState(DIK_SPACE) & 0x80)
 	{
+		CGameInstance::Get().Stop_BGM();
+
 		if (FAILED(CGameInstance::Get().Change_Level(ETOUI(LEVEL::LOADING), CLevel_Loading::Create(m_pDevice, m_pContext, LEVEL::GAMEPLAY))))
 		{
 			MSG_BOX("Failed to Change Level");

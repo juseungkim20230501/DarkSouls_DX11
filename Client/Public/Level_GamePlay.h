@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Client_Defines.h"
 #include "Level.h"
@@ -11,6 +11,8 @@ NS_END
 NS_BEGIN(Client)
 
 class CAsylum_Demon;
+class CCamera_Player;
+class CHUD_Title;
 
 class CLevel_GamePlay final : public CLevel
 {
@@ -29,6 +31,8 @@ private:
 	shared_ptr<CPlayer>           m_pPlayer    = { nullptr };
 	shared_ptr<CCollision> m_pCollision = { nullptr };
 	shared_ptr<CAsylum_Demon> m_pBoss = { nullptr };
+	shared_ptr<CCamera_Player> m_pCamera = { nullptr };
+	shared_ptr<CHUD_Title> m_pTitle = { nullptr };
 
 private:
 	HRESULT Ready_Lights();

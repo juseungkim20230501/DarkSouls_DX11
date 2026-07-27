@@ -29,6 +29,8 @@
 #include "HUD_Icon.h"
 #include "HUD_Interact.h"
 #include "HUD_Gain.h"
+#include "HUD_Title.h"
+#include "HUD_Fade.h"
 #include "HUD_Slot_Icon.h"
 #include "Menu.h"
 #include "Equip_Window.h"
@@ -67,6 +69,9 @@ HRESULT CLevel_GamePlay::Initialize()
 	if (FAILED(Ready_Layer_Camera(TEXT("Layer_Camera"), pPlayerWorldMatrix)))
 		return E_FAIL;
 
+	if (m_pPlayer && m_pCamera)
+		m_pPlayer->Set_Camera(m_pCamera);
+
 	if (FAILED(Ready_Layer_Monster(TEXT("Layer_Monster"))))
 		return E_FAIL;
 
@@ -77,6 +82,25 @@ HRESULT CLevel_GamePlay::Initialize()
 		return E_FAIL;
 
 	CGameInstance::Get().Set_CursorLock(true);
+	CGameInstance::Get().Play_BGM(TEXT("BGM_Wind"), 0.3f);
+
+	/* 검은 화면 페이드인 오버레이 (UI 최상단). 페이드가 끝나면 지역명 타이틀 표시 */
+	CHUD_Fade::HUD_FADE_DESC FadeDesc{};
+	FadeDesc.fX = 640.f;
+	FadeDesc.fY = 360.f;
+	FadeDesc.fSizeX = 1280.f;
+	FadeDesc.fSizeY = 720.f;
+
+	shared_ptr<CGameObject> pFadeObj{};
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Fade"),
+		ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_UI"), &FadeDesc, &pFadeObj)))
+		return E_FAIL;
+
+	if (auto pFade = dynamic_pointer_cast<CHUD_Fade>(pFadeObj))
+	{
+		auto pTitle = m_pTitle;
+		pFade->Set_OnComplete([pTitle]() { if (pTitle) pTitle->Start_Fade(); });
+	}
 
 	return S_OK;
 }
@@ -142,9 +166,13 @@ HRESULT CLevel_GamePlay::Ready_Layer_Camera(const wstring_t& strLayerTag, const 
 	CameraDesc.pCollisionCom = m_pCollision;
 
 
+	shared_ptr<CGameObject> pCameraObject;
+
 	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Camera_Player"),
-		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &CameraDesc)))
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &CameraDesc, &pCameraObject)))
 		return E_FAIL;
+
+	m_pCamera = dynamic_pointer_cast<CCamera_Player>(pCameraObject);
 
 	return S_OK;
 }
@@ -463,6 +491,8 @@ HRESULT CLevel_GamePlay::Ready_Layer_Boss(const wstring_t& strLayerTag)
 			pBoss->Set_CollisionCom(m_pCollision);
 		if (m_pPlayer)
 			pBoss->Set_TargetTransformCom(m_pPlayer->Get_Transform());
+		if (m_pCamera)
+			pBoss->Set_Camera(m_pCamera);
 
 		m_pBoss = pBoss;
 	}
@@ -500,32 +530,32 @@ HRESULT CLevel_GamePlay::Ready_Layer_Object(const wstring_t& strLayerTag)
 
 	fclose(fp);
 
-	FILE* fp2 = nullptr;
-	fopen_s(&fp2, "../Bin/Data/Breakable_Wall_Placements.dat", "rb");
-	if (!fp2)
-		return S_OK;
+	//FILE* fp2 = nullptr;
+	//fopen_s(&fp2, "../Bin/Data/Breakable_Wall_Placements.dat", "rb");
+	//if (!fp2)
+	//	return S_OK;
 
-	uint32_t iWallCount = 0;
-	fread(&iWallCount, sizeof(uint32_t), 1, fp2);
+	//uint32_t iWallCount = 0;
+	//fread(&iWallCount, sizeof(uint32_t), 1, fp2);
 
-	for (uint32_t i = 0; i < iWallCount; ++i)
-	{
-		CBreakable_Wall::BREAKABLEWALL_DESC desc{};
-		fread(&desc, sizeof(CBreakable_Wall::BREAKABLEWALL_DESC), 1, fp2);
+	//for (uint32_t i = 0; i < iWallCount; ++i)
+	//{
+	//	CBreakable_Wall::BREAKABLEWALL_DESC desc{};
+	//	fread(&desc, sizeof(CBreakable_Wall::BREAKABLEWALL_DESC), 1, fp2);
 
-		shared_ptr<CGameObject> pObj;
-		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Breakable_Wall"),
-			ETOUI(LEVEL::GAMEPLAY), strLayerTag, &desc, &pObj)))
-		{
-			fclose(fp2);
-			return E_FAIL;
-		}
+	//	shared_ptr<CGameObject> pObj;
+	//	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Breakable_Wall"),
+	//		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &desc, &pObj)))
+	//	{
+	//		fclose(fp2);
+	//		return E_FAIL;
+	//	}
 
-		if (m_pCollision)
-			dynamic_pointer_cast<CBreakable_Wall>(pObj)->Set_CollisionTarget(m_pCollision);
-	}
+	//	if (m_pCollision)
+	//		dynamic_pointer_cast<CBreakable_Wall>(pObj)->Set_CollisionTarget(m_pCollision);
+	//}
 
-	fclose(fp2);
+	//fclose(fp2);
 
 	FILE* fp2_1 = nullptr;
 	fopen_s(&fp2_1, "../Bin/Data/Breakable_Balcony_Placements.dat", "rb");
@@ -820,10 +850,22 @@ HRESULT CLevel_GamePlay::Ready_Layer_UI(const wstring_t& strLayerTag)
 		fread(&HPGaugeDesc, sizeof(CHUD_Gauge::HUD_GAUGE_DESC), 1, fp);
 		fclose(fp);
 	}
+	/* Fill Rect가 없는 구버전 .dat 폴백: 프레임과 동일하게 맞춤 */
+	if (HPGaugeDesc.fFillSizeX < 2.f)
+	{
+		HPGaugeDesc.fFillX = HPGaugeDesc.fX;
+		HPGaugeDesc.fFillY = HPGaugeDesc.fY;
+		HPGaugeDesc.fFillSizeX = HPGaugeDesc.fSizeX;
+		HPGaugeDesc.fFillSizeY = HPGaugeDesc.fSizeY;
+	}
 
+	shared_ptr<CGameObject> pHPGaugeObj{};
 	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Gauge"),
-		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &HPGaugeDesc)))
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &HPGaugeDesc, &pHPGaugeObj)))
 		return E_FAIL;
+
+	if (m_pPlayer)
+		m_pPlayer->Set_HPGauge(dynamic_pointer_cast<CHUD_Gauge>(pHPGaugeObj));
 
 	CHUD_Gauge::HUD_GAUGE_DESC StaminaGaugeDesc{};
 	fopen_s(&fp, "../Bin/Data/HUD_StaminaGauge_Placements.dat", "rb");
@@ -831,6 +873,14 @@ HRESULT CLevel_GamePlay::Ready_Layer_UI(const wstring_t& strLayerTag)
 	{
 		fread(&StaminaGaugeDesc, sizeof(CHUD_Gauge::HUD_GAUGE_DESC), 1, fp);
 		fclose(fp);
+	}
+	/* Fill Rect가 없는 구버전 .dat 폴백: 프레임과 동일하게 맞춤 */
+	if (StaminaGaugeDesc.fFillSizeX < 2.f)
+	{
+		StaminaGaugeDesc.fFillX = StaminaGaugeDesc.fX;
+		StaminaGaugeDesc.fFillY = StaminaGaugeDesc.fY;
+		StaminaGaugeDesc.fFillSizeX = StaminaGaugeDesc.fSizeX;
+		StaminaGaugeDesc.fFillSizeY = StaminaGaugeDesc.fSizeY;
 	}
 
 	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Gauge"),
@@ -961,6 +1011,30 @@ HRESULT CLevel_GamePlay::Ready_Layer_UI(const wstring_t& strLayerTag)
 
 	if (m_pPlayer)
 		m_pPlayer->Set_GainHUD(dynamic_pointer_cast<CHUD_Gain>(pGainObj));
+
+	/* 지역명 타이틀: 게임플레이 진입과 동시에 표시했다가 서서히 사라진다 */
+	CHUD_Title::HUD_TITLE_DESC TitleDesc{};
+	TitleDesc.fSizeX = 500.f;
+	TitleDesc.fSizeY = 120.f;
+	TitleDesc.fX = 640.f;
+	TitleDesc.fY = 250.f;
+	TitleDesc.vUVOffset = { 0.f, 0.f };
+	TitleDesc.vUVScale  = { 1.f, 1.f };
+
+	fopen_s(&fp, "../Bin/Data/HUD_Title_Placements.dat", "rb");
+	if (fp)
+	{
+		fread(&TitleDesc, sizeof(CHUD_Title::HUD_TITLE_DESC), 1, fp);
+		fclose(fp);
+	}
+
+	shared_ptr<CGameObject> pTitleObj{};
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Title"),
+		ETOUI(LEVEL::GAMEPLAY), strLayerTag, &TitleDesc, &pTitleObj)))
+		return E_FAIL;
+
+	/* 타이틀은 숨겨두고, 화면 페이드인이 끝나면 표시한다 (페이드 오버레이는 Initialize 끝에서 생성) */
+	m_pTitle = dynamic_pointer_cast<CHUD_Title>(pTitleObj);
 
 	/* Equip slot icons: left=shield, bottom=potion, right=weapon (top slot unused for now) */
 	CHUD_Slot_Icon::HUD_SLOT_ICON_DESC WeaponIconDesc{};
