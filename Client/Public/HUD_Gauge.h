@@ -19,6 +19,10 @@ public:
 		float2_t vFillUVOffset = { 0.f, 0.f };
 		float2_t vFillUVScale = { 1.f, 1.f };
 		f32_t fFillRatio = { 1.f };
+		f32_t fFillX = { 0.f };
+		f32_t fFillY = { 0.f };
+		f32_t fFillSizeX = { 1.f };
+		f32_t fFillSizeY = { 1.f };
 	} HUD_GAUGE_DESC;
 
 private:
@@ -37,6 +41,7 @@ public:
 
 public:
 	void Set_FillRatio(f32_t fFillRatio);
+	void Set_FillRect(f32_t fX, f32_t fY, f32_t fSizeX, f32_t fSizeY);
 
 private:
 	shared_ptr<CShader> m_pShaderCom = { nullptr };
@@ -48,6 +53,10 @@ private:
 	float2_t m_vFillUVOffset = { 0.f, 0.f };
 	float2_t m_vFillUVScale = { 1.f, 1.f };
 	f32_t m_fFillRatio = { 1.f };
+	f32_t m_fFillX = { 0.f };
+	f32_t m_fFillY = { 0.f };
+	f32_t m_fFillSizeX = { 1.f };
+	f32_t m_fFillSizeY = { 1.f };
 
 private:
 	HRESULT Ready_Components();

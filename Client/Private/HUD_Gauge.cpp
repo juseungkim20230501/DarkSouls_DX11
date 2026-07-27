@@ -23,6 +23,10 @@ HRESULT CHUD_Gauge::Initialize(void* pArg)
     m_vFillUVOffset = pDesc->vFillUVOffset;
     m_vFillUVScale = pDesc->vFillUVScale;
     m_fFillRatio = pDesc->fFillRatio;
+    m_fFillX = pDesc->fFillX;
+    m_fFillY = pDesc->fFillY;
+    m_fFillSizeX = pDesc->fFillSizeX;
+    m_fFillSizeY = pDesc->fFillSizeY;
 
     if (FAILED(__super::Initialize(pDesc)))
         return E_FAIL;
@@ -82,6 +86,14 @@ void CHUD_Gauge::Set_FillRatio(f32_t fFillRatio)
     m_fFillRatio = fFillRatio;
 }
 
+void CHUD_Gauge::Set_FillRect(f32_t fX, f32_t fY, f32_t fSizeX, f32_t fSizeY)
+{
+    m_fFillX = fX;
+    m_fFillY = fY;
+    m_fFillSizeX = fSizeX;
+    m_fFillSizeY = fSizeY;
+}
+
 HRESULT CHUD_Gauge::Ready_Components()
 {
     /* For.Com_Texture_Frame */
@@ -105,7 +117,10 @@ HRESULT CHUD_Gauge::Ready_Components()
 
 HRESULT CHUD_Gauge::Bind_ShaderResources_Fill()
 {
-    if (FAILED(m_pTransformCom->Bind_ShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    /* frame과 별개 크기/위치로 움직여야 하므로 m_pTransformCom(프레임 사각형)을 쓰지 않고 자체 월드행렬을 계산 */
+    float4x4_t FillWorldMatrix = Compute_WorldMatrix(m_fFillX, m_fFillY, m_fFillSizeX, m_fFillSizeY);
+
+    if (FAILED(m_pShaderCom->Bind_Matrix("g_WorldMatrix", &FillWorldMatrix)))
         return E_FAIL;
 
     if (FAILED(__super::Bind_ShaderResource(m_pShaderCom, "g_ViewMatrix", D3DTS::VIEW)))

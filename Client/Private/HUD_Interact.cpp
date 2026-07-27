@@ -27,7 +27,7 @@ HRESULT CHUD_Interact::Initialize(void* pArg)
 	if (FAILED(Ready_Components()))
 		return E_FAIL;
 
-	m_fAlpha = 0.7f;
+	m_fAlpha = 0.9f;
 	m_bVisible = false;
 
 	return S_OK;

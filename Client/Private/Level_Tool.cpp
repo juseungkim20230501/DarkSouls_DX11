@@ -203,6 +203,10 @@ HRESULT CLevel_Tool::Ready_Layer_HUD(const wstring_t& strLayerTag)
 	m_InputHPGaugeDesc.vFillUVOffset = { 0.0000f, 0.4719f };
 	m_InputHPGaugeDesc.vFillUVScale  = { 0.0703f, 0.0344f };
 	m_InputHPGaugeDesc.fFillRatio = 1.f;
+	m_InputHPGaugeDesc.fFillX = 150.f;
+	m_InputHPGaugeDesc.fFillY = 630.f;
+	m_InputHPGaugeDesc.fFillSizeX = 250.f;
+	m_InputHPGaugeDesc.fFillSizeY = 21.f;
 
 	fopen_s(&fp, "../Bin/Data/HUD_HPGauge_Placements.dat", "rb");
 	if (fp)
@@ -227,6 +231,10 @@ HRESULT CLevel_Tool::Ready_Layer_HUD(const wstring_t& strLayerTag)
 	m_InputStaminaGaugeDesc.vFillUVOffset = { 0.0000f, 0.5312f };
 	m_InputStaminaGaugeDesc.vFillUVScale  = { 0.0703f, 0.0344f };
 	m_InputStaminaGaugeDesc.fFillRatio = 1.f;
+	m_InputStaminaGaugeDesc.fFillX = 150.f;
+	m_InputStaminaGaugeDesc.fFillY = 660.f;
+	m_InputStaminaGaugeDesc.fFillSizeX = 250.f;
+	m_InputStaminaGaugeDesc.fFillSizeY = 21.f;
 
 	fopen_s(&fp, "../Bin/Data/HUD_StaminaGauge_Placements.dat", "rb");
 	if (fp)
@@ -403,6 +411,27 @@ HRESULT CLevel_Tool::Ready_Layer_HUD(const wstring_t& strLayerTag)
 
 	if (m_pHUDGainObject)
 		m_pHUDGainObject->Show(ITEM_ID::ESTUS_FLASK, 3);
+
+	m_InputHUDTitleDesc.fSizeX = 500.f;
+	m_InputHUDTitleDesc.fSizeY = 120.f;
+	m_InputHUDTitleDesc.fX = 640.f;
+	m_InputHUDTitleDesc.fY = 250.f;
+	m_InputHUDTitleDesc.vUVOffset = { 0.f, 0.f };
+	m_InputHUDTitleDesc.vUVScale  = { 1.f, 1.f };
+
+	fopen_s(&fp, "../Bin/Data/HUD_Title_Placements.dat", "rb");
+	if (fp)
+	{
+		fread(&m_InputHUDTitleDesc, sizeof(CHUD_Title::HUD_TITLE_DESC), 1, fp);
+		fclose(fp);
+	}
+
+	pObj = nullptr;
+	if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_HUD_Title"),
+		ETOUI(LEVEL::TOOL), strLayerTag, &m_InputHUDTitleDesc, &pObj)))
+		return E_FAIL;
+
+	m_pHUDTitleObject = dynamic_pointer_cast<CHUD_Title>(pObj);
 
 	m_InputWeaponSlotIconDesc.fSizeX = 50.f;
 	m_InputWeaponSlotIconDesc.fSizeY = 50.f;
@@ -2719,6 +2748,7 @@ void CLevel_Tool::Render_Panel_Spawn()
 			ImGui::Separator();
 			ImGui::Text("HP Gauge");
 
+			ImGui::Text("Frame");
 			bool bHPDirty = false;
 			bHPDirty |= ImGui::DragFloat("X##hp", &m_InputHPGaugeDesc.fX, 1.f);
 			bHPDirty |= ImGui::DragFloat("Y##hp", &m_InputHPGaugeDesc.fY, 1.f);
@@ -2727,6 +2757,16 @@ void CLevel_Tool::Render_Panel_Spawn()
 
 			if (bHPDirty && m_pHPGaugeObject)
 				m_pHPGaugeObject->Set_Rect(m_InputHPGaugeDesc.fX, m_InputHPGaugeDesc.fY, m_InputHPGaugeDesc.fSizeX, m_InputHPGaugeDesc.fSizeY);
+
+			ImGui::Text("Fill");
+			bool bHPFillRectDirty = false;
+			bHPFillRectDirty |= ImGui::DragFloat("X##hpfill", &m_InputHPGaugeDesc.fFillX, 1.f);
+			bHPFillRectDirty |= ImGui::DragFloat("Y##hpfill", &m_InputHPGaugeDesc.fFillY, 1.f);
+			bHPFillRectDirty |= ImGui::DragFloat("SizeX##hpfill", &m_InputHPGaugeDesc.fFillSizeX, 1.f);
+			bHPFillRectDirty |= ImGui::DragFloat("SizeY##hpfill", &m_InputHPGaugeDesc.fFillSizeY, 1.f);
+
+			if (bHPFillRectDirty && m_pHPGaugeObject)
+				m_pHPGaugeObject->Set_FillRect(m_InputHPGaugeDesc.fFillX, m_InputHPGaugeDesc.fFillY, m_InputHPGaugeDesc.fFillSizeX, m_InputHPGaugeDesc.fFillSizeY);
 
 			if (ImGui::SliderFloat("Fill##hp", &m_InputHPGaugeDesc.fFillRatio, 0.f, 1.f) && m_pHPGaugeObject)
 				m_pHPGaugeObject->Set_FillRatio(m_InputHPGaugeDesc.fFillRatio);
@@ -2747,6 +2787,7 @@ void CLevel_Tool::Render_Panel_Spawn()
 			ImGui::Separator();
 			ImGui::Text("Stamina Gauge");
 
+			ImGui::Text("Frame");
 			bool bStaminaDirty = false;
 			bStaminaDirty |= ImGui::DragFloat("X##stamina", &m_InputStaminaGaugeDesc.fX, 1.f);
 			bStaminaDirty |= ImGui::DragFloat("Y##stamina", &m_InputStaminaGaugeDesc.fY, 1.f);
@@ -2755,6 +2796,16 @@ void CLevel_Tool::Render_Panel_Spawn()
 
 			if (bStaminaDirty && m_pStaminaGaugeObject)
 				m_pStaminaGaugeObject->Set_Rect(m_InputStaminaGaugeDesc.fX, m_InputStaminaGaugeDesc.fY, m_InputStaminaGaugeDesc.fSizeX, m_InputStaminaGaugeDesc.fSizeY);
+
+			ImGui::Text("Fill");
+			bool bStaminaFillRectDirty = false;
+			bStaminaFillRectDirty |= ImGui::DragFloat("X##staminafill", &m_InputStaminaGaugeDesc.fFillX, 1.f);
+			bStaminaFillRectDirty |= ImGui::DragFloat("Y##staminafill", &m_InputStaminaGaugeDesc.fFillY, 1.f);
+			bStaminaFillRectDirty |= ImGui::DragFloat("SizeX##staminafill", &m_InputStaminaGaugeDesc.fFillSizeX, 1.f);
+			bStaminaFillRectDirty |= ImGui::DragFloat("SizeY##staminafill", &m_InputStaminaGaugeDesc.fFillSizeY, 1.f);
+
+			if (bStaminaFillRectDirty && m_pStaminaGaugeObject)
+				m_pStaminaGaugeObject->Set_FillRect(m_InputStaminaGaugeDesc.fFillX, m_InputStaminaGaugeDesc.fFillY, m_InputStaminaGaugeDesc.fFillSizeX, m_InputStaminaGaugeDesc.fFillSizeY);
 
 			if (ImGui::SliderFloat("Fill##stamina", &m_InputStaminaGaugeDesc.fFillRatio, 0.f, 1.f) && m_pStaminaGaugeObject)
 				m_pStaminaGaugeObject->Set_FillRatio(m_InputStaminaGaugeDesc.fFillRatio);
@@ -2992,6 +3043,38 @@ void CLevel_Tool::Render_Panel_Spawn()
 				if (fp)
 				{
 					fwrite(&m_InputHUDGainDesc, sizeof(CHUD_Gain::HUD_GAIN_DESC), 1, fp);
+					fclose(fp);
+				}
+			}
+
+			ImGui::Separator();
+			ImGui::Text("HUD Title (Menu21)");
+
+			bool bTitleDirty = false;
+			bTitleDirty |= ImGui::DragFloat("X##title", &m_InputHUDTitleDesc.fX, 1.f);
+			bTitleDirty |= ImGui::DragFloat("Y##title", &m_InputHUDTitleDesc.fY, 1.f);
+			bTitleDirty |= ImGui::DragFloat("SizeX##title", &m_InputHUDTitleDesc.fSizeX, 1.f);
+			bTitleDirty |= ImGui::DragFloat("SizeY##title", &m_InputHUDTitleDesc.fSizeY, 1.f);
+
+			if (bTitleDirty && m_pHUDTitleObject)
+				m_pHUDTitleObject->Set_Rect(m_InputHUDTitleDesc.fX, m_InputHUDTitleDesc.fY, m_InputHUDTitleDesc.fSizeX, m_InputHUDTitleDesc.fSizeY);
+
+			bool bTitleUVDirty = false;
+			bTitleUVDirty |= ImGui::DragFloat2("UV Offset##title", &m_InputHUDTitleDesc.vUVOffset.x, 0.001f);
+			bTitleUVDirty |= ImGui::DragFloat2("UV Scale##title", &m_InputHUDTitleDesc.vUVScale.x, 0.001f);
+
+			if (bTitleUVDirty && m_pHUDTitleObject)
+				m_pHUDTitleObject->Set_UV(m_InputHUDTitleDesc.vUVOffset, m_InputHUDTitleDesc.vUVScale);
+
+			if (ImGui::Button("Save##HUDTitle"))
+			{
+				CreateDirectoryA("../Bin/Data", nullptr);
+
+				FILE* fp = nullptr;
+				fopen_s(&fp, "../Bin/Data/HUD_Title_Placements.dat", "wb");
+				if (fp)
+				{
+					fwrite(&m_InputHUDTitleDesc, sizeof(CHUD_Title::HUD_TITLE_DESC), 1, fp);
 					fclose(fp);
 				}
 			}

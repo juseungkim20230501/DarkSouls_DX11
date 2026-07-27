@@ -26,6 +26,7 @@
 #include "HUD_Icon.h"
 #include "HUD_Interact.h"
 #include "HUD_Gain.h"
+#include "HUD_Title.h"
 #include "HUD_Slot_Icon.h"
 #include "Menu.h"
 #include "Equip_Window.h"
@@ -177,6 +178,10 @@ private:
 	/* For. HUD_Gain */
 	shared_ptr<CHUD_Gain>						m_pHUDGainObject;
 	CHUD_Gain::HUD_GAIN_DESC					m_InputHUDGainDesc = {};
+
+	/* For. HUD_Title */
+	shared_ptr<CHUD_Title>						m_pHUDTitleObject;
+	CHUD_Title::HUD_TITLE_DESC					m_InputHUDTitleDesc = {};
 
 	/* For. HUD_Slot_Icon (Weapon / Shield / Potion) */
 	shared_ptr<CHUD_Slot_Icon>					m_pWeaponSlotIconObject;

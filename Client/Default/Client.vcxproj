@@ -44,6 +44,8 @@
     <ClCompile Include="..\Private\HUD_Icon.cpp" />
     <ClCompile Include="..\Private\HUD_Interact.cpp" />
     <ClCompile Include="..\Private\HUD_Slot_Icon.cpp" />
+    <ClCompile Include="..\Private\HUD_Title.cpp" />
+    <ClCompile Include="..\Private\HUD_Fade.cpp" />
     <ClCompile Include="..\Private\Inventory.cpp" />
     <ClCompile Include="..\Private\Item.cpp" />
     <ClCompile Include="..\Private\Menu.cpp" />
@@ -109,6 +111,8 @@
     <ClInclude Include="..\Public\HUD_Icon.h" />
     <ClInclude Include="..\Public\HUD_Interact.h" />
     <ClInclude Include="..\Public\HUD_Slot_Icon.h" />
+    <ClInclude Include="..\Public\HUD_Title.h" />
+    <ClInclude Include="..\Public\HUD_Fade.h" />
     <ClInclude Include="..\Public\Interactable.h" />
     <ClInclude Include="..\Public\Inventory.h" />
     <ClInclude Include="..\Public\Item.h" />

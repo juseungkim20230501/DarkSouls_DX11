@@ -205,6 +205,9 @@
     <Filter Include="02. GameObjects\Effect">
       <UniqueIdentifier>{3b4d66ee-e37b-4485-96b4-2c4673da2849}</UniqueIdentifier>
     </Filter>
+    <Filter Include="03. UIObjects\HUD\Title">
+      <UniqueIdentifier>{9e3973d0-fa66-4557-be0e-265ab7b332d7}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Client.cpp">
@@ -389,6 +392,12 @@
     </ClCompile>
     <ClCompile Include="..\Private\Torch.cpp">
       <Filter>02. GameObjects\Torch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\HUD_Title.cpp">
+      <Filter>03. UIObjects\HUD\Title</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\HUD_Fade.cpp">
+      <Filter>03. UIObjects\HUD\Title</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -598,6 +607,12 @@
     </ClInclude>
     <ClInclude Include="..\Public\Torch.h">
       <Filter>02. GameObjects\Torch</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\HUD_Title.h">
+      <Filter>03. UIObjects\HUD\Title</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\HUD_Fade.h">
+      <Filter>03. UIObjects\HUD\Title</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
