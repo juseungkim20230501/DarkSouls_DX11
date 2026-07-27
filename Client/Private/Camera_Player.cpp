@@ -1,4 +1,4 @@
-#include "Camera_Player.h"
+﻿#include "Camera_Player.h"
 
 #include "GameInstance.h"
 
@@ -32,8 +32,16 @@ HRESULT CCamera_Player::Initialize(void* pArg)
 		return E_FAIL;
 
 	vector_t vLook = XMVector3Normalize(m_pTransformCom->Get_State(STATE::LOOK));
-	m_fYaw   = atan2f(XMVectorGetX(vLook), XMVectorGetZ(vLook));
 	m_fPitch = -asinf(XMVectorGetY(vLook));
+
+	/* 시작 시 카메라가 플레이어 뒤에서 같은 방향을 보도록 yaw를 플레이어 정면 기준으로 설정 */
+	if (m_pPlayerWorldMatrix)
+	{
+		vector_t vPlayerLook = XMVector3Normalize(XMLoadFloat4x4(m_pPlayerWorldMatrix).r[ETOUI(STATE::LOOK)]);
+		m_fYaw = atan2f(XMVectorGetX(vPlayerLook), XMVectorGetZ(vPlayerLook));
+	}
+	else
+		m_fYaw = atan2f(XMVectorGetX(vLook), XMVectorGetZ(vLook));
 
 	m_fCurDistance        = m_fDistance;
 	m_fCurPitchLimitDown  = XMConvertToRadians(45.f);
@@ -49,6 +57,18 @@ void CCamera_Player::Set_ZoneOverride(f32_t fDistance, f32_t fPitchLimitDown)
 	m_fZoneOverridePitchLimitDown = fPitchLimitDown;
 }
 
+void CCamera_Player::Start_Shake(f32_t fIntensity, f32_t fDuration)
+{
+	m_fShakeIntensity = fIntensity;
+	m_fShakeDuration  = fDuration;
+	m_fShakeRemaining = fDuration;
+}
+
+void CCamera_Player::Set_ExecutionCam()
+{
+	m_isExecCamActive = true;
+}
+
 void CCamera_Player::Priority_Update(f32_t fTimeDelta)
 {
 }
@@ -58,15 +78,43 @@ void CCamera_Player::Update(f32_t fTimeDelta)
 	constexpr f32_t fLockOnHeightOffset = 0.3f;
 	constexpr f32_t fHeightBlendSpeed   = 5.f;
 
+	/* 처형(앞/뒤잡) 시네마틱 카메라 파라미터 */
+	constexpr f32_t fExecCam_Height     = 1.0f;   /* 허리 높이 피벗 */
+	constexpr f32_t fExecCam_Distance   = 1.9f;   /* 근접 */
+	constexpr f32_t fExecCam_YawOffset  = 120.f;   /* 플레이어 정면 기준 우측으로 (오른손·허리 프레이밍). 반대편이면 부호 반전 */
+	constexpr f32_t fExecCam_Pitch      = 6.f;    /* 살짝 내려다봄(+아래) */
+	constexpr f32_t fExecCam_BlendSpeed = 6.f;    /* 진입/복귀 블렌드 속도 */
+
+	bool_t bExec = m_isExecCamActive;
+	m_isExecCamActive = false;
+
 	bool_t isLockOn = m_pLockOnPoint && m_pLockOnPoint->w > 0.f;
 
-	f32_t fTargetHeight = m_fHeight + (isLockOn ? fLockOnHeightOffset : 0.f);
-	f32_t fHeightLerp   = min(1.f, fHeightBlendSpeed * fTimeDelta);
+	f32_t fTargetHeight = bExec ? fExecCam_Height : (m_fHeight + (isLockOn ? fLockOnHeightOffset : 0.f));
+	f32_t fHeightLerp   = min(1.f, (bExec ? fExecCam_BlendSpeed : fHeightBlendSpeed) * fTimeDelta);
 	m_fCurHeight += (fTargetHeight - m_fCurHeight) * fHeightLerp;
 
 	vector_t vPivot = XMLoadFloat4x4(m_pPlayerWorldMatrix).r[ETOUI(STATE::POSITION)] + XMVectorSet(0.f, m_fCurHeight, 0.f, 0.f);
 
-	if (isLockOn)
+	if (bExec)
+	{
+		/* 플레이어 정면 기준으로 카메라 각도를 강제해 허리·오른손이 보이게 프레이밍 */
+		vector_t vPlayerLook = XMVector3Normalize(XMLoadFloat4x4(m_pPlayerWorldMatrix).r[ETOUI(STATE::LOOK)]);
+		f32_t fPlayerYaw = atan2f(XMVectorGetX(vPlayerLook), XMVectorGetZ(vPlayerLook));
+
+		f32_t fTargetYaw = fPlayerYaw + XM_PI + XMConvertToRadians(fExecCam_YawOffset);
+		f32_t fYawDiff = fTargetYaw - m_fYaw;
+		while (fYawDiff >  XM_PI) fYawDiff -= XM_2PI;
+		while (fYawDiff < -XM_PI) fYawDiff += XM_2PI;
+
+		f32_t fLerp = min(1.f, fExecCam_BlendSpeed * fTimeDelta);
+		m_fYaw   += fYawDiff * fLerp;
+		m_fPitch += (XMConvertToRadians(fExecCam_Pitch) - m_fPitch) * fLerp;
+
+		if (m_fYaw >  XM_PI) m_fYaw -= XM_2PI;
+		if (m_fYaw < -XM_PI) m_fYaw += XM_2PI;
+	}
+	else if (isLockOn)
 	{
 		constexpr f32_t fLockOnFollowSpeed = 8.f;
 
@@ -98,10 +146,10 @@ void CCamera_Player::Update(f32_t fTimeDelta)
 	constexpr f32_t fPitchLimitUp = XMConvertToRadians(20.f);
 
 	constexpr f32_t fZoneBlendSpeed = 3.f;
-	f32_t fTargetDistance       = m_isZoneOverrideActive ? m_fZoneOverrideDistance      : m_fDistance;
+	f32_t fTargetDistance       = bExec ? fExecCam_Distance : (m_isZoneOverrideActive ? m_fZoneOverrideDistance : m_fDistance);
 	f32_t fTargetPitchLimitDown = m_isZoneOverrideActive ? m_fZoneOverridePitchLimitDown : XMConvertToRadians(45.f);
 
-	f32_t fZoneLerp = min(1.f, fZoneBlendSpeed * fTimeDelta);
+	f32_t fZoneLerp = min(1.f, (bExec ? fExecCam_BlendSpeed : fZoneBlendSpeed) * fTimeDelta);
 	m_fCurDistance       += (fTargetDistance - m_fCurDistance) * fZoneLerp;
 	m_fCurPitchLimitDown += (fTargetPitchLimitDown - m_fCurPitchLimitDown) * fZoneLerp;
 
@@ -129,6 +177,18 @@ void CCamera_Player::Update(f32_t fTimeDelta)
 	fCamDistance = max(fCamDistance, 0.1f);
 
 	m_pTransformCom->Set_State(STATE::POSITION, vPivot - vLook * fCamDistance);
+
+	if (m_fShakeRemaining > 0.f)
+	{
+		m_fShakeRemaining = max(0.f, m_fShakeRemaining - fTimeDelta);
+
+		f32_t fDecay = m_fShakeRemaining / m_fShakeDuration;
+		f32_t fOffsetX = (rand() / static_cast<f32_t>(RAND_MAX) * 2.f - 1.f) * m_fShakeIntensity * fDecay;
+		f32_t fOffsetY = (rand() / static_cast<f32_t>(RAND_MAX) * 2.f - 1.f) * m_fShakeIntensity * fDecay;
+
+		m_pTransformCom->Set_State(STATE::POSITION,
+			m_pTransformCom->Get_State(STATE::POSITION) + mRot.r[0] * fOffsetX + mRot.r[1] * fOffsetY);
+	}
 
 	__super::Update_PipeLine();
 }

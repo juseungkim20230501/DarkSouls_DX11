@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Client_Defines.h"
 #include "Camera.h"
@@ -38,6 +38,8 @@ public:
 
 public:
 	void Set_ZoneOverride(f32_t fDistance, f32_t fPitchLimitDown);
+	void Start_Shake(f32_t fIntensity, f32_t fDuration);
+	void Set_ExecutionCam();	/* 처형(앞/뒤잡) 중 매 프레임 호출: 허리 높이·근접·오른손 프레이밍 */
 
 private:
 	f32_t m_fMouseSensor = {};
@@ -57,6 +59,13 @@ private:
 	f32_t  m_fCurDistance = {};
 	f32_t  m_fCurPitchLimitDown = {};
 	f32_t  m_fCurHeight = {};
+
+private:
+	f32_t m_fShakeIntensity = {};
+	f32_t m_fShakeDuration  = {};
+	f32_t m_fShakeRemaining = {};
+
+	bool_t m_isExecCamActive = { false };
 
 public:
 	static unique_ptr<CCamera_Player> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
