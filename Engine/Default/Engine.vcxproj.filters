@@ -166,6 +166,9 @@
     <Filter Include="02. Utility\04. Component\VIBuffer\Instance\Point">
       <UniqueIdentifier>{b5cdab58-f2a1-4150-bfca-86c81b4aac8d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. Utility\09. Sound">
+      <UniqueIdentifier>{d4510a7d-911a-4c6d-bcde-affaad5f052d}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Public\Engine_Defines.h">
@@ -330,6 +333,9 @@
     <ClInclude Include="..\Public\Font_Manager.h">
       <Filter>02. Utility\07. Fonts\Manager</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\Sound_Manager.h">
+      <Filter>02. Utility\09. Sound</Filter>
+    </ClInclude>
     <ClInclude Include="..\Public\RenderTarget.h">
       <Filter>02. Utility\08. RenderTargets</Filter>
     </ClInclude>
@@ -487,6 +493,9 @@
     </ClCompile>
     <ClCompile Include="..\Private\Font_Manager.cpp">
       <Filter>02. Utility\07. Fonts\Manager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Sound_Manager.cpp">
+      <Filter>02. Utility\09. Sound</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\RenderTarget.cpp">
       <Filter>02. Utility\08. RenderTargets</Filter>

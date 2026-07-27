@@ -1,4 +1,4 @@
-#include "GameInstance.h"
+﻿#include "GameInstance.h"
 
 #include "Graphic_Device.h"
 #include "Input_Device.h"
@@ -13,6 +13,7 @@
 #include "Light_Manager.h"
 #include "Font_Manager.h"
 #include "Target_Manager.h"
+#include "Sound_Manager.h"
 
 CGameInstance::CGameInstance()
 {
@@ -78,6 +79,10 @@ HRESULT CGameInstance::Initialize_Engine(const ENGINE_DESC& EngineDesc, ComPtr<I
 	if (!m_pFont_Manager)
 		return E_FAIL;
 
+	m_pSound_Manager = CSound_Manager::Create();
+	if (!m_pSound_Manager)
+		return E_FAIL;
+
 	return S_OK;
 }
 
@@ -96,6 +101,16 @@ void CGameInstance::Update_Engine(f32_t fTimeDelta)
 	m_pObject_Manager->Late_Update(fTimeDelta);
 
 	m_pLevel_Manager->Update(fTimeDelta);
+
+	/* 3D 리스너를 카메라 기준으로 갱신 (인버스 뷰행렬 3행=forward, 2행=up) */
+	const float4_t* pCamPos = m_pPipeLine->Get_CamPosition();
+	const float4x4_t* pCamWorld = m_pPipeLine->Get_InverseTransform(D3DTS::VIEW);
+	m_pSound_Manager->Update_Listener(
+		float3_t(pCamPos->x, pCamPos->y, pCamPos->z),
+		float3_t(pCamWorld->_31, pCamWorld->_32, pCamWorld->_33),
+		float3_t(pCamWorld->_21, pCamWorld->_22, pCamWorld->_23));
+
+	m_pSound_Manager->Update();
 }
 
 HRESULT CGameInstance::Render_Begin(const float4_t* pClearColor)
@@ -318,6 +333,81 @@ void CGameInstance::Draw_Text(const wstring& strFontTag, const tchar_t* pText, c
 	return m_pFont_Manager->Draw(strFontTag, pText, vPosition, vColor, fRotation, vOrigin, fScale);
 }
 
+HRESULT CGameInstance::Load_Sound(const wstring_t& strSoundTag, const wstring_t& strFilePath)
+{
+	return m_pSound_Manager->Load_Sound(strSoundTag, strFilePath);
+}
+
+void CGameInstance::Play_Sound(const wstring_t& strSoundTag, f32_t fVolume, bool_t isLoop)
+{
+	m_pSound_Manager->Play_Sound(strSoundTag, fVolume, isLoop);
+}
+
+void CGameInstance::Play_BGM(const wstring_t& strSoundTag, f32_t fVolume)
+{
+	m_pSound_Manager->Play_BGM(strSoundTag, fVolume);
+}
+
+void CGameInstance::Stop_Sound(const wstring_t& strSoundTag)
+{
+	m_pSound_Manager->Stop_Sound(strSoundTag);
+}
+
+void CGameInstance::Stop_BGM()
+{
+	m_pSound_Manager->Stop_BGM();
+}
+
+void CGameInstance::Stop_All_Sounds()
+{
+	m_pSound_Manager->Stop_All_Sounds();
+}
+
+void CGameInstance::Set_SoundVolume(const wstring_t& strSoundTag, f32_t fVolume)
+{
+	m_pSound_Manager->Set_SoundVolume(strSoundTag, fVolume);
+}
+
+void CGameInstance::Set_MasterVolume(f32_t fVolume)
+{
+	m_pSound_Manager->Set_MasterVolume(fVolume);
+}
+
+HRESULT CGameInstance::Load_Sound_3D(const wstring_t& strSoundTag, const wstring_t& strFilePath)
+{
+	return m_pSound_Manager->Load_Sound_3D(strSoundTag, strFilePath);
+}
+
+void CGameInstance::Play_Sound_3D(const wstring_t& strSoundTag, const float3_t& vWorldPos, f32_t fVolume, f32_t fMinDistance, f32_t fMaxDistance)
+{
+	m_pSound_Manager->Play_Sound_3D(strSoundTag, vWorldPos, fVolume, fMinDistance, fMaxDistance);
+}
+
+void CGameInstance::Play_Sound_3D_OneShot(const wstring_t& strSoundTag, const float3_t& vWorldPos, f32_t fVolume, f32_t fMinDistance, f32_t fMaxDistance)
+{
+	m_pSound_Manager->Play_Sound_3D_OneShot(strSoundTag, vWorldPos, fVolume, fMinDistance, fMaxDistance);
+}
+
+uint32_t CGameInstance::Play_Sound_3D_Looping(const wstring_t& strSoundTag, const float3_t& vWorldPos, f32_t fVolume, f32_t fMinDistance, f32_t fMaxDistance)
+{
+	return m_pSound_Manager->Play_Sound_3D_Looping(strSoundTag, vWorldPos, fVolume, fMinDistance, fMaxDistance);
+}
+
+void CGameInstance::Update_Sound_3D(uint32_t iHandle, const float3_t& vWorldPos)
+{
+	m_pSound_Manager->Update_Sound_3D(iHandle, vWorldPos);
+}
+
+void CGameInstance::Stop_Sound_3D(uint32_t iHandle)
+{
+	m_pSound_Manager->Stop_Sound_3D(iHandle);
+}
+
+void CGameInstance::Stop_3D_Sounds()
+{
+	m_pSound_Manager->Stop_3D_Sounds();
+}
+
 HRESULT CGameInstance::Add_RenderTarget(const wstring_t& strTargetTag, uint32_t iWidth, uint32_t iHeight, DXGI_FORMAT ePixelFormat, const float4_t& vClearColor)
 {
 	return m_pTarget_Manager->Add_RenderTarget(strTargetTag, iWidth, iHeight, ePixelFormat, vClearColor);
@@ -359,6 +449,7 @@ HRESULT CGameInstance::Render_MRT(const wstring_t& strMRTTag, shared_ptr<class C
 
 void CGameInstance::Release_Engine()
 {
+	m_pSound_Manager.reset();
 	m_pTarget_Manager.reset();
 	m_pFont_Manager.reset();
 	m_pLight_Manager.reset();

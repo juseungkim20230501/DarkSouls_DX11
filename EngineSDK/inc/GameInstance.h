@@ -92,6 +92,23 @@ public: /* For.Font_Manager */
 	HRESULT Add_Font(const wstring& strFontTag, const tchar_t* pFontFilePath);
 	void Draw_Text(const wstring& strFontTag, const tchar_t* pText, const float2_t& vPosition, fvector_t vColor = Colors::White, f32_t fRotation = 0.f, const float2_t& vOrigin = float2_t(0.f, 0.f), f32_t fScale = 1.f);
 
+public: /* For.Sound_Manager */
+	HRESULT Load_Sound(const wstring_t& strSoundTag, const wstring_t& strFilePath);
+	void Play_Sound(const wstring_t& strSoundTag, f32_t fVolume = 1.f, bool_t isLoop = false);
+	void Play_BGM(const wstring_t& strSoundTag, f32_t fVolume = 1.f);
+	void Stop_Sound(const wstring_t& strSoundTag);
+	void Stop_BGM();
+	void Stop_All_Sounds();
+	void Set_SoundVolume(const wstring_t& strSoundTag, f32_t fVolume);
+	void Set_MasterVolume(f32_t fVolume);
+	HRESULT Load_Sound_3D(const wstring_t& strSoundTag, const wstring_t& strFilePath);
+	void Play_Sound_3D(const wstring_t& strSoundTag, const float3_t& vWorldPos, f32_t fVolume = 1.f, f32_t fMinDistance = 2.f, f32_t fMaxDistance = 20.f);
+	void Play_Sound_3D_OneShot(const wstring_t& strSoundTag, const float3_t& vWorldPos, f32_t fVolume = 1.f, f32_t fMinDistance = 2.f, f32_t fMaxDistance = 20.f);
+	uint32_t Play_Sound_3D_Looping(const wstring_t& strSoundTag, const float3_t& vWorldPos, f32_t fVolume = 1.f, f32_t fMinDistance = 2.f, f32_t fMaxDistance = 20.f);
+	void Update_Sound_3D(uint32_t iHandle, const float3_t& vWorldPos);
+	void Stop_Sound_3D(uint32_t iHandle);
+	void Stop_3D_Sounds();
+
 public: /* For.Target_Manager */
 	HRESULT Add_RenderTarget(const wstring_t& strTargetTag, uint32_t iWidth, uint32_t iHeight, DXGI_FORMAT ePixelFormat, const float4_t& vClearColor);
 	HRESULT Add_MRT(const wstring_t& strMRTTag, const wstring_t& strTargetTag);
@@ -119,6 +136,7 @@ private:
 	unique_ptr<class CLight_Manager> m_pLight_Manager = { nullptr };
 	unique_ptr<class CFont_Manager> m_pFont_Manager = { nullptr };
 	unique_ptr<class CTarget_Manager> m_pTarget_Manager = { nullptr };
+	unique_ptr<class CSound_Manager> m_pSound_Manager = { nullptr };
 
 private:
 	float2_t m_vViewportDesc = {};
