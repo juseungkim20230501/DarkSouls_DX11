@@ -19,6 +19,9 @@ public:
 	virtual HRESULT Render() override;
 
 private:
+	bool_t m_isRequestChange = { false };
+
+private:
 	HRESULT Ready_Layer_BackGround(const wstring_t& strLayerTag);
 	HRESULT Ready_Layer_UI(const wstring_t& strLayerTag);
 

@@ -61,9 +61,6 @@
     <Filter Include="02. Utility\04. Component\VIBuffer">
       <UniqueIdentifier>{ce981bbf-a019-4e6a-99c6-ad96d8bf2a42}</UniqueIdentifier>
     </Filter>
-    <Filter Include="02. Utility\04. Component\VIBuffer\Cube">
-      <UniqueIdentifier>{1c574af8-e6db-4c69-b706-74948b618845}</UniqueIdentifier>
-    </Filter>
     <Filter Include="02. Utility\04. Component\VIBuffer\Rect">
       <UniqueIdentifier>{fe9270ce-2add-4faf-8a00-42ea7ef05988}</UniqueIdentifier>
     </Filter>
@@ -90,6 +87,87 @@
     </Filter>
     <Filter Include="02. Utility\04. Component\Model\Mesh">
       <UniqueIdentifier>{f60f0cbc-19e7-48d6-9812-dfed6e7c3d01}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Model\Material">
+      <UniqueIdentifier>{668b850e-7775-4846-a046-a5a1c8c4f1b4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Model\Bone">
+      <UniqueIdentifier>{fe964d07-f802-4de9-a80c-c0923daefe92}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Model\Animation">
+      <UniqueIdentifier>{f03ef738-5e46-4725-acec-375aee2e19b3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Model\Animation\Channel">
+      <UniqueIdentifier>{9732638c-da96-45b9-a970-b5ec6ea1a9df}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\02. GameObject\PartObject">
+      <UniqueIdentifier>{98b61f8a-dc9d-4408-bb6d-a2c572b360b8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\02. GameObject\ContainerObject">
+      <UniqueIdentifier>{b614f4b8-7b1f-4cea-8f1d-86e68f4389e9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Navigation">
+      <UniqueIdentifier>{729d9f89-3b20-4b6a-8857-082d14ee7c7a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Navigation\Cell">
+      <UniqueIdentifier>{7573f38c-5d84-45cf-9e77-6683b5b5ce37}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\VIBuffer\Cell">
+      <UniqueIdentifier>{508a143c-c42a-475e-b6b2-0b1ff1f94f0a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. ShaderFiles">
+      <UniqueIdentifier>{a6e9042f-20cc-4ca6-84a8-aab34633f59c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Collision">
+      <UniqueIdentifier>{59c5a366-0ece-44ee-95bd-1f2f4989896d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\VIBuffer\Collision">
+      <UniqueIdentifier>{9583066e-4ee3-4b39-92f5-95477e7ca8d8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Collider">
+      <UniqueIdentifier>{32d3ddc0-0126-449f-9afc-4e97b4621151}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Collider\Bounding">
+      <UniqueIdentifier>{c3fdf6da-77f2-414a-8e3c-b15f1af1c1ed}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Collider\Bounding\AABB">
+      <UniqueIdentifier>{ea54fade-079b-4580-8af2-8c09ac97e399}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Collider\Bounding\OBB">
+      <UniqueIdentifier>{894bef5f-2090-4038-9f81-50ddac676417}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Collider\Bounding\Sphere">
+      <UniqueIdentifier>{52beb666-d6f7-49c3-bc1a-396537a3a60b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\Collider\DebugDraw">
+      <UniqueIdentifier>{eacbb996-fd0e-4a4a-9ef1-3e1c3a7d85ac}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\06. Lights">
+      <UniqueIdentifier>{b0a5653a-a6b3-4541-8816-11cdf6529202}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\06. Lights\Manager">
+      <UniqueIdentifier>{54fcc474-538d-42bd-9a57-ad7d28cfcbff}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\07. Fonts">
+      <UniqueIdentifier>{20fde098-0ad3-49ff-84ae-a25d61b3c3d3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\08. RenderTargets">
+      <UniqueIdentifier>{f3f2417a-4c8d-4cc2-8a8a-d732f7fa7046}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\07. Fonts\Manager">
+      <UniqueIdentifier>{1bfad725-14e1-4406-b01a-94dc9ec6debd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\08. RenderTargets\Manager">
+      <UniqueIdentifier>{bfdd2133-205d-4354-8406-d918639397cf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\VIBuffer\Instance">
+      <UniqueIdentifier>{175dc8bc-a2e1-4c7a-a26b-7337c50a236f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\04. Component\VIBuffer\Instance\Point">
+      <UniqueIdentifier>{b5cdab58-f2a1-4150-bfca-86c81b4aac8d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. Utility\09. Sound">
+      <UniqueIdentifier>{d4510a7d-911a-4c6d-bcde-affaad5f052d}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -141,14 +219,17 @@
     <ClInclude Include="..\Public\Object_Manager.h">
       <Filter>02. Utility\02. GameObject\Manager</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\Collision_Manager.h">
+      <Filter>02. Utility\02. GameObject\Manager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Hit_Manager.h">
+      <Filter>02. Utility\02. GameObject\Manager</Filter>
+    </ClInclude>
     <ClInclude Include="..\Public\Layer.h">
       <Filter>02. Utility\02. GameObject\Manager\Layer</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\Renderer.h">
       <Filter>02. Utility\03. Renderer</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Public\Component.h">
-      <Filter>02. Utility\04. Component</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\Transform.h">
       <Filter>02. Utility\04. Component\Transform</Filter>
@@ -186,6 +267,87 @@
     <ClInclude Include="..\Public\Mesh.h">
       <Filter>02. Utility\04. Component\Model\Mesh</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\Material.h">
+      <Filter>02. Utility\04. Component\Model\Material</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Bone.h">
+      <Filter>02. Utility\04. Component\Model\Bone</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Animation.h">
+      <Filter>02. Utility\04. Component\Model\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Channel.h">
+      <Filter>02. Utility\04. Component\Model\Animation\Channel</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\PartObject.h">
+      <Filter>02. Utility\02. GameObject\PartObject</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\ContainerObject.h">
+      <Filter>02. Utility\02. GameObject\ContainerObject</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Cell.h">
+      <Filter>02. Utility\04. Component\Navigation\Cell</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Navigation.h">
+      <Filter>02. Utility\04. Component\Navigation</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\VIBuffer_Cell.h">
+      <Filter>02. Utility\04. Component\VIBuffer\Cell</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Collision.h">
+      <Filter>02. Utility\04. Component\Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\VIBuffer_Collision.h">
+      <Filter>02. Utility\04. Component\VIBuffer\Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Component.h">
+      <Filter>02. Utility\04. Component</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Collider.h">
+      <Filter>02. Utility\04. Component\Collider</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Bounding.h">
+      <Filter>02. Utility\04. Component\Collider\Bounding</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Bounding_AABB.h">
+      <Filter>02. Utility\04. Component\Collider\Bounding\AABB</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\DebugDraw.h">
+      <Filter>02. Utility\04. Component\Collider\DebugDraw</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Bounding_OBB.h">
+      <Filter>02. Utility\04. Component\Collider\Bounding\OBB</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Bounding_Sphere.h">
+      <Filter>02. Utility\04. Component\Collider\Bounding\Sphere</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Light_Manager.h">
+      <Filter>02. Utility\06. Lights\Manager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Light.h">
+      <Filter>02. Utility\06. Lights</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\CustomFont.h">
+      <Filter>02. Utility\07. Fonts</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Font_Manager.h">
+      <Filter>02. Utility\07. Fonts\Manager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Sound_Manager.h">
+      <Filter>02. Utility\09. Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\RenderTarget.h">
+      <Filter>02. Utility\08. RenderTargets</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Target_Manager.h">
+      <Filter>02. Utility\08. RenderTargets\Manager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\VIBuffer_Instance.h">
+      <Filter>02. Utility\04. Component\VIBuffer\Instance</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\VIBuffer_Instance_Point.h">
+      <Filter>02. Utility\04. Component\VIBuffer\Instance\Point</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Private\GameInstance.cpp">
@@ -218,14 +380,17 @@
     <ClCompile Include="..\Private\Object_Manager.cpp">
       <Filter>02. Utility\02. GameObject\Manager</Filter>
     </ClCompile>
+    <ClCompile Include="..\Private\Collision_Manager.cpp">
+      <Filter>02. Utility\02. GameObject\Manager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Hit_Manager.cpp">
+      <Filter>02. Utility\02. GameObject\Manager</Filter>
+    </ClCompile>
     <ClCompile Include="..\Private\Layer.cpp">
       <Filter>02. Utility\02. GameObject\Manager\Layer</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Renderer.cpp">
       <Filter>02. Utility\03. Renderer</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Private\Component.cpp">
-      <Filter>02. Utility\04. Component</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Transform.cpp">
       <Filter>02. Utility\04. Component\Transform</Filter>
@@ -263,5 +428,99 @@
     <ClCompile Include="..\Private\Mesh.cpp">
       <Filter>02. Utility\04. Component\Model\Mesh</Filter>
     </ClCompile>
+    <ClCompile Include="..\Private\Material.cpp">
+      <Filter>02. Utility\04. Component\Model\Material</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Bone.cpp">
+      <Filter>02. Utility\04. Component\Model\Bone</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Animation.cpp">
+      <Filter>02. Utility\04. Component\Model\Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Channel.cpp">
+      <Filter>02. Utility\04. Component\Model\Animation\Channel</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\PartObject.cpp">
+      <Filter>02. Utility\02. GameObject\PartObject</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\ContainerObject.cpp">
+      <Filter>02. Utility\02. GameObject\ContainerObject</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Cell.cpp">
+      <Filter>02. Utility\04. Component\Navigation\Cell</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Navigation.cpp">
+      <Filter>02. Utility\04. Component\Navigation</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\VIBuffer_Cell.cpp">
+      <Filter>02. Utility\04. Component\VIBuffer\Cell</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Collision.cpp">
+      <Filter>02. Utility\04. Component\Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\VIBuffer_Collision.cpp">
+      <Filter>02. Utility\04. Component\VIBuffer\Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Component.cpp">
+      <Filter>02. Utility\04. Component</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Collider.cpp">
+      <Filter>02. Utility\04. Component\Collider</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Bounding.cpp">
+      <Filter>02. Utility\04. Component\Collider\Bounding</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Bounding_AABB.cpp">
+      <Filter>02. Utility\04. Component\Collider\Bounding\AABB</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\DebugDraw.cpp">
+      <Filter>02. Utility\04. Component\Collider\DebugDraw</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Bounding_OBB.cpp">
+      <Filter>02. Utility\04. Component\Collider\Bounding\OBB</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Bounding_Sphere.cpp">
+      <Filter>02. Utility\04. Component\Collider\Bounding\Sphere</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Light_Manager.cpp">
+      <Filter>02. Utility\06. Lights\Manager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Light.cpp">
+      <Filter>02. Utility\06. Lights</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\CustomFont.cpp">
+      <Filter>02. Utility\07. Fonts</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Font_Manager.cpp">
+      <Filter>02. Utility\07. Fonts\Manager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Sound_Manager.cpp">
+      <Filter>02. Utility\09. Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\RenderTarget.cpp">
+      <Filter>02. Utility\08. RenderTargets</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Target_Manager.cpp">
+      <Filter>02. Utility\08. RenderTargets\Manager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\VIBuffer_Instance.cpp">
+      <Filter>02. Utility\04. Component\VIBuffer\Instance</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\VIBuffer_Instance_Point.cpp">
+      <Filter>02. Utility\04. Component\VIBuffer\Instance\Point</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\Bin\ShaderFiles\Engine_Shader_Defines.hlsli">
+      <Filter>03. ShaderFiles</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="..\Bin\ShaderFiles\Shader_Cell.hlsl">
+      <Filter>03. ShaderFiles</Filter>
+    </FxCompile>
+    <FxCompile Include="..\Bin\ShaderFiles\Shader_Deferred.hlsl">
+      <Filter>03. ShaderFiles</Filter>
+    </FxCompile>
   </ItemGroup>
 </Project>

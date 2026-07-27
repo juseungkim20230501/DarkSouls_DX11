@@ -16,7 +16,7 @@ class CButton final : public CUIObject
 public:
 	typedef struct tagButtonDesc : public CUIObject::UIOBJECT_DESC
 	{
-
+		function<void()> OnClick = { nullptr };
 	} BUTTON_DESC;
 
 private:
@@ -35,6 +35,8 @@ public:
 
 private:
 	uint16_t m_iTextureIndex = {};
+	bool_t m_isHovered = { false };
+	function<void()> m_OnClick = { nullptr };
 
 private:
 	shared_ptr<CShader> m_pShaderCom = { nullptr };
@@ -42,7 +44,7 @@ private:
 	shared_ptr<CVIBuffer_Rect> m_pVIBufferCom = { nullptr };
 
 private:
-	void Update_Hover();
+	bool_t Update_Hover();
 
 private:
 	HRESULT Ready_Components();

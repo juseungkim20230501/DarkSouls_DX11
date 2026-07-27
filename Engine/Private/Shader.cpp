@@ -75,6 +75,21 @@ HRESULT CShader::Bind_Matrix(const char_t* pConstantName, const float4x4_t* pMat
 	return pMatrixVariable->SetMatrix(reinterpret_cast<const float_t*>(pMatrix));
 }
 
+HRESULT CShader::Bind_Matrices(const char_t* pConstantName, const float4x4_t* pMatrices, uint32_t iNumMatrices)
+{
+	ComPtr<ID3DX11EffectVariable> pVariable = m_pEffect->GetVariableByName(pConstantName);
+
+	if (!pVariable)
+		return E_FAIL;
+
+	ComPtr<ID3DX11EffectMatrixVariable> pMatrixVariable = pVariable->AsMatrix();
+
+	if (!pMatrixVariable)
+		return E_FAIL;
+
+	return pMatrixVariable->SetMatrixArray(reinterpret_cast<const float_t*>(pMatrices), 0, iNumMatrices);
+}
+
 HRESULT CShader::Bind_RawValue(const char_t* pConstantName, const void* pData, uint32_t iSize)
 {
 	ComPtr<ID3DX11EffectVariable> pVariable = m_pEffect->GetVariableByName(pConstantName);

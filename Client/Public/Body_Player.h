@@ -1,29 +1,32 @@
 #pragma once
 
 #include "Client_Defines.h"
-#include "UIObject.h"
+#include "PartObject.h"
 
 NS_BEGIN(Engine)
 class CShader;
-class CTexture;
-class CVIBuffer_Rect;
+class CModel;
 NS_END
 
 NS_BEGIN(Client)
 
-class CCursor final : public CUIObject
+class CBody_Player final : public CPartObject
 {
 public:
-	typedef struct tagCursorDesc : public CUIObject::UIOBJECT_DESC
+	typedef struct tagBodyDesc : public CPartObject::PARTOBJECT_DESC
 	{
-
-	} CURSOR_DESC;
+		const uint32_t* pParentState = {};
+	}BODY_DESC;
 
 private:
-	CCursor(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
+	CBody_Player(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
 
 public:
-	virtual ~CCursor();
+	virtual ~CBody_Player();
+
+public:
+	uint32_t      Get_NumAnimations() const;
+	const char_t* Get_AnimationName(uint32_t iAnimIndex) const;
 
 public:
 	virtual HRESULT Initialize_Prototype() override;
@@ -35,18 +38,15 @@ public:
 
 private:
 	shared_ptr<CShader> m_pShaderCom = { nullptr };
-	shared_ptr<CTexture> m_pTextureCom = { nullptr };
-	shared_ptr<CVIBuffer_Rect> m_pVIBufferCom = { nullptr };
+	shared_ptr<CModel> m_pModelCom = { nullptr };
+	const uint32_t* m_pParentState = { nullptr };
 
 private:
 	HRESULT Ready_Components();
 	HRESULT Bind_ShaderResources();
 
-private:
-	void Update_Position();
-
 public:
-	static unique_ptr<CCursor> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
+	static unique_ptr<CBody_Player> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
 	virtual shared_ptr<CPrototype> Clone(void* pArg) override;
 };
 

@@ -28,7 +28,9 @@ public:
 	virtual HRESULT Render() override;
 
 private:
-	f32_t m_fMouseSensor = {};
+	f32_t m_fMouseSensor  = {};
+	bool  m_bMouseLock    = { true };
+	bool  m_bTabPrev      = { false };
 
 public:
 	static unique_ptr<CCamera_Free> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);

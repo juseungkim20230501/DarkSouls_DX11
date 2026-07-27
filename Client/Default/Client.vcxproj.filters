@@ -28,9 +28,6 @@
     <Filter Include="02. GameObjects">
       <UniqueIdentifier>{66546c5e-e4c3-4a8f-aa6d-4c40bd7ac63b}</UniqueIdentifier>
     </Filter>
-    <Filter Include="02. GameObjects\BackGround">
-      <UniqueIdentifier>{4a694b12-6870-43fc-856a-10cd760003cd}</UniqueIdentifier>
-    </Filter>
     <Filter Include="97. ShaderFiles">
       <UniqueIdentifier>{89b7cd54-fb0a-4cca-8f22-804b704dad1a}</UniqueIdentifier>
     </Filter>
@@ -40,17 +37,11 @@
     <Filter Include="01. Levels\Tool">
       <UniqueIdentifier>{19da8192-acb9-4e0d-9b9a-7040d65ffabb}</UniqueIdentifier>
     </Filter>
-    <Filter Include="02. GameObjects\Cursor">
-      <UniqueIdentifier>{09aab2b3-ef62-4e8d-bedb-13e094ac15ed}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="02. GameObjects\Button">
-      <UniqueIdentifier>{8e3e97f9-a4aa-4ee5-80f9-8cf51bfce10a}</UniqueIdentifier>
-    </Filter>
     <Filter Include="02. GameObjects\Camera">
       <UniqueIdentifier>{b83ebd56-761d-4261-8069-f69511a3e3a0}</UniqueIdentifier>
     </Filter>
-    <Filter Include="02. GameObjects\Camera\Free">
-      <UniqueIdentifier>{d86a8170-48ae-452f-bd4e-c63525a9dd34}</UniqueIdentifier>
+    <Filter Include="02. GameObjects\Camera\Player">
+      <UniqueIdentifier>{0e10b24a-000a-4ac8-bf9b-662b278a66ec}</UniqueIdentifier>
     </Filter>
     <Filter Include="96. ThirdPartyLib">
       <UniqueIdentifier>{e5c982b1-a054-40a2-a23e-2c3e787e63b1}</UniqueIdentifier>
@@ -58,14 +49,164 @@
     <Filter Include="96. ThirdPartyLib\ImGui">
       <UniqueIdentifier>{8a2e7e63-3a5e-4fb4-a723-1ea39e9bf2bd}</UniqueIdentifier>
     </Filter>
-    <Filter Include="02. GameObjects\Sequence">
-      <UniqueIdentifier>{bc1912e6-6259-4326-80d0-3fc5c45135e3}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="02. GameObjects\Sequence\Loading">
-      <UniqueIdentifier>{ac8a2f15-980c-40ff-b889-467f509188a5}</UniqueIdentifier>
-    </Filter>
     <Filter Include="02. GameObjects\Map">
       <UniqueIdentifier>{9c3651d6-2a75-439f-894b-34d408bc58d3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Monster">
+      <UniqueIdentifier>{26e64000-8e22-471f-84c0-ca7a861423f9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Player">
+      <UniqueIdentifier>{87535d12-4f00-4674-a7b4-fe5fa5ec0aed}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Player\Body">
+      <UniqueIdentifier>{305a787c-86b4-446e-bd62-41701c57b596}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Player\Head">
+      <UniqueIdentifier>{7b5fd023-be1a-48b6-a94d-bb5e82cd1dd0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Player\Arm">
+      <UniqueIdentifier>{8f024bd2-ff39-4c5c-9e2c-a4ccb6d6c997}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Player\Leg">
+      <UniqueIdentifier>{e96ca72b-3d56-44dd-97c9-9b7a5130bdcb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Player\Weapon">
+      <UniqueIdentifier>{85860319-fbf1-44c4-bee1-4345ac8ffe85}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Boss">
+      <UniqueIdentifier>{fec6940f-33bf-4033-9abe-0ab81f840013}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object">
+      <UniqueIdentifier>{5d4030ee-3b52-4697-825d-3f5bcc0fcdae}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object\Breakable">
+      <UniqueIdentifier>{f66180d1-c894-4746-8533-84e138755298}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Player\Sheild">
+      <UniqueIdentifier>{a1e502f4-8f44-4cd2-b2af-9ca7831e44ff}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Boss\Asylum_Demon">
+      <UniqueIdentifier>{fb663a87-282a-495c-9401-740fcce8fa10}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Boss\Asylum_Demon\State">
+      <UniqueIdentifier>{23e69eab-f323-48c3-9aef-79793df4a379}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object\Ladder">
+      <UniqueIdentifier>{3a2b8acb-bd95-48d7-8522-910fc88b9cba}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object\Bonfire">
+      <UniqueIdentifier>{f2521d1c-b43d-4028-9001-e5fc4f26185b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object\Wrecking_Ball">
+      <UniqueIdentifier>{aed9b2c5-f820-4e22-b387-130431ca2082}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Camera\Free">
+      <UniqueIdentifier>{d86a8170-48ae-452f-bd4e-c63525a9dd34}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object\Gate">
+      <UniqueIdentifier>{d4a62c55-f8a1-4545-afd2-1278674caf18}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object\Gate\Cell">
+      <UniqueIdentifier>{6bcefb18-a3aa-43b6-91db-fe4d8a5aeabd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object\Breakable\Floor">
+      <UniqueIdentifier>{3e75923c-11d3-4f43-a5cd-772767141f70}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object\Breakable\Wall">
+      <UniqueIdentifier>{a6e4e2f9-925a-4f11-98b1-c64848b5be12}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object\Gate\Big">
+      <UniqueIdentifier>{09c0a7a3-a93a-469b-9c70-7c6ae0c895ba}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object\Gate\Shutter">
+      <UniqueIdentifier>{443bdb95-fa01-49d5-bb2b-7c8fadf86e9c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object\NPC">
+      <UniqueIdentifier>{99968308-94c4-4c23-8a77-1c97a9e0f61d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Monster\State">
+      <UniqueIdentifier>{c085fc40-00e6-48cf-8957-9d7f0bdffcc2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object\Gate\Stone">
+      <UniqueIdentifier>{af8530fd-5126-495b-931b-435c15420855}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Object\Breakable\Balcony">
+      <UniqueIdentifier>{65de6741-f1fd-48c2-b535-1d694ca5e7af}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects">
+      <UniqueIdentifier>{5cc69a39-dd35-4df0-8c74-518d1ac0ab5d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Item">
+      <UniqueIdentifier>{57ea6fd8-624a-4cf1-ba28-fe33b1df8c84}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\Menu">
+      <UniqueIdentifier>{ae031999-eb05-49ae-96c5-3ed8c4c2fe9d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\Equip_Window">
+      <UniqueIdentifier>{7a4c9e21-2f5b-4e8d-9a3c-1b6f8d0e5c72}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\Text">
+      <UniqueIdentifier>{d3f6d1a3-9c2b-4e7a-8f1d-6b2a7c9e4f10}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\Sequence">
+      <UniqueIdentifier>{bc1912e6-6259-4326-80d0-3fc5c45135e3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\Sequence\Loading">
+      <UniqueIdentifier>{ac8a2f15-980c-40ff-b889-467f509188a5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\BackGround">
+      <UniqueIdentifier>{4a694b12-6870-43fc-856a-10cd760003cd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\Button">
+      <UniqueIdentifier>{8e3e97f9-a4aa-4ee5-80f9-8cf51bfce10a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\HUD">
+      <UniqueIdentifier>{66e5703c-eb87-4cb3-8880-09eaafd9df8d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\HUD\Equip">
+      <UniqueIdentifier>{2319830d-b152-485d-8054-00042d427c5d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\HUD\Gauge">
+      <UniqueIdentifier>{c30e0915-2bab-4dc0-bd2a-a7265fbb7cac}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\HUD\Icon">
+      <UniqueIdentifier>{7a1c9e2d-4f6b-4e8a-9c3d-2b5e8f1a6d4c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\HUD\Icon\Slot">
+      <UniqueIdentifier>{e9c7b168-efcd-41a9-84c6-4dfc2419f042}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\HUD\Interact">
+      <UniqueIdentifier>{808f98e3-3bda-4153-bff2-b811e65a5384}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\HUD\Gain">
+      <UniqueIdentifier>{503fe081-a072-4b51-8681-3f1e452bc0be}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\HUD\Boss_Gauge">
+      <UniqueIdentifier>{993cbba8-2af2-4930-bf94-a531cf14d634}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\HUD\Monster_Gauge">
+      <UniqueIdentifier>{2d6b1a1e-8d3f-4b7c-9a2e-6f4c8e0b7d5a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\HUD\LockOn_Reticle">
+      <UniqueIdentifier>{7c4e9a3f-1b6d-4e2a-8f5c-3d9a6b1e4c7f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Monster\Hollow">
+      <UniqueIdentifier>{ffaf0bf6-b400-4235-b8d1-6b2de13d63aa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Monster\Hollow\Arrow">
+      <UniqueIdentifier>{3321c66e-eedf-4165-9b44-2bdcd989aacb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Player\Inventory">
+      <UniqueIdentifier>{1e1840ff-4c0a-49a2-8bc6-3a34bb72e01b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Torch">
+      <UniqueIdentifier>{8bea330b-9ccb-42cb-95d2-3877970e4e46}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="02. GameObjects\Effect">
+      <UniqueIdentifier>{3b4d66ee-e37b-4485-96b4-2c4673da2849}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="03. UIObjects\HUD\Title">
+      <UniqueIdentifier>{9e3973d0-fa66-4557-be0e-265ab7b332d7}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -88,7 +229,7 @@
       <Filter>01. Levels\Loading\Loader</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\BackGround.cpp">
-      <Filter>02. GameObjects\BackGround</Filter>
+      <Filter>03. UIObjects\BackGround</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Terrain.cpp">
       <Filter>02. GameObjects\Terrain</Filter>
@@ -96,11 +237,8 @@
     <ClCompile Include="..\Private\Level_Tool.cpp">
       <Filter>01. Levels\Tool</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Cursor.cpp">
-      <Filter>02. GameObjects\Cursor</Filter>
-    </ClCompile>
     <ClCompile Include="..\Private\Button.cpp">
-      <Filter>02. GameObjects\Button</Filter>
+      <Filter>03. UIObjects\Button</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Camera_Free.cpp">
       <Filter>02. GameObjects\Camera\Free</Filter>
@@ -127,10 +265,139 @@
       <Filter>96. ThirdPartyLib\ImGui</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Sequence_Loading.cpp">
-      <Filter>02. GameObjects\Sequence\Loading</Filter>
+      <Filter>03. UIObjects\Sequence\Loading</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Map.cpp">
       <Filter>02. GameObjects\Map</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Player.cpp">
+      <Filter>02. GameObjects\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Body_Player.cpp">
+      <Filter>02. GameObjects\Player\Body</Filter>
+    </ClCompile>
+    <ClCompile Include="..\private\Head_Player.cpp">
+      <Filter>02. GameObjects\Player\Head</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Arm_Player.cpp">
+      <Filter>02. GameObjects\Player\Arm</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Leg_Player.cpp">
+      <Filter>02. GameObjects\Player\Leg</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Weapon.cpp">
+      <Filter>02. GameObjects\Player\Weapon</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Camera_Player.cpp">
+      <Filter>02. GameObjects\Camera\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Shield.cpp">
+      <Filter>02. GameObjects\Player\Sheild</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Asylum_Demon.cpp">
+      <Filter>02. GameObjects\Boss\Asylum_Demon</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Asylum_Demon_States.cpp">
+      <Filter>02. GameObjects\Boss\Asylum_Demon\State</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Bonfire.cpp">
+      <Filter>02. GameObjects\Object\Bonfire</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Wrecking_Ball.cpp">
+      <Filter>02. GameObjects\Object\Wrecking_Ball</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Ladder.cpp">
+      <Filter>02. GameObjects\Object\Ladder</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Breakable_Floor.cpp">
+      <Filter>02. GameObjects\Object\Breakable\Floor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Breakable_Wall.cpp">
+      <Filter>02. GameObjects\Object\Breakable\Wall</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Cell_Gate.cpp">
+      <Filter>02. GameObjects\Object\Gate\Cell</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Big_Gate.cpp">
+      <Filter>02. GameObjects\Object\Gate\Big</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Shutter_Gate.cpp">
+      <Filter>02. GameObjects\Object\Gate\Shutter</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Elite_Knight.cpp">
+      <Filter>02. GameObjects\Object\NPC</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Hollow_States.cpp">
+      <Filter>02. GameObjects\Monster\State</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Stone_Gate.cpp">
+      <Filter>02. GameObjects\Object\Gate\Stone</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Breakable_Balcony.cpp">
+      <Filter>02. GameObjects\Object\Breakable\Balcony</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Inventory.cpp">
+      <Filter>02. GameObjects\Player\Inventory</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Item.cpp">
+      <Filter>02. GameObjects\Item</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Effect.cpp">
+      <Filter>02. GameObjects\Effect</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Effect_Particle.cpp">
+      <Filter>02. GameObjects\Effect</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\HUD_Equip.cpp">
+      <Filter>03. UIObjects\HUD\Equip</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\HUD_Gauge.cpp">
+      <Filter>03. UIObjects\HUD\Gauge</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\HUD_Boss_Gauge.cpp">
+      <Filter>03. UIObjects\HUD\Boss_Gauge</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\HUD_Monster_Gauge.cpp">
+      <Filter>03. UIObjects\HUD\Monster_Gauge</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\HUD_LockOn_Reticle.cpp">
+      <Filter>03. UIObjects\HUD\LockOn_Reticle</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\HUD_Gain.cpp">
+      <Filter>03. UIObjects\HUD\Gain</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\HUD_Icon.cpp">
+      <Filter>03. UIObjects\HUD\Icon</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\HUD_Interact.cpp">
+      <Filter>03. UIObjects\HUD\Interact</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\HUD_Slot_Icon.cpp">
+      <Filter>03. UIObjects\HUD\Icon\Slot</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Menu.cpp">
+      <Filter>03. UIObjects\Menu</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Equip_Window.cpp">
+      <Filter>03. UIObjects\Equip_Window</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Text.cpp">
+      <Filter>03. UIObjects\Text</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Arrow.cpp">
+      <Filter>02. GameObjects\Monster\Hollow\Arrow</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Hollow.cpp">
+      <Filter>02. GameObjects\Monster\Hollow</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Torch.cpp">
+      <Filter>02. GameObjects\Torch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\HUD_Title.cpp">
+      <Filter>03. UIObjects\HUD\Title</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\HUD_Fade.cpp">
+      <Filter>03. UIObjects\HUD\Title</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -168,7 +435,7 @@
       <Filter>01. Levels\Loading\Loader</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\BackGround.h">
-      <Filter>02. GameObjects\BackGround</Filter>
+      <Filter>03. UIObjects\BackGround</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\Terrain.h">
       <Filter>02. GameObjects\Terrain</Filter>
@@ -176,11 +443,8 @@
     <ClInclude Include="..\Public\Level_Tool.h">
       <Filter>01. Levels\Tool</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Cursor.h">
-      <Filter>02. GameObjects\Cursor</Filter>
-    </ClInclude>
     <ClInclude Include="..\Public\Button.h">
-      <Filter>02. GameObjects\Button</Filter>
+      <Filter>03. UIObjects\Button</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\Camera_Free.h">
       <Filter>02. GameObjects\Camera\Free</Filter>
@@ -210,10 +474,145 @@
       <Filter>96. ThirdPartyLib\ImGui</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\Sequence_Loading.h">
-      <Filter>02. GameObjects\Sequence\Loading</Filter>
+      <Filter>03. UIObjects\Sequence\Loading</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\Map.h">
       <Filter>02. GameObjects\Map</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Player.h">
+      <Filter>02. GameObjects\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Body_Player.h">
+      <Filter>02. GameObjects\Player\Body</Filter>
+    </ClInclude>
+    <ClInclude Include="..\public\Head_Player.h">
+      <Filter>02. GameObjects\Player\Head</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Arm_Player.h">
+      <Filter>02. GameObjects\Player\Arm</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Leg_Player.h">
+      <Filter>02. GameObjects\Player\Leg</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Weapon.h">
+      <Filter>02. GameObjects\Player\Weapon</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Camera_Player.h">
+      <Filter>02. GameObjects\Camera\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Shield.h">
+      <Filter>02. GameObjects\Player\Sheild</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Asylum_Demon.h">
+      <Filter>02. GameObjects\Boss\Asylum_Demon</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Asylum_Demon_States.h">
+      <Filter>02. GameObjects\Boss\Asylum_Demon\State</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Bonfire.h">
+      <Filter>02. GameObjects\Object\Bonfire</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Wrecking_Ball.h">
+      <Filter>02. GameObjects\Object\Wrecking_Ball</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Interactable.h">
+      <Filter>02. GameObjects\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\LockOn_Target.h">
+      <Filter>02. GameObjects\Monster</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Ladder.h">
+      <Filter>02. GameObjects\Object\Ladder</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Breakable_Floor.h">
+      <Filter>02. GameObjects\Object\Breakable\Floor</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Breakable_Wall.h">
+      <Filter>02. GameObjects\Object\Breakable\Wall</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Cell_Gate.h">
+      <Filter>02. GameObjects\Object\Gate\Cell</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Big_Gate.h">
+      <Filter>02. GameObjects\Object\Gate\Big</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Shutter_Gate.h">
+      <Filter>02. GameObjects\Object\Gate\Shutter</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Elite_Knight.h">
+      <Filter>02. GameObjects\Object\NPC</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Hollow_States.h">
+      <Filter>02. GameObjects\Monster\State</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Stone_Gate.h">
+      <Filter>02. GameObjects\Object\Gate\Stone</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Breakable_Balcony.h">
+      <Filter>02. GameObjects\Object\Breakable\Balcony</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Inventory.h">
+      <Filter>02. GameObjects\Player\Inventory</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Item.h">
+      <Filter>02. GameObjects\Item</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Effect.h">
+      <Filter>02. GameObjects\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Effect_Particle.h">
+      <Filter>02. GameObjects\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\HUD_Equip.h">
+      <Filter>03. UIObjects\HUD\Equip</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\HUD_Gauge.h">
+      <Filter>03. UIObjects\HUD\Gauge</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\HUD_Boss_Gauge.h">
+      <Filter>03. UIObjects\HUD\Boss_Gauge</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\HUD_Monster_Gauge.h">
+      <Filter>03. UIObjects\HUD\Monster_Gauge</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\HUD_LockOn_Reticle.h">
+      <Filter>03. UIObjects\HUD\LockOn_Reticle</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\HUD_Gain.h">
+      <Filter>03. UIObjects\HUD\Gain</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\HUD_Icon.h">
+      <Filter>03. UIObjects\HUD\Icon</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\HUD_Interact.h">
+      <Filter>03. UIObjects\HUD\Interact</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\HUD_Slot_Icon.h">
+      <Filter>03. UIObjects\HUD\Icon\Slot</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Menu.h">
+      <Filter>03. UIObjects\Menu</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Equip_Window.h">
+      <Filter>03. UIObjects\Equip_Window</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Text.h">
+      <Filter>03. UIObjects\Text</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Arrow.h">
+      <Filter>02. GameObjects\Monster\Hollow\Arrow</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Hollow.h">
+      <Filter>02. GameObjects\Monster\Hollow</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\Torch.h">
+      <Filter>02. GameObjects\Torch</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\HUD_Title.h">
+      <Filter>03. UIObjects\HUD\Title</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\HUD_Fade.h">
+      <Filter>03. UIObjects\HUD\Title</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -237,6 +636,15 @@
       <Filter>97. ShaderFiles</Filter>
     </FxCompile>
     <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxMesh.hlsl">
+      <Filter>97. ShaderFiles</Filter>
+    </FxCompile>
+    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxAnimMesh.hlsl">
+      <Filter>97. ShaderFiles</Filter>
+    </FxCompile>
+    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxMapMesh.hlsl">
+      <Filter>97. ShaderFiles</Filter>
+    </FxCompile>
+    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxInstanceParticlePoint.hlsl">
       <Filter>97. ShaderFiles</Filter>
     </FxCompile>
   </ItemGroup>

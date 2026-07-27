@@ -11,6 +11,16 @@ CGameObject::~CGameObject()
 	Free();
 }
 
+shared_ptr<CComponent> CGameObject::Get_Component(const wstring_t& strComponentTag)
+{
+	auto iter = m_Components.find(strComponentTag);
+
+	if (iter == m_Components.end())
+		return nullptr;
+
+	return iter->second;
+}
+
 HRESULT CGameObject::Initialize_Prototype()
 {
 	return S_OK;

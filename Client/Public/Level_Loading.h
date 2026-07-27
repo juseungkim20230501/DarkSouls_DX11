@@ -22,6 +22,8 @@ private:
 	LEVEL m_eNextLevelID = { LEVEL::END };
 	unique_ptr<class CLoader> m_pLoader = { nullptr };
 
+	f32_t m_fTimeAcc = {};
+
 private:
 	HRESULT Ready_For_Level_Loading();
 	HRESULT Ready_Layer_UI(const wstring_t& strLayerTag);

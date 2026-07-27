@@ -18,7 +18,7 @@ public:
 	virtual HRESULT Render();
 
 public:
-	HRESULT Bind_Resources();
+	virtual HRESULT Bind_Resources();
 
 protected:
 	ComPtr<ID3D11Buffer> m_pVB = { nullptr };

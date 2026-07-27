@@ -3,12 +3,21 @@
 
 #include <d3d11.h>
 #include <DirectXMath.h>
+#include <DirectXColors.h>
+#include <DirectXCollision.h>
 #include <d3dcompiler.h>
 #define DIRECTINPUT_VERSION	0x0800
 #include <dinput.h>
 
 #include "DirectXTK/DDSTextureLoader.h"
 #include "DirectXTK/WICTextureLoader.h"
+#include "DirectXTK/SpriteBatch.h"
+#include "DirectXTK/SpriteFont.h"
+#include "DirectXTK/ScreenGrab.h"
+#include "DirectXTK/PrimitiveBatch.h"
+#include "DirectXTK/Effects.h"
+#include "DirectXTK/VertexTypes.h"
+
 #include "Fx11/d3dx11effect.h"
 
 using namespace DirectX;

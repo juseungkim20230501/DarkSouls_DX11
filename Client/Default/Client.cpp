@@ -10,7 +10,9 @@
 
 #undef new
 #include "imgui_impl_win32.h"
+#ifdef _DEBUG
 #define new DBG_NEW
+#endif
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
 #define MAX_LOADSTRING 100

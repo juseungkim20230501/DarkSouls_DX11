@@ -10,6 +10,44 @@ CObject_Manager::~CObject_Manager()
 {
 }
 
+shared_ptr<CComponent> CObject_Manager::Get_Component(uint32_t iLevelIndex, const wstring_t& strLayerTag, const wstring_t& strComponentTag, uint32_t iIndex)
+{
+	if (iLevelIndex >= m_iNumLevels)
+		return nullptr;
+
+	CLayer* pLayer = Find_Layer(iLevelIndex, strLayerTag);
+	if (nullptr == pLayer)
+		return nullptr;
+
+	return pLayer->Get_Component(strComponentTag, iIndex);
+}
+
+shared_ptr<CComponent> CObject_Manager::Get_Component(uint32_t iLevelIndex, const wstring_t& strLayerTag, const wstring_t& strPartTag, const wstring_t& strComponentTag, uint32_t iIndex)
+{
+	if (iLevelIndex >= m_iNumLevels)
+		return nullptr;
+
+	CLayer* pLayer = Find_Layer(iLevelIndex, strLayerTag);
+	if (nullptr == pLayer)
+		return nullptr;
+
+	return pLayer->Get_Component(strPartTag, strComponentTag, iIndex);
+}
+
+const list<shared_ptr<CGameObject>>& CObject_Manager::Get_GameObjects_in_Layer(uint32_t iLevelIndex, const wstring_t& strLayerTag)
+{
+	static const list<shared_ptr<CGameObject>> EmptyList;
+
+	if (iLevelIndex >= m_iNumLevels)
+		return EmptyList;
+
+	CLayer* pLayer = Find_Layer(iLevelIndex, strLayerTag);
+	if (nullptr == pLayer)
+		return EmptyList;
+
+	return pLayer->Get_GameObjects();
+}
+
 HRESULT CObject_Manager::Initialize(uint32_t iNumLevels)
 {
 	if (m_pLayers)
@@ -22,12 +60,15 @@ HRESULT CObject_Manager::Initialize(uint32_t iNumLevels)
 	return S_OK;
 }
 
-HRESULT CObject_Manager::Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg)
+HRESULT CObject_Manager::Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, const wstring_t& strPrototypeTag, uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, void* pArg, shared_ptr<CGameObject>* ppOut)
 {
 	auto pGameObject = dynamic_pointer_cast<CGameObject>(CGameInstance::Get().Clone_Prototype(iPrototypeLevelIndex, strPrototypeTag, pArg));
 
 	if (!pGameObject)
 		return E_FAIL;
+
+	if (ppOut)
+		*ppOut = pGameObject;
 
 	auto pLayer = Find_Layer(iLayerLevelIndex, strLayerTag);
 
@@ -47,6 +88,16 @@ HRESULT CObject_Manager::Add_GameObject_to_Layer(uint32_t iPrototypeLevelIndex, 
 	}
 
 	return S_OK;
+}
+
+HRESULT CObject_Manager::Remove_GameObject_from_Layer(uint32_t iLayerLevelIndex, const wstring_t& strLayerTag, const shared_ptr<CGameObject>& pGameObject)
+{
+	auto pLayer = Find_Layer(iLayerLevelIndex, strLayerTag);
+
+	if (!pLayer)
+		return E_FAIL;
+
+	return pLayer->Remove_GameObject(pGameObject);
 }
 
 void CObject_Manager::Priority_Update(f32_t fTimeDelta)

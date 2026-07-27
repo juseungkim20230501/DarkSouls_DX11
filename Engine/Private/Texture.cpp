@@ -57,6 +57,14 @@ HRESULT CTexture::Bind_ShaderResource(shared_ptr<class CShader> pShader, const c
 	return pShader->Bind_Texture(pConstantName, m_Textures[iTextureIndex]);
 }
 
+ComPtr<ID3D11ShaderResourceView> CTexture::Get_SRV(uint32_t iTextureIndex) const
+{
+	if (iTextureIndex >= m_iNumTextures)
+		return nullptr;
+
+	return m_Textures[iTextureIndex];
+}
+
 unique_ptr<CTexture> CTexture::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext, const tchar_t* pTextureFilePath, uint32_t iNumTextures)
 {
 	auto pInstance = unique_ptr<CTexture>(new CTexture(pDevice, pContext));

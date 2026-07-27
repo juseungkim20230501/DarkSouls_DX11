@@ -2,7 +2,7 @@
 #include "GameInstance.h"
 
 #include "Level_Loading.h"
-#include "Cursor.h"
+#include "Text.h"
 
 Client::CMainApp::CMainApp()
 {
@@ -42,16 +42,16 @@ void CMainApp::Update(f32_t fTimeDelta)
 
 HRESULT CMainApp::Render()
 {
-    float4_t vClearColor = { 0.f, 0.f, 1.f, 1.f };
+    float4_t vClearColor = { 0.f, 0.f, 0.f, 1.f };
 
     if (FAILED(CGameInstance::Get().Render_Begin(&vClearColor)))
         return E_FAIL;
 
     if (FAILED(CGameInstance::Get().Render()))
-        return E_FAIL;
+        return E_FAIL;  
 
     if (FAILED(CGameInstance::Get().Render_End()))
-        return E_FAIL;
+        return E_FAIL;  
 
     return S_OK;
 }
@@ -68,14 +68,24 @@ HRESULT CMainApp::Ready_Prototype_For_Static()
         CVIBuffer_Rect::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
-    /* For. Prototype_Component_Texture_Cursor */
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::STATIC), TEXT("Prototype_Component_Texture_Cursor"),
-        CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/UI/Cursor.png"), 1))))
-        return E_FAIL;
+    /* For.Prototype_Component_Texture_DSFont24_* (23 glyph atlas pages, used game-wide) */
+    for (uint32_t i = 0; i < CText::PAGE_COUNT; ++i)
+    {
+        wstring_t strProtoTag = TEXT("Prototype_Component_Texture_DSFont24_");
+        strProtoTag += CText::s_PageNames[i];
 
-    /* For. Prototype_GameObject_Cursor */
-    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::STATIC), TEXT("Prototype_GameObject_Cursor"),
-        CCursor::Create(m_pDevice, m_pContext))))
+        wstring_t strPath = TEXT("../Bin/Resources/Fonts/DSFont24_");
+        strPath += CText::s_PageNames[i];
+        strPath += TEXT(".dds");
+
+        if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::STATIC), strProtoTag,
+            CTexture::Create(m_pDevice, m_pContext, strPath.c_str(), 1))))
+            return E_FAIL;
+    }
+
+    /* For. Prototype_GameObject_Text */
+    if (FAILED(CGameInstance::Get().Add_Prototype(ETOUI(LEVEL::STATIC), TEXT("Prototype_GameObject_Text"),
+        CText::Create(m_pDevice, m_pContext))))
         return E_FAIL;
 
     return S_OK;

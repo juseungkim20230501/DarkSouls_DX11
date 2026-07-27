@@ -3,9 +3,13 @@
 #include "Shader.h"
 #include "Model.h"
 #include "Texture.h"
+#include "Collider.h"
 #include "Transform.h"
+#include "Navigation.h"
+#include "Collision.h"
 #include "VIBuffer_Rect.h"
 #include "VIBuffer_Terrain.h"
+#include "VIBuffer_Instance_Point.h"
 
 NS_BEGIN(Engine)
 
