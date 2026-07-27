@@ -18,9 +18,11 @@ class CWeapon;
 class CHUD_Slot_Icon;
 class CHUD_Interact;
 class CHUD_Gain;
+class CHUD_Gauge;
 class CHUD_LockOn_Reticle;
 class CMenu;
 class CEquip_Window;
+class CCamera_Player;
 class ILockOnTarget;
 
 class CPlayer final : public CContainerObject
@@ -153,8 +155,17 @@ private:
 	bool_t m_isSkipNextBlend = { false };
 	shared_ptr<CLadder> m_pCurrentLadder = { nullptr };
 	shared_ptr<CBonfire> m_pCurrentBonfire = { nullptr };
+	shared_ptr<CCamera_Player> m_pCamera = { nullptr };
 	f32_t m_fSpaceHeldTime = {};
 	f32_t m_fRunRollGrace = {};
+	f32_t m_fPrevFootstepProgress = { -1.f };
+	uint32_t m_iPrevFootstepState = { static_cast<uint32_t>(-1) };
+	bool_t m_bRiposteSoundActive = { false };
+	f32_t m_fPrevRiposteProgress = { -1.f };
+	uint32_t m_iRiposteSoundMask = { 0 };
+	uint32_t m_iPrevAttackState = { static_cast<uint32_t>(-1) };
+	bool_t m_bAttackSwingPlayed = { false };
+	uint32_t m_iPrevLadderStepState = { static_cast<uint32_t>(-1) };
 
 private:
 	shared_ptr<CNavigation> m_pNavigationCom = { nullptr };
@@ -168,6 +179,7 @@ private:
 	float3_t m_vFallHorizontalVelocity = {};
 
 	f32_t m_fHP = { 500.f };
+	f32_t m_fMaxHP = { 500.f };
 	f32_t m_fAtk = { 50.f };
 	bool_t m_bAttackHasHit = { false };
 
@@ -190,6 +202,7 @@ private:
 	shared_ptr<CMenu> m_pMenuObject = { nullptr };
 	shared_ptr<CHUD_Interact> m_pInteractHUD = { nullptr };
 	shared_ptr<CHUD_Gain> m_pGainHUD = { nullptr };
+	shared_ptr<CHUD_Gauge> m_pHPGauge = { nullptr };
 	shared_ptr<CEquip_Window> m_pEquipWindowObject = { nullptr };
 
 #ifdef _DEBUG
@@ -208,6 +221,10 @@ private:
 	void Update_BonfireTransitions(bool_t isStillPlaying, bool_t isEPressed, bool_t bHasMovInput);
 	void Update_Freefall(f32_t fTimeDelta);
 	void Update_Walk(f32_t fTimeDelta);
+	void Update_Footstep();
+	void Update_RiposteSound();
+	void Update_LadderSound();
+	void Play_LandSound();
 	void Update_Ladder(f32_t fTimeDelta);
 	void Update_Menu();
 	bool_t Is_Guarding() const;
@@ -220,6 +237,7 @@ private:
 public:
 	const float4_t* Get_LockOnPointPtr() const { return &m_vLockOnPoint; }
 	void Set_LockOnReticle(shared_ptr<CHUD_LockOn_Reticle> pLockOnReticle) { m_pLockOnReticle = pLockOnReticle; }
+	void Set_Camera(shared_ptr<CCamera_Player> pCamera) { m_pCamera = pCamera; }
 	CInventory* Get_Inventory() const { return m_pInventory.get(); }
 	void Equip_Weapon(ITEM_ID eWeaponID);
 	void Equip_Shield();
@@ -231,6 +249,7 @@ public:
 	void Set_MenuObject(shared_ptr<CMenu> pMenuObject) { m_pMenuObject = pMenuObject; }
 	void Set_InteractHUD(shared_ptr<CHUD_Interact> pInteractHUD) { m_pInteractHUD = pInteractHUD; }
 	void Set_GainHUD(shared_ptr<CHUD_Gain> pGainHUD) { m_pGainHUD = pGainHUD; }
+	void Set_HPGauge(shared_ptr<CHUD_Gauge> pHPGauge);
 	void Show_ItemGain(ITEM_ID eItemID, int32_t iCount);
 	void Set_EquipWindowObject(shared_ptr<CEquip_Window> pEquipWindowObject) { m_pEquipWindowObject = pEquipWindowObject; }
 	void Open_WeaponSelection();

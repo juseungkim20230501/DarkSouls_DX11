@@ -13,6 +13,7 @@
 #include "HUD_Slot_Icon.h"
 #include "HUD_Interact.h"
 #include "HUD_Gain.h"
+#include "HUD_Gauge.h"
 #include "HUD_LockOn_Reticle.h"
 #include "Equip_Window.h"
 #include "Menu.h"
@@ -23,6 +24,7 @@
 #include "Arrow.h"
 #include "Effect_Particle.h"
 #include "Hollow.h"
+#include "Camera_Player.h"
 
 namespace
 {
@@ -64,6 +66,10 @@ namespace
 		{ CPlayer::PLAYER_STATE::HIT_KNOCKBACK_BACK,  { false, false, 1.f, CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::HIT_KNOCKBACK_LEFT,  { false, false, 1.f, CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::HIT_KNOCKBACK_RIGHT, { false, false, 1.f, CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::HIT_LEFT,        { false, false, 1.f, CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::HIT_RIGHT,       { false, false, 1.f, CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::HIT_FRONT,       { false, false, 1.f, CPlayer::PLAYER_STATE::IDLE } },
+		{ CPlayer::PLAYER_STATE::HIT_FRONT_2,     { false, false, 1.f, CPlayer::PLAYER_STATE::IDLE } },
 		{ CPlayer::PLAYER_STATE::POTION_HOLD,     { false, false, 1.f,   CPlayer::PLAYER_STATE::POTION_DRINK } },
 		{ CPlayer::PLAYER_STATE::POTION_DRINK,    { false, false, 1.f,   CPlayer::PLAYER_STATE::POTION_PUT_AWAY } },
 		{ CPlayer::PLAYER_STATE::POTION_PUT_AWAY, { false, false, 1.f,   CPlayer::PLAYER_STATE::IDLE } },
@@ -157,7 +163,7 @@ namespace
 	}
 
 	constexpr f32_t fBackstabRange        = 1.8f;
-	constexpr f32_t fBackstabDotThreshold = 0.98f;
+	constexpr f32_t fBackstabDotThreshold = 0.97f;
 
 	shared_ptr<CHollow> Find_BackstabTarget(const shared_ptr<CTransform>& pSelfTransformCom)
 	{
@@ -257,7 +263,6 @@ namespace
 
 			vector_t vHollowLook = XMVector3Normalize(XMVectorSetY(pHollow->Get_Transform()->Get_State(STATE::LOOK), 0.f));
 
-			/* 서로 마주보고 있어야 앞잡 성립 */
 			if (XMVectorGetX(XMVector3Dot(vPlayerLook, vHollowLook)) > fFrontstabDotThreshold)
 				continue;
 
@@ -324,10 +329,11 @@ HRESULT CPlayer::Initialize(void* pArg)
 	m_pInventory->Add_Item(m_eEquippedWeaponID);
 
 	/* Player Starting POS */
-	//m_pTransformCom->Set_State(STATE::POSITION, XMVectorSet(15.8f, -15.2f, 47.f, 1.f));
-	//m_pTransformCom->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), 270.f);
+	m_pTransformCom->Set_State(STATE::POSITION, XMVectorSet(15.8f, -15.2f, 47.f, 1.f));
+	m_pTransformCom->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), 200.f);
 
-	//m_iState = ETOUI(PLAYER_STATE::BONFIRE_SIT);
+	/* 레벨 시작 시 앉는 동작(BONFIRE_SIT) 없이 이미 앉은 상태(BONFIRE_IDLE)로 시작 */
+	m_iState = ETOUI(PLAYER_STATE::BONFIRE_IDLE);
 
 	return S_OK;
 }
@@ -378,12 +384,35 @@ void CPlayer::Update(f32_t fTimeDelta)
 		m_isSkipNextBlend = false;
 	}
 
+	Update_Footstep();
+	Update_RiposteSound();
+	Update_LadderSound();
+
+	/* 앞/뒤잡 처형(GRAB) 중엔 시네마틱 카메라 */
+	if (m_pCamera && ETOUI(PLAYER_STATE::GRAB) == m_iState)
+		m_pCamera->Set_ExecutionCam();
+
 	if (const PLAYER_ATTACK* pAtk = Find_PlayerAttack(static_cast<PLAYER_STATE>(m_iState)))
 	{
 		auto pArmModel = static_pointer_cast<CModel>(CGameInstance::Get().Get_Component(
 			ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Player"), TEXT("Part_Arm"), TEXT("Com_Model"), 0));
 
 		f32_t fProgress = pArmModel->Get_CurrentAnimProgress();
+
+		/* 새 공격(콤보 포함) 진입 시 스윙 사운드 플래그 리셋 */
+		if (m_iState != m_iPrevAttackState)
+		{
+			m_iPrevAttackState = m_iState;
+			m_bAttackSwingPlayed = false;
+		}
+
+		/* 검 휘두르는 소리 (swing-sword/2 랜덤, 타격 시작 지점에 1회) */
+		if (!m_bAttackSwingPlayed && fProgress >= pAtk->fHitStart)
+		{
+			m_bAttackSwingPlayed = true;
+			CGameInstance::Get().Play_Sound(
+				CGameInstance::Get().Random() < 0.5f ? TEXT("SE_swing-sword") : TEXT("SE_swing-sword2"), 0.6f);
+		}
 
 		if (!m_bAttackHasHit && fProgress >= pAtk->fHitStart && fProgress <= pAtk->fHitEnd)
 		{
@@ -398,6 +427,10 @@ void CPlayer::Update(f32_t fTimeDelta)
 				[this](CGameObject* pTarget)
 				{
 					m_bAttackHasHit = true;
+
+					/* 적 살을 베는 소리 (hit_iron-cut-meat/2 랜덤) */
+					CGameInstance::Get().Play_Sound(
+						CGameInstance::Get().Random() < 0.5f ? TEXT("SE_hit_iron-cut-meat") : TEXT("SE_hit_iron-cut-meat2"), 0.7f);
 
 					if (ETOUI(PLAYER_STATE::FALL_ATTACK) == m_iState || ETOUI(PLAYER_STATE::FALL_ATTACK_READY) == m_iState)
 					{
@@ -415,6 +448,8 @@ void CPlayer::Update(f32_t fTimeDelta)
 				});
 		}
 	}
+	else
+		m_iPrevAttackState = static_cast<uint32_t>(-1);
 
 	if (ETOUI(PLAYER_STATE::PARRY) == m_iState)
 	{
@@ -426,7 +461,10 @@ void CPlayer::Update(f32_t fTimeDelta)
 		if (fProgress >= fParryWindowStart && fProgress <= fParryWindowEnd)
 		{
 			if (auto pParryTarget = Find_ParryTarget(m_pTransformCom))
+			{
 				pParryTarget->Trigger_Parry();
+				CGameInstance::Get().Play_Sound(TEXT("SE_kill-success"), 0.8f);   /* 패리 성공 신호 */
+			}
 		}
 	}
 
@@ -460,8 +498,12 @@ void CPlayer::Update(f32_t fTimeDelta)
 			});
 	}
 
-	CGameInstance::Get().Add_HurtBox(m_pColliderCom, this, ETOI(TEAM::PLAYER),
-		[this](f32_t fDamage, CGameObject* pAttacker, float3_t vHitPos) { Take_Damage(fDamage, pAttacker, vHitPos); });
+	/* 처형(앞잡/뒤잡, GRAB) 중엔 무적 - 몸통 hurtbox를 등록하지 않는다 */
+	if (ETOUI(PLAYER_STATE::GRAB) != m_iState)
+	{
+		CGameInstance::Get().Add_HurtBox(m_pColliderCom, this, ETOI(TEAM::PLAYER),
+			[this](f32_t fDamage, CGameObject* pAttacker, float3_t vHitPos) { Take_Damage(fDamage, pAttacker, vHitPos); });
+	}
 }
 
 bool_t CPlayer::Is_Guarding() const
@@ -502,17 +544,46 @@ void CPlayer::Take_Damage(f32_t fDamage, CGameObject* pAttacker, float3_t vHitPo
 
 	m_fHP = max(0.f, m_fHP - fDamage);
 
-	if (dynamic_cast<CAsylum_Demon*>(pAttacker))
+	if (m_pHPGauge)
+		m_pHPGauge->Set_FillRatio(m_fHP / m_fMaxHP);
+
+	bool_t bBoss   = nullptr != dynamic_cast<CAsylum_Demon*>(pAttacker);
+	bool_t bHollow = nullptr != dynamic_cast<CHollow*>(pAttacker);
+	bool_t bArrow  = nullptr != dynamic_cast<CArrow*>(pAttacker);
+
+	if (bBoss || bHollow || bArrow)
 	{
 		vector_t vToHit = XMVectorSetY(XMVectorSubtract(XMLoadFloat3(&vHitPos), m_pTransformCom->Get_State(STATE::POSITION)), 0.f);
 
 		f32_t fForward = XMVectorGetX(XMVector3Dot(vToHit, m_pTransformCom->Get_State(STATE::LOOK)));
 		f32_t fRight   = XMVectorGetX(XMVector3Dot(vToHit, m_pTransformCom->Get_State(STATE::RIGHT)));
 
-		if (fabsf(fForward) >= fabsf(fRight))
-			m_iState = ETOUI(0.f <= fForward ? PLAYER_STATE::HIT_KNOCKBACK_FRONT : PLAYER_STATE::HIT_KNOCKBACK_BACK);
+		if (bBoss)
+		{
+			/* boss hits knock the player back */
+			if (fabsf(fForward) >= fabsf(fRight))
+				m_iState = ETOUI(0.f <= fForward ? PLAYER_STATE::HIT_KNOCKBACK_FRONT : PLAYER_STATE::HIT_KNOCKBACK_BACK);
+			else
+				m_iState = ETOUI(0.f <= fRight ? PLAYER_STATE::HIT_KNOCKBACK_LEFT : PLAYER_STATE::HIT_KNOCKBACK_RIGHT);
+
+			/* 넉백 피격 신음 (player_m_voice-m-damage-m-1~3 랜덤, 본인 목소리 2D) */
+			tchar_t szTag[48] = {};
+			swprintf_s(szTag, TEXT("SE_player_damage%d"), 1 + rand() % 3);
+			CGameInstance::Get().Play_Sound(szTag, 0.8f);
+		}
 		else
-			m_iState = ETOUI(0.f <= fRight ? PLAYER_STATE::HIT_KNOCKBACK_LEFT : PLAYER_STATE::HIT_KNOCKBACK_RIGHT);
+		{
+			/* hollow / arrow hits play a directional flinch (no back anim - fall back to front) */
+			if (fabsf(fRight) > fabsf(fForward))
+				m_iState = ETOUI(0.f <= fRight ? PLAYER_STATE::HIT_RIGHT : PLAYER_STATE::HIT_LEFT);
+			else
+				m_iState = ETOUI(rand() % 2 ? PLAYER_STATE::HIT_FRONT : PLAYER_STATE::HIT_FRONT_2);
+
+			/* 갑옷 피격음 (hit_iron-cut-iron 1~3 랜덤, 2D) */
+			tchar_t szTag[48] = {};
+			swprintf_s(szTag, TEXT("SE_player_ironhit%d"), 1 + rand() % 3);
+			CGameInstance::Get().Play_Sound(szTag, 0.7f);
+		}
 	}
 
 #ifdef _DEBUG
@@ -524,6 +595,10 @@ void CPlayer::Take_Damage(f32_t fDamage, CGameObject* pAttacker, float3_t vHitPo
 
 void CPlayer::Spawn_GuardSpark(const float3_t& vHitPos)
 {
+	/* 방패로 막아 스파크 튈 때의 소리 (spark/sparkx/sparkxx 랜덤) */
+	const tchar_t* pSparkTags[] = { TEXT("SE_spark"), TEXT("SE_sparkx"), TEXT("SE_sparkxx") };
+	CGameInstance::Get().Play_Sound(pSparkTags[rand() % 3], 0.6f);
+
 	CEffect_Particle::PARTICLE_DESC Desc{};
 	Desc.iPrototypeLevelIndex = ETOUI(LEVEL::GAMEPLAY);
 
@@ -543,7 +618,7 @@ void CPlayer::Spawn_GuardSpark(const float3_t& vHitPos)
 	Debris.iNumInstances = 25;
 	Debris.iPassIndex    = 0;						
 	Debris.isLoop        = false;					
-	Debris.vSize         = float2_t(0.01f, 0.02f);
+	Debris.vSize         = float2_t(0.01f, 0.03f);
 	Debris.vLifeTime     = float2_t(0.4f, 0.7f);
 
 	vector_t vBurstDir = XMVector3Normalize(m_pTransformCom->Get_State(STATE::LOOK)) + XMVectorSet(0.f, 0.4f, 0.f, 0.f);
@@ -834,6 +909,7 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 		m_iState = ETOUI(PLAYER_STATE::GRAB);
 		m_bAttackHasHit = false;
 		pFrontstabTarget->Trigger_Frontstab();
+		CGameInstance::Get().Play_Sound(TEXT("SE_kill-pre"), 0.8f);   /* 리포스트 공격 입력 */
 	}
 	else if (auto pBackstabTarget = (isLBPressed && false == isCancelLocked)
 		? Find_BackstabTarget(m_pTransformCom) : nullptr)
@@ -841,6 +917,7 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 		m_iState = ETOUI(PLAYER_STATE::GRAB);
 		m_bAttackHasHit = false;
 		pBackstabTarget->Trigger_Backstab();
+		CGameInstance::Get().Play_Sound(TEXT("SE_kill-pre"), 0.8f);   /* 처형 공격 입력 */
 	}
 	else if (isLBPressed && false == isCancelLocked)
 	{
@@ -854,10 +931,12 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 	else if (isSpaceTap && ETOUI(PLAYER_STATE::IDLE) == m_iState)
 	{
 		m_iState = ETOUI(PLAYER_STATE::BACKSTEP);
+		Play_LandSound();
 	}
 	else if (isSpaceTap && 0.f < m_fRunRollGrace)
 	{
 		m_iState = ETOUI(PLAYER_STATE::JUMP_ROLL);
+		CGameInstance::Get().Play_Sound(TEXT("SE_body-armor-rolling"), 0.6f);
 	}
 	else if (isSpaceTap && (ETOUI(PLAYER_STATE::WALK_FORWARD) == m_iState || ETOUI(PLAYER_STATE::JOG_FORWARD) == m_iState ||
 		ETOUI(PLAYER_STATE::JOG_BACKWARD) == m_iState || ETOUI(PLAYER_STATE::JOG_LEFT) == m_iState || ETOUI(PLAYER_STATE::JOG_RIGHT) == m_iState))
@@ -878,6 +957,8 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 		}
 		else
 			m_iState = ETOUI(PLAYER_STATE::ROLL_FORWARD);
+
+		CGameInstance::Get().Play_Sound(TEXT("SE_body-armor-rolling"), 0.6f);
 	}
 	else if (isRBDown && false == isCancelLocked && false == bHasMovInput)
 	{
@@ -888,6 +969,8 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 		m_iState = ETOUI(PLAYER_STATE::POTION_HOLD);
 		m_pInventory->Remove_Item(ITEM_ID::ESTUS_FLASK);
 		Refresh_PotionSlot();
+
+		CGameInstance::Get().Play_Sound(TEXT("SE_EST-drink"), 0.5f);
 	}
 	else if (bHasMovInput)
 	{
@@ -934,6 +1017,16 @@ void CPlayer::Update_State(f32_t fTimeDelta)
 	}
 	else if (false == Is_Loop_State(static_cast<PLAYER_STATE>(m_iState)))
 	{
+		/* 에스투스 마시기 모션이 끝나는 순간 HP 회복 */
+		if (ETOUI(PLAYER_STATE::POTION_DRINK) == m_iState)
+		{
+			constexpr f32_t fEstusHeal = 150.f;
+			m_fHP = min(m_fMaxHP, m_fHP + fEstusHeal);
+
+			if (m_pHPGauge)
+				m_pHPGauge->Set_FillRatio(m_fHP / m_fMaxHP);
+		}
+
 		m_iState = ETOUI(Get_NextState(static_cast<PLAYER_STATE>(m_iState)));
 	}
 	else if (ETOUI(PLAYER_STATE::RUN_FORWARD) == m_iState)
@@ -1158,6 +1251,14 @@ void CPlayer::Set_EquipIcons(shared_ptr<CHUD_Slot_Icon> pWeaponIcon, shared_ptr<
 	Refresh_PotionSlot();
 }
 
+void CPlayer::Set_HPGauge(shared_ptr<CHUD_Gauge> pHPGauge)
+{
+	m_pHPGauge = pHPGauge;
+
+	if (m_pHPGauge)
+		m_pHPGauge->Set_FillRatio(m_fHP / m_fMaxHP);
+}
+
 void CPlayer::Set_EquipWindowIcons(shared_ptr<CHUD_Slot_Icon> pWeaponIcon, shared_ptr<CHUD_Slot_Icon> pShieldIcon)
 {
 	m_pEquipWindowWeaponIcon = pWeaponIcon;
@@ -1183,6 +1284,8 @@ void CPlayer::Open_WeaponSelection()
 	if (!m_pEquipWindowObject)
 		return;
 
+	CGameInstance::Get().Play_Sound(TEXT("SE_cursol_CURSOL_SELECT"), 0.5f);
+
 	constexpr ITEM_ID eWeaponItems[] = { ITEM_ID::STRAIGHT_SWORD_HILT, ITEM_ID::DRAKE_SWORD };
 
 	vector<ITEM_ID> Owned;
@@ -1197,6 +1300,8 @@ void CPlayer::Open_ShieldSelection()
 {
 	if (!m_pEquipWindowObject)
 		return;
+
+	CGameInstance::Get().Play_Sound(TEXT("SE_cursol_CURSOL_SELECT"), 0.5f);
 
 	vector<ITEM_ID> Owned;
 	if (m_pInventory->Has_Item(ITEM_ID::SPIDER_SHIELD))
@@ -1222,11 +1327,15 @@ void CPlayer::Enter_Bonfire(shared_ptr<CBonfire> pBonfire)
 			m_pInventory->Add_Item(ITEM_ID::ESTUS_FLASK, iMaxEstusCount - iCurrentCount);
 			Refresh_PotionSlot();
 		}
+
+		CGameInstance::Get().Play_Sound(TEXT("SE_soulfire"), 0.5f);
 	}
 	else
 	{
 		pBonfire->Set_Ignited(true);
 		m_iState = ETOUI(PLAYER_STATE::BONFIRE_IGNITE);
+
+		CGameInstance::Get().Play_Sound(TEXT("Object_smain_superfire"), 0.5f);
 	}
 }
 
@@ -1319,6 +1428,8 @@ void CPlayer::Update_Freefall(f32_t fTimeDelta)
 		m_iState = (6.f < fFallDistance) ? ETOUI(PLAYER_STATE::LAND_HIGH)
 			: (3.f < fFallDistance) ? ETOUI(PLAYER_STATE::LAND_MID)
 			: ETOUI(PLAYER_STATE::LAND_LOW);
+
+		Play_LandSound();
 
 		m_fFallSpeed = 0.f;
 		m_vFallHorizontalVelocity = {};
@@ -1512,7 +1623,13 @@ void CPlayer::Update_Menu()
 		CGameInstance::Get().Set_CursorLock(m_isCursorLocked);
 
 		if (m_pMenuObject)
-			m_pMenuObject->Set_Visible(!m_isCursorLocked);
+		{
+			bool_t bMenuVisible = !m_isCursorLocked;
+			m_pMenuObject->Set_Visible(bMenuVisible);
+
+			/* 메뉴 열기=OK, 닫기=CANCEL (유저 토글 시에만) */
+			CGameInstance::Get().Play_Sound(bMenuVisible ? TEXT("SE_cursol_CURSOL_OK") : TEXT("SE_cursol_CURSOL_CANCEL"));
+		}
 	}
 }
 
@@ -1551,6 +1668,204 @@ void CPlayer::Late_Update(f32_t fTimeDelta)
 HRESULT CPlayer::Render()
 {
 	return S_OK;
+}
+
+void CPlayer::Update_Footstep()
+{
+	struct FOOTSTEP_CLIP { PLAYER_STATE eState; f32_t fContactA; f32_t fContactB; bool_t isRunSet; };
+
+	/* 접지 타이밍은 LG_M_9500.bin 발 본 FK 파싱으로 확정한 값 (클립당 좌/우 접지 각 1회) */
+	static constexpr FOOTSTEP_CLIP Clips[] = {
+		{ PLAYER_STATE::WALK_FORWARD,	0.16f, 0.74f, false },
+		{ PLAYER_STATE::WALK_BACKWARD,	0.33f, 0.82f, false },
+		{ PLAYER_STATE::WALK_LEFT,		0.27f, 0.76f, false },
+		{ PLAYER_STATE::WALK_RIGHT,		0.21f, 0.66f, false },
+		{ PLAYER_STATE::JOG_FORWARD,	0.15f, 0.64f, true },
+		{ PLAYER_STATE::JOG_BACKWARD,	0.48f, 0.85f, true },
+		{ PLAYER_STATE::JOG_LEFT,		0.43f, 0.86f, true },
+		{ PLAYER_STATE::JOG_RIGHT,		0.30f, 0.80f, true },
+		{ PLAYER_STATE::RUN_FORWARD,	0.28f, 0.82f, true },
+	};
+
+	const FOOTSTEP_CLIP* pClip = nullptr;
+	for (const auto& Clip : Clips)
+	{
+		if (ETOUI(Clip.eState) == m_iState)
+		{
+			pClip = &Clip;
+			break;
+		}
+	}
+
+	if (!pClip || m_iState != m_iPrevFootstepState)
+	{
+		m_iPrevFootstepState = m_iState;
+		m_fPrevFootstepProgress = -1.f;
+
+		if (!pClip)
+			return;
+	}
+
+	auto pLegModel = static_pointer_cast<CModel>(CGameInstance::Get().Get_Component(
+		ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Player"), TEXT("Part_Leg"), TEXT("Com_Model"), 0));
+	if (!pLegModel)
+		return;
+
+	f32_t fProgress = pLegModel->Get_CurrentAnimProgress();
+	f32_t fPrev = m_fPrevFootstepProgress;
+	m_fPrevFootstepProgress = fProgress;
+
+	if (fPrev < 0.f)
+		return;
+
+	auto Crossed = [&](f32_t fMark)
+	{
+		if (fPrev <= fProgress)
+			return fPrev < fMark && fMark <= fProgress;
+
+		return fMark > fPrev || fMark <= fProgress; /* 루프 랩어라운드 */
+	};
+
+	if (!Crossed(pClip->fContactA) && !Crossed(pClip->fContactB))
+		return;
+
+	const char_t* pMaterial = nullptr;
+	f32_t fHitDistance = {};
+	vector_t vPos = m_pTransformCom->Get_State(STATE::POSITION);
+	m_pCollisionCom->Raycast(vPos + XMVectorSet(0.f, 0.5f, 0.f, 0.f), XMVectorSet(0.f, -1.f, 0.f, 0.f), 2.f, &fHitDistance, &pMaterial);
+
+	struct FOOT_MAT { const char_t* pToken; const tchar_t* pSetKey; int32_t iNumWalk; int32_t iNumRun; };
+
+	/* Collision.dat HKX 머티리얼 토큰 → 사운드 세트 (iNumRun 0이면 달리기도 걷기 세트 사용) */
+	static constexpr FOOT_MAT Mats[] = {
+		{ "Stone", TEXT("stone"), 3, 3 },
+		{ "Soil",  TEXT("soil"),  3, 4 },
+		{ "Grass", TEXT("grass"), 3, 3 },
+		{ "Metal", TEXT("metal"), 3, 0 },
+		{ "Water", TEXT("water"), 4, 3 },
+		{ "Snow",  TEXT("soil"),  3, 4 },
+		{ "Bone",  TEXT("soil"),  3, 4 },
+		{ "Wood",  TEXT("wood"),  3, 3 },
+	};
+
+	const FOOT_MAT* pMat = &Mats[0];
+	if (pMaterial)
+	{
+		for (const auto& Mat : Mats)
+		{
+			if (strstr(pMaterial, Mat.pToken))
+			{
+				pMat = &Mat;
+				break;
+			}
+		}
+	}
+
+	bool_t isRunSet = pClip->isRunSet && 0 < pMat->iNumRun;
+	int32_t iNumVariants = isRunSet ? pMat->iNumRun : pMat->iNumWalk;
+	int32_t iVariant = min(iNumVariants, 1 + static_cast<int32_t>(CGameInstance::Get().Random(0.f, static_cast<f32_t>(iNumVariants))));
+
+	tchar_t szSoundTag[64] = {};
+	swprintf_s(szSoundTag, TEXT("SE_Foot_%s_%c%d"), pMat->pSetKey, isRunSet ? L'r' : L'w', iVariant);
+
+	CGameInstance::Get().Play_Sound(szSoundTag, 0.3f);
+
+	/* 발소리에 맞춰 갑옷 흔들리는 소리 (body-armor-1/2 랜덤, 발소리 아래로 깔림) */
+	CGameInstance::Get().Play_Sound(
+		CGameInstance::Get().Random() < 0.5f ? TEXT("SE_body-armor-1") : TEXT("SE_body-armor-2"), 0.25f);
+}
+
+void CPlayer::Update_RiposteSound()
+{
+	struct RIPOSTE_SFX { f32_t fProgress; const tchar_t* pTag; };
+	static constexpr RIPOSTE_SFX Sfx[] = {
+		{ 0.12f, TEXT("SE_kill1") },      /* 첫 찌르기 */
+		{ 0.55f, TEXT("SE_kill-kick") },  /* 발로 차며 칼 빼기 */
+		{ 0.63f, TEXT("SE_kill2") },      /* 칼 빼는 소리 */
+	};
+
+	if (m_iState != ETOUI(PLAYER_STATE::GRAB))
+	{
+		m_bRiposteSoundActive = false;
+		return;
+	}
+
+	auto pArmModel = static_pointer_cast<CModel>(CGameInstance::Get().Get_Component(
+		ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Player"), TEXT("Part_Arm"), TEXT("Com_Model"), 0));
+	if (!pArmModel)
+		return;
+
+	if (!m_bRiposteSoundActive)
+	{
+		m_bRiposteSoundActive = true;
+		m_fPrevRiposteProgress = -1.f;
+		m_iRiposteSoundMask = 0;
+	}
+
+	f32_t fProgress = pArmModel->Get_CurrentAnimProgress();
+	f32_t fPrev = m_fPrevRiposteProgress;
+	m_fPrevRiposteProgress = fProgress;
+
+	if (fPrev < 0.f)
+		return;
+
+	for (int32_t i = 0; i < static_cast<int32_t>(_countof(Sfx)); ++i)
+	{
+		if (m_iRiposteSoundMask & (1u << i))
+			continue;
+
+		if (fPrev < Sfx[i].fProgress && Sfx[i].fProgress <= fProgress)
+		{
+			m_iRiposteSoundMask |= (1u << i);
+			CGameInstance::Get().Play_Sound(Sfx[i].pTag, 0.8f);
+		}
+	}
+}
+
+void CPlayer::Update_LadderSound()
+{
+	/* 사다리 오르내릴 때 스텝(가로대)이 바뀔 때마다 철판 발소리 1회 (본인이 타는 거라 2D) */
+	bool_t isStep =
+		ETOUI(PLAYER_STATE::LADDER_UP_1)   == m_iState || ETOUI(PLAYER_STATE::LADDER_UP_2)   == m_iState ||
+		ETOUI(PLAYER_STATE::LADDER_DOWN_1) == m_iState || ETOUI(PLAYER_STATE::LADDER_DOWN_2) == m_iState;
+
+	if (!isStep)
+	{
+		m_iPrevLadderStepState = static_cast<uint32_t>(-1);
+		return;
+	}
+
+	if (m_iState != m_iPrevLadderStepState)
+	{
+		m_iPrevLadderStepState = m_iState;
+
+		tchar_t szTag[32] = {};
+		swprintf_s(szTag, TEXT("SE_Foot_metal_w%d"), 1 + rand() % 3);
+		CGameInstance::Get().Play_Sound(szTag, 0.5f);
+	}
+}
+
+void CPlayer::Play_LandSound()
+{
+	const char_t* pMaterial = nullptr;
+	f32_t fHitDistance = {};
+	vector_t vPos = m_pTransformCom->Get_State(STATE::POSITION);
+	m_pCollisionCom->Raycast(vPos + XMVectorSet(0.f, 0.5f, 0.f, 0.f), XMVectorSet(0.f, -1.f, 0.f, 0.f), 2.f, &fHitDistance, &pMaterial);
+
+	const tchar_t* pSetKey = TEXT("stone");
+	if (pMaterial)
+	{
+		if (strstr(pMaterial, "Grass"))
+			pSetKey = TEXT("grass");
+		else if (strstr(pMaterial, "Wood"))
+			pSetKey = TEXT("wood");
+		else if (strstr(pMaterial, "Soil") || strstr(pMaterial, "Snow") || strstr(pMaterial, "Bone") || strstr(pMaterial, "Water"))
+			pSetKey = TEXT("soil");
+	}
+
+	tchar_t szTag[64] = {};
+	swprintf_s(szTag, TEXT("SE_Foot_%s_l"), pSetKey);
+	CGameInstance::Get().Play_Sound(szTag, 0.5f);
 }
 
 HRESULT CPlayer::Ready_PartObjects()
