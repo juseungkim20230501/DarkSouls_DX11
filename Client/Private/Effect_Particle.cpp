@@ -104,6 +104,10 @@ HRESULT CEffect_Particle::Render()
 	if (FAILED(m_pShaderCom->Bind_RawValue("g_vCamPosition", CGameInstance::Get().Get_CamPosition(), sizeof(float4_t))))
 		return E_FAIL;
 
+	/* 소프트 파티클용 씬 깊이. 파티클은 BLEND 그룹이라 지형(NONBLEND)의 깊이가 이미 채워진 뒤 렌더된다 */
+	if (FAILED(CGameInstance::Get().Bind_RT_SRV(TEXT("Target_Depth"), m_pShaderCom, "g_DepthTexture")))
+		return E_FAIL;
+
 	for (auto& Layer : m_Layers)
 	{
 		if (FAILED(m_pShaderCom->Bind_RawValue("g_vColor", &Layer.Desc.vColor, sizeof(float4_t))))
@@ -137,6 +141,14 @@ void CEffect_Particle::Set_Color(float4_t vColor)
 {
 	for (auto& Layer : m_Layers)
 		Layer.Desc.vColor = vColor;
+}
+
+void CEffect_Particle::Stop_Emit()
+{
+	/* 루프를 끄면 죽은 파티클을 재스폰하지 않는다. 살아있는 파티클이 모두 수명을 다하면
+	   Update_Layer가 false를 반환하고 Update가 Set_Dead로 이펙트를 종료한다. */
+	for (auto& Layer : m_Layers)
+		Layer.Desc.isLoop = false;
 }
 
 bool_t CEffect_Particle::Update_Layer(LAYER& Layer, f32_t fTimeDelta)
@@ -187,6 +199,9 @@ bool_t CEffect_Particle::Update_Layer(LAYER& Layer, f32_t fTimeDelta)
 		XMStoreFloat4(&pInstances[i].vUp, XMVectorSet(-fSin, fCos, 0.f, 0.f) * fScale);
 		XMStoreFloat4(&pInstances[i].vLook, XMVectorSet(0.f, 0.f, 1.f, 0.f) * fScale);
 
+		/* vRight.w는 포인트(0,0,0)라 위치 계산에 안 쓰이므로 고정 프레임 인덱스 전달용으로 재활용 (-1이면 셰이더가 수명 비율로 시트 재생) */
+		pInstances[i].vRight.w = Particle.fFrame;
+
 		f32_t fWiggle = (Desc.fWiggleAmount != 0.f) ? sinf(Particle.fElapsed * 4.f + Particle.fPhase) * Desc.fWiggleAmount : 0.f;
 
 		pInstances[i].vTranslation = float4_t(Particle.vPosition.x + fWiggle, Particle.vPosition.y, Particle.vPosition.z, 1.f);
@@ -233,6 +248,15 @@ void CEffect_Particle::Respawn_Particle(const PARTICLE_LAYER_DESC& Desc, PARTICL
 	Particle.fPhase = CGameInstance::Get().Random(0.f, XM_2PI);
 	Particle.fMaxLife = CGameInstance::Get().Random(Desc.vLifeTime.x, Desc.vLifeTime.y);
 	Particle.fElapsed = 0.f;
+
+	if (Desc.isStaticFrame)
+	{
+		f32_t fNumFrames = static_cast<f32_t>(Desc.iNumRows * Desc.iNumCols);
+		Particle.fFrame = floorf(CGameInstance::Get().Random(0.f, fNumFrames));
+		Particle.fFrame = min(Particle.fFrame, fNumFrames - 1.f);
+	}
+	else
+		Particle.fFrame = -1.f;
 }
 
 unique_ptr<CEffect_Particle> CEffect_Particle::Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
@@ -259,4 +283,155 @@ shared_ptr<CPrototype> CEffect_Particle::Clone(void* pArg)
 	}
 
 	return pInstance;
+}
+
+namespace Client
+{
+	void Spawn_BloodEffect(const float3_t& vHitPos)
+	{
+		CEffect_Particle::PARTICLE_DESC Desc{};
+		Desc.iPrototypeLevelIndex = ETOUI(LEVEL::GAMEPLAY);
+
+		/* one-shot fading sheet */
+		CEffect_Particle::PARTICLE_LAYER_DESC Layer{};
+		Layer.strTextureTag = TEXT("Prototype_Component_Texture_Blood");
+		Layer.iNumInstances = 1;
+		Layer.iPassIndex    = 1;						/* alpha blend - blood should not glow */
+		Layer.isLoop        = false;
+		Layer.vSize         = float2_t(0.5f, 0.5f);
+		Layer.vLifeTime     = float2_t(0.6f, 0.6f);
+		Layer.fFadeOutRatio = 1.f;
+		Desc.Layers.push_back(Layer);
+
+		/* point blood: many small droplets bursting out and falling with gravity */
+		CEffect_Particle::PARTICLE_LAYER_DESC Splatter{};
+		Splatter.strTextureTag = TEXT("Prototype_Component_Texture_Blood_2");
+		Splatter.iNumInstances = 40;
+		Splatter.iPassIndex    = 1;
+		Splatter.isLoop        = false;
+		Splatter.vSize         = float2_t(0.03f, 0.05f);
+		Splatter.vLifeTime     = float2_t(0.3f, 0.6f);
+		Splatter.vDirection    = float3_t(0.f, 1.f, 0.f);
+		Splatter.fSpreadAngle  = 90.f;
+		Splatter.vSpeed        = float2_t(1.5f, 3.5f);
+		Splatter.vAccel        = float3_t(0.f, -6.f, 0.f);
+		Splatter.fFadeOutRatio = 0.4f;
+		Desc.Layers.push_back(Splatter);
+
+		shared_ptr<CGameObject> pEffect;
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Effect_Particle"),
+			ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Effect"), &Desc, &pEffect)))
+			return;
+
+		pEffect->Get_Transform()->Set_State(STATE::POSITION, XMVectorSetW(XMLoadFloat3(&vHitPos), 1.f));
+	}
+
+	void Spawn_ImpactEffect(const float3_t& vGroundPos)
+	{
+		CEffect_Particle::PARTICLE_DESC Desc{};
+		Desc.iPrototypeLevelIndex = ETOUI(LEVEL::GAMEPLAY);
+
+		/* 먼지 구름: 단일 빌보드, 8x7 시트를 수명 동안 재생 */
+		CEffect_Particle::PARTICLE_LAYER_DESC Dust{};
+		Dust.strTextureTag = TEXT("Prototype_Component_Texture_Dust");
+		Dust.iNumInstances = 1;
+		Dust.iPassIndex    = 1;							/* alpha blend - 먼지는 발광하지 않음 */
+		Dust.isLoop        = false;
+		Dust.vCenter       = float3_t(0.f, 1.f, 0.f);
+		Dust.vSize         = float2_t(6.f, 6.f);
+		Dust.vLifeTime     = float2_t(0.8f, 0.8f);
+		Dust.fStartScale   = 0.6f;
+		Dust.fEndScale     = 1.3f;
+		Dust.fFadeInRatio  = 0.1f;
+		Dust.fFadeOutRatio = 0.35f;
+		Dust.iNumCols      = 8;
+		Dust.iNumRows      = 7;
+		Desc.Layers.push_back(Dust);
+
+		/* 파편: 여러 인스턴스가 4x2 시트에서 각자 랜덤 한 칸을 고정으로 쓰며 사방으로 튐 */
+		CEffect_Particle::PARTICLE_LAYER_DESC Fragment{};
+		Fragment.strTextureTag = TEXT("Prototype_Component_Texture_Fragment");
+		Fragment.iNumInstances = 20;
+		Fragment.iPassIndex    = 1;
+		Fragment.isLoop        = false;
+		Fragment.vCenter       = float3_t(0.f, 0.5f, 0.f);
+		Fragment.vRange        = float3_t(2.f, 0.3f, 2.f);
+		Fragment.vSize         = float2_t(0.35f, 0.7f);
+		Fragment.vLifeTime     = float2_t(0.6f, 1.1f);
+		Fragment.vDirection    = float3_t(0.f, 1.f, 0.f);
+		Fragment.fSpreadAngle  = 90.f;
+		Fragment.vSpeed        = float2_t(5.f, 11.f);
+		Fragment.vAccel        = float3_t(0.f, -12.f, 0.f);
+		Fragment.vRotSpeed     = float2_t(-180.f, 180.f);
+		Fragment.fEndScale     = 0.7f;
+		Fragment.fFadeOutRatio = 0.35f;
+		Fragment.iNumCols      = 4;
+		Fragment.iNumRows      = 2;
+		Fragment.isStaticFrame = true;
+		Desc.Layers.push_back(Fragment);
+
+		shared_ptr<CGameObject> pEffect;
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Effect_Particle"),
+			ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Effect"), &Desc, &pEffect)))
+			return;
+
+		pEffect->Get_Transform()->Set_State(STATE::POSITION, XMVectorSetW(XMLoadFloat3(&vGroundPos), 1.f));
+	}
+
+	shared_ptr<CEffect_Particle> Spawn_BossDeathAshes(const float3_t& vPos)
+	{
+		CEffect_Particle::PARTICLE_DESC Desc{};
+		Desc.iPrototypeLevelIndex = ETOUI(LEVEL::GAMEPLAY);
+
+		/* 굵은 재 덩어리: 몸통 전체에서 천천히 피어올라 사라짐 */
+		CEffect_Particle::PARTICLE_LAYER_DESC Ash{};
+		Ash.strTextureTag = TEXT("Prototype_Component_Texture_Ashes");
+		Ash.iNumInstances = 40;
+		Ash.iPassIndex    = 1;							/* 알파 블렌드 - 재는 발광하지 않음 */
+		Ash.isLoop        = true;						/* 디졸브가 끝날 때까지 계속 방출 */
+		Ash.vColor        = float4_t(0.55f, 0.55f, 0.55f, 1.f);
+		Ash.vCenter       = float3_t(0.f, 2.5f, 0.f);
+		Ash.vRange        = float3_t(4.f, 5.f, 3.f);	/* 보스 몸 전체 */
+		Ash.vSize         = float2_t(0.4f, 0.9f);
+		Ash.vLifeTime     = float2_t(1.8f, 3.2f);
+		Ash.vDirection    = float3_t(0.f, 1.f, 0.f);
+		Ash.fSpreadAngle  = 20.f;
+		Ash.vSpeed        = float2_t(0.4f, 1.1f);		/* 천천히 상승 */
+		Ash.vAccel        = float3_t(0.f, 0.3f, 0.f);	/* 위로 살짝 부양 */
+		Ash.vRotSpeed     = float2_t(-40.f, 40.f);
+		Ash.fWiggleAmount = 0.15f;						/* 연기처럼 좌우로 흔들림 */
+		Ash.fFadeInRatio  = 0.25f;
+		Ash.fFadeOutRatio = 0.5f;
+		Desc.Layers.push_back(Ash);
+
+		/* 잔 재/불티: 더 작고 많이, 두 번째 텍스처 */
+		CEffect_Particle::PARTICLE_LAYER_DESC Ember{};
+		Ember.strTextureTag = TEXT("Prototype_Component_Texture_Ashes_2");
+		Ember.iNumInstances = 30;
+		Ember.iPassIndex    = 1;
+		Ember.isLoop        = true;
+		Ember.vColor        = float4_t(0.7f, 0.65f, 0.6f, 1.f);
+		Ember.vCenter       = float3_t(0.f, 2.5f, 0.f);
+		Ember.vRange        = float3_t(4.f, 5.f, 3.f);
+		Ember.vSize         = float2_t(0.15f, 0.4f);
+		Ember.vLifeTime     = float2_t(1.5f, 2.8f);
+		Ember.vDirection    = float3_t(0.f, 1.f, 0.f);
+		Ember.fSpreadAngle  = 30.f;
+		Ember.vSpeed        = float2_t(0.6f, 1.4f);
+		Ember.vAccel        = float3_t(0.f, 0.4f, 0.f);
+		Ember.vRotSpeed     = float2_t(-60.f, 60.f);
+		Ember.fWiggleAmount = 0.2f;
+		Ember.fFadeInRatio  = 0.2f;
+		Ember.fFadeOutRatio = 0.5f;
+		Desc.Layers.push_back(Ember);
+
+		shared_ptr<CGameObject> pEffect;
+		if (FAILED(CGameInstance::Get().Add_GameObject_to_Layer(ETOUI(LEVEL::GAMEPLAY), TEXT("Prototype_GameObject_Effect_Particle"),
+			ETOUI(LEVEL::GAMEPLAY), TEXT("Layer_Effect"), &Desc, &pEffect)))
+			return nullptr;
+
+		pEffect->Get_Transform()->Set_State(STATE::POSITION, XMVectorSetW(XMLoadFloat3(&vPos), 1.f));
+
+		return dynamic_pointer_cast<CEffect_Particle>(pEffect);
+	}
 }

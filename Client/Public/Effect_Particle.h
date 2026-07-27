@@ -47,6 +47,7 @@ public:
 		/* 스프라이트 시트 (1x1이면 비활성) */
 		uint32_t  iNumRows = { 1 };
 		uint32_t  iNumCols = { 1 };
+		bool_t    isStaticFrame = { false };		/* true면 수명 내내 랜덤한 한 칸을 고정 사용 (기본은 수명 비율로 시트 재생) */
 	} PARTICLE_LAYER_DESC;
 
 	typedef struct tagParticleDesc : public CEffect::EFFECT_DESC
@@ -66,6 +67,7 @@ protected:
 		f32_t    fPhase;
 		f32_t    fMaxLife;
 		f32_t    fElapsed;
+		f32_t    fFrame;		/* 고정 스프라이트 칸 인덱스. -1이면 수명 비율로 시트 재생 */
 	} PARTICLE;
 
 	typedef struct tagLayer
@@ -90,6 +92,7 @@ public:
 
 public:
 	void Set_Color(float4_t vColor);
+	void Stop_Emit();	/* 모든 레이어의 재스폰을 멈춘다. 남은 파티클은 수명대로 사라지고 이펙트도 스스로 종료 */
 
 protected:
 	bool_t Update_Layer(LAYER& Layer, f32_t fTimeDelta);	/* 반환: 레이어가 아직 살아 있는지 */
@@ -103,5 +106,17 @@ public:
 	static unique_ptr<CEffect_Particle> Create(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext);
 	virtual shared_ptr<CPrototype> Clone(void* pArg) override;
 };
+
+/* Shared hit-blood effect (one-shot fading sheet + point-droplet burst) at vHitPos.
+   Used by any damageable actor - hollow, boss, etc. */
+void Spawn_BloodEffect(const float3_t& vHitPos);
+
+/* Ground-impact effect (one dust puff + burst of debris fragments) at vGroundPos.
+   Used on heavy landings / weapon slams that shake the camera. */
+void Spawn_ImpactEffect(const float3_t& vGroundPos);
+
+/* 보스 사망 재(ashes) 이펙트: 몸 곳곳에서 재가 피어올라 사라진다.
+   반환된 핸들로 Stop_Emit()을 호출해 방출을 멈춘다(디졸브 완료 시점 등). */
+shared_ptr<CEffect_Particle> Spawn_BossDeathAshes(const float3_t& vPos);
 
 NS_END

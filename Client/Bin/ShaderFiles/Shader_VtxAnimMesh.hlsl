@@ -5,6 +5,7 @@ Texture2D g_DiffuseTexture;
 Texture2D g_NormalTexture;
 Texture2D g_SpecularTexture;
 matrix g_BoneMatrices[512];
+float g_fDissolveAmount;
 
 
 struct VS_IN
@@ -96,7 +97,6 @@ PS_OUT PS_MAIN(PS_IN In)
         vNormal = In.vNormal.xyz;
     else
     {
-        /* DS normal maps store XY in RG only (B=0); reconstruct Z */
         vNormal.xy = vNormalDesc.xy * 2.f - 1.f;
         vNormal.z = sqrt(saturate(1.f - dot(vNormal.xy, vNormal.xy)));
 
@@ -115,6 +115,19 @@ PS_OUT PS_MAIN(PS_IN In)
     return Out;
 }
 
+float Dither(float2 vScreenPos)
+{
+    return frac(sin(dot(vScreenPos, float2(12.9898f, 78.233f))) * 43758.5453f);
+}
+
+PS_OUT PS_MAIN_DISSOLVE(PS_IN In)
+{
+    if (Dither(In.vPosition.xy) < g_fDissolveAmount)
+        discard;
+
+    return PS_MAIN(In);
+}
+
 technique11 DefaultTechnique
 {
     pass DefaultPass
@@ -125,5 +138,15 @@ technique11 DefaultTechnique
         VertexShader = compile vs_5_0 VS_MAIN();
         GeometryShader = NULL;
         PixelShader = compile ps_5_0 PS_MAIN();
+    }
+
+    pass DissolvePass
+    {
+        SetRasterizerState(RS_Default);
+        SetDepthStencilState(DSS_Default, 0);
+        SetBlendState(BS_Default, float4(0.f, 0.f, 0.f, 0.f), 0xffffffff);
+        VertexShader = compile vs_5_0 VS_MAIN();
+        GeometryShader = NULL;
+        PixelShader = compile ps_5_0 PS_MAIN_DISSOLVE();
     }
 }
