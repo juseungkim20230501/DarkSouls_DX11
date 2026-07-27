@@ -1,12 +1,14 @@
-#include "Asylum_Demon_States.h"
+﻿#include "Asylum_Demon_States.h"
 
 #include "GameInstance.h"
 #include "Player.h"
 #include "HUD_Boss_Gauge.h"
+#include "Effect_Particle.h"
+#include "Camera_Player.h"
 
 namespace
 {
-	constexpr f32_t fBossMaxHP = 500.f;
+	constexpr f32_t fBossMaxHP = 800.f;
 }
 
 CAsylum_Demon::CAsylum_Demon(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
@@ -118,7 +120,8 @@ void CAsylum_Demon::Show_HPGauge()
 
 void CAsylum_Demon::Priority_Update(f32_t fTimeDelta)
 {
-	CGameInstance::Get().Add_Collider(m_pTransformCom, m_pBodyColliderCom->Get_HorizontalRadius(), m_pBodyColliderCom->Get_VerticalHalfHeight());
+	if (!m_isDead)
+		CGameInstance::Get().Add_Collider(m_pTransformCom, m_pBodyColliderCom->Get_HorizontalRadius(), m_pBodyColliderCom->Get_VerticalHalfHeight());
 }
 
 void CAsylum_Demon::Update(f32_t fTimeDelta)
@@ -136,28 +139,49 @@ void CAsylum_Demon::Update(f32_t fTimeDelta)
 
 	Update_Collider();
 
-	auto OnHit = [this](f32_t fDamage, CGameObject* pAttacker, float3_t)
+	if (!m_isDead)
 	{
-		Take_Damage(fDamage);
-
-		auto pPlayer = dynamic_cast<CPlayer*>(pAttacker);
-		if (pPlayer && pPlayer->Is_FallAttacking())
+		auto OnHit = [this](f32_t fDamage, CGameObject* pAttacker, float3_t vHitPos)
 		{
-			m_isMeeting = true;
-			Change_State(make_unique<CState_LandingHit>());
-		}
-	};
+			Spawn_BloodEffect(vHitPos);
+			Take_Damage(fDamage);
 
-	CGameInstance::Get().Add_HurtBox(m_pBodyColliderCom, this, ETOI(TEAM::ENEMY), OnHit);
-	CGameInstance::Get().Add_HurtBox(m_pHeadColliderCom, this, ETOI(TEAM::ENEMY), OnHit);
+			auto pPlayer = dynamic_cast<CPlayer*>(pAttacker);
+			if (pPlayer && pPlayer->Is_FallAttacking())
+			{
+				m_isMeeting = true;
+				Change_State(make_unique<CState_LandingHit>());
+			}
+		};
+
+		CGameInstance::Get().Add_HurtBox(m_pBodyColliderCom, this, ETOI(TEAM::ENEMY), OnHit);
+		CGameInstance::Get().Add_HurtBox(m_pHeadColliderCom, this, ETOI(TEAM::ENEMY), OnHit);
+	}
 }
 
 void CAsylum_Demon::Take_Damage(f32_t fDamage)
 {
+	if (m_isDead)
+		return;
+
 	m_fHP = max(0.f, m_fHP - fDamage);
 
 	if (m_pHPGauge)
 		m_pHPGauge->Set_FillRatio(m_fHP / fBossMaxHP);
+
+	if (m_fHP <= 0.f)
+	{
+		m_isDead = true;
+		if (m_pHPGauge)
+			m_pHPGauge->Set_Visible(false);
+		Change_State(make_unique<CState_Death>());
+	}
+	else
+	{
+		/* 피격 신음 (damage1/2/3 랜덤) — 마지막 일격은 사망 포효가 대신하므로 제외 */
+		const wchar_t* pDamageTags[] = { TEXT("Chr_c2232_damage1"), TEXT("Chr_c2232_damage2"), TEXT("Chr_c2232_damage3") };
+		CGameInstance::Get().Play_Sound(pDamageTags[rand() % 3], 1.f);
+	}
 
 #ifdef _DEBUG
 	wchar_t buf[128];
@@ -186,6 +210,12 @@ void CAsylum_Demon::Change_State(unique_ptr<IBossState> pNewState)
 	m_pPendingDestroy = move(m_pCurrentState);
 	m_pCurrentState   = move(pNewState);
 	if (m_pCurrentState) m_pCurrentState->Enter(*this);
+}
+
+void CAsylum_Demon::Shake_Camera(f32_t fIntensity, f32_t fDuration)
+{
+	if (m_pCamera)
+		m_pCamera->Start_Shake(fIntensity, fDuration);
 }
 
 void CAsylum_Demon::Update_Ground(f32_t fTimeDelta)
@@ -323,7 +353,15 @@ HRESULT CAsylum_Demon::Render()
 		if (FAILED(m_pModelCom->Bind_BoneMatrices(m_pShaderCom, "g_BoneMatrices", i)))
 			return E_FAIL;
 
-		if (FAILED(m_pShaderCom->Begin(0)))
+		if (m_isDissolving)
+		{
+			if (FAILED(m_pShaderCom->Bind_RawValue("g_fDissolveAmount", &m_fDissolveAmount, sizeof(f32_t))))
+				return E_FAIL;
+
+			if (FAILED(m_pShaderCom->Begin(1)))
+				return E_FAIL;
+		}
+		else if (FAILED(m_pShaderCom->Begin(0)))
 			return E_FAIL;
 
 		if (FAILED(m_pModelCom->Render(i)))

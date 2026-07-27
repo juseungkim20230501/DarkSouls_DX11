@@ -70,6 +70,12 @@ void CBreakable_Balcony::Update(f32_t fTimeDelta)
 			if (auto pBoss = dynamic_pointer_cast<CAsylum_Demon>(pObj))
 				pBoss->Show_HPGauge();
 		}
+
+		if (!m_isPlayingSound)
+		{
+			CGameInstance::Get().Play_Sound(TEXT("BGM_m180100001"), 0.5f);
+			m_isPlayingSound = true;
+		}
 	}
 }
 

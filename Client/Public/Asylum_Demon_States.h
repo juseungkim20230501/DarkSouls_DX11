@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Asylum_Demon.h"
 
@@ -19,6 +19,18 @@ public:
 	void Enter(CAsylum_Demon& boss) override;
 	void Update(CAsylum_Demon& boss, f32_t fTimeDelta) override;
 	void Exit(CAsylum_Demon& boss) override {}
+};
+
+class CState_Death final : public IBossState
+{
+public:
+	void Enter(CAsylum_Demon& boss) override;
+	void Update(CAsylum_Demon& boss, f32_t fTimeDelta) override;
+	void Exit(CAsylum_Demon& boss) override {}
+
+private:
+	bool_t m_bAnimFinished  = { false };
+	f32_t  m_fDissolveTimer = { 0.f };
 };
 
 class CState_Turn final : public IBossState
@@ -44,6 +56,7 @@ public:
 	void Exit(CAsylum_Demon& boss) override {}
 private:
 	bool_t m_bRunning = false;
+	f32_t  m_fPrevProgress = { -1.f };
 };
 
 class CState_Reposition final : public IBossState
@@ -75,6 +88,9 @@ private:
 	f32_t    m_fHitStart   = 0.f;
 	f32_t    m_fHitEnd     = 0.f;
 	bool_t   m_bHasHit     = { false };
+	bool_t   m_bGroundShaken = { false };
+	bool_t   m_bSwingPlayed  = { false };
+	f32_t    m_fSwingPoint   = { 0.f };
 };
 
 class CState_LandingHit final : public IBossState
@@ -100,7 +116,9 @@ public:
 	void Update(CAsylum_Demon& boss, f32_t fTimeDelta) override;
 	void Exit(CAsylum_Demon& boss) override {}
 private:
-	f32_t m_fFallScale = { 1.f };
+	f32_t  m_fFallScale = { 1.f };
+	f32_t  m_fGroundY   = {};
+	bool_t m_bLanded    = { false };
 };
 
 NS_END

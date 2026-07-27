@@ -50,6 +50,8 @@ private:
 	static constexpr f32_t m_fHalfX = 2.3f;
 	static constexpr f32_t m_fHalfZ = 1.15f;
 
+	bool_t m_isPlayingSound = { false };
+
 private:
 	bool_t Is_PlayerOn() const;
 

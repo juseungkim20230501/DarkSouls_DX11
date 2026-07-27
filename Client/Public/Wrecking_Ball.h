@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "Client_Defines.h"
 #include "GameObject.h"
@@ -50,6 +50,9 @@ private:
 	shared_ptr<CModel>             m_pModelCom = { nullptr };
 	shared_ptr<CCollider>		   m_pColliderCom = { nullptr };
 	bool_t                          m_isPlaying = { false };
+	uint32_t                        m_iRoundHandle = { 0 };		/* round 루프 사운드 핸들 (볼 따라다님) */
+	bool_t                          m_bHitPlayed = { false };	/* 이번 스윙에서 벽 충돌음 재생 여부 */
+	f32_t                           m_fPrevProgress = { -1.f };
 
 private:
 	HRESULT Ready_Components();

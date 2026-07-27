@@ -1,4 +1,4 @@
-#include "Wrecking_Ball.h"
+﻿#include "Wrecking_Ball.h"
 
 #include "GameInstance.h"
 
@@ -65,6 +65,8 @@ void CWrecking_Ball::Priority_Update(f32_t fTimeDelta)
 
 void CWrecking_Ball::Update(f32_t fTimeDelta)
 {
+	bool_t bWasPlaying = m_isPlaying;
+
 	if (!m_isPlaying && Is_PlayerNearby())
 		m_isPlaying = true;
 
@@ -79,8 +81,42 @@ void CWrecking_Ball::Update(f32_t fTimeDelta)
 	}
 
 	matrix_t matWorld = XMLoadFloat4x4(m_pTransformCom->Get_WorldMatrixPtr());
-	matrix_t matBallBone = m_pModelCom->Get_BoneMatrix("o1330_00");
-	m_pColliderCom->Update(matBallBone * matWorld);
+	matrix_t matBall  = m_pModelCom->Get_BoneMatrix("o1330_00") * matWorld;
+	m_pColliderCom->Update(matBall);
+
+	float3_t vBallPos;
+	XMStoreFloat3(&vBallPos, matBall.r[3]);
+
+	/* 스윙 시작 → round 루프 시작 (볼 위치 기준 3D) */
+	if (m_isPlaying && !bWasPlaying)
+	{
+		m_iRoundHandle = CGameInstance::Get().Play_Sound_3D_Looping(TEXT("SE_o8530_round"), vBallPos, 0.7f, 3.f, 20.f);
+		m_bHitPlayed = false;
+		m_fPrevProgress = -1.f;
+	}
+
+	if (m_isPlaying)
+	{
+		/* round는 매 프레임 볼 위치를 따라감 */
+		CGameInstance::Get().Update_Sound_3D(m_iRoundHandle, vBallPos);
+
+		/* 벽 충돌 지점(progress 0.59, o1330_00 본 FK 검증)을 지날 때 hit 1회 */
+		constexpr f32_t fWallHitProgress = 0.59f;
+		f32_t fProgress = m_pModelCom->Get_CurrentAnimProgress();
+		if (!m_bHitPlayed && m_fPrevProgress >= 0.f && m_fPrevProgress < fWallHitProgress && fProgress >= fWallHitProgress)
+		{
+			m_bHitPlayed = true;
+			CGameInstance::Get().Play_Sound_3D_OneShot(TEXT("SE_o8530_hit"), vBallPos, 0.9f, 3.f, 25.f);
+		}
+		m_fPrevProgress = fProgress;
+	}
+
+	/* 스윙 종료 → round 루프 정지 */
+	if (!m_isPlaying && bWasPlaying)
+	{
+		CGameInstance::Get().Stop_Sound_3D(m_iRoundHandle);
+		m_iRoundHandle = 0;
+	}
 }
 
 void CWrecking_Ball::Play()

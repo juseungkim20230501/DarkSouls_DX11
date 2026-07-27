@@ -14,6 +14,8 @@ NS_END
 NS_BEGIN(Client)
 class IBossState;
 class CHUD_Boss_Gauge;
+class CCamera_Player;
+class CEffect_Particle;
 
 class CAsylum_Demon final : public CGameObject, public ILockOnTarget
 {
@@ -87,6 +89,7 @@ public:
 public:
 	void Set_CollisionCom(shared_ptr<CCollision> pCollision) { m_pCollisionCom = pCollision; }
 	void Set_TargetTransformCom(shared_ptr<CTransform> pTransform) { m_pTargetTransformCom = pTransform; }
+	void Set_Camera(shared_ptr<CCamera_Player> pCamera) { m_pCamera = pCamera; }
 	void Set_HPGauge(shared_ptr<CHUD_Boss_Gauge> pHPGauge);
 	void Take_Damage(f32_t fDamage);
 	float3_t Get_HeadPosition() const;
@@ -118,6 +121,7 @@ private:
 private:
 	shared_ptr<CTransform> m_pTargetTransformCom;
 	shared_ptr<CHUD_Boss_Gauge> m_pHPGauge;
+	shared_ptr<CCamera_Player> m_pCamera;
 
 	friend class CState_Idle;
 	friend class CState_Turn;
@@ -127,13 +131,19 @@ private:
 	friend class CState_Appear;
 	friend class CState_LandingHit;
 	friend class CState_LookUp;
+	friend class CState_Death;
 
 private:
 	bool_t m_isMeeting      = { false };
+	bool_t m_isDead         = { false };
 	float  m_fAttackCooldown = {};
 	f32_t  m_fAppearFallY    = { 0.f };
 	bool_t m_bAttackColliderActive = { false };
-	f32_t  m_fHP = { 500.f };
+	f32_t  m_fHP = { 800.f };
+
+	bool_t m_isDissolving    = { false };	/* 사망 후 디졸브(소멸) 진행 중 */
+	f32_t  m_fDissolveAmount = { 0.f };		/* 0: 온전, 1: 완전 소멸 */
+	shared_ptr<CEffect_Particle> m_pDeathAshes;	/* 사망 재 이펙트. 디졸브 완료 시 방출 정지 */
 
 	unique_ptr<IBossState> m_pCurrentState;
 	unique_ptr<IBossState> m_pPendingDestroy;
@@ -142,6 +152,7 @@ public:
 	void Change_State(unique_ptr<IBossState> pNewState);
 
 private:
+	void   Shake_Camera(f32_t fIntensity, f32_t fDuration);
 	void   Update_Ground(f32_t fTimeDelta);
 	void   Update_Collider();
 	void   Compute_AppearFallY();
