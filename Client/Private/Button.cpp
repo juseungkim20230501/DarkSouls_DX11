@@ -44,7 +44,10 @@ void CButton::Update(f32_t fTimeDelta)
     if (isHover && CGameInstance::Get().Get_DIMouseState(DIM::LB) & 0x80)
     {
         if (m_OnClick)
+        {
+            CGameInstance::Get().Play_Sound(TEXT("SE_GAMESTART"), 0.5f);
             m_OnClick();
+        }
     }
 }
 
@@ -82,11 +85,19 @@ bool_t CButton::Update_Hover()
         ptMouse.y <= m_fY + m_fSizeY * 0.5f)
     {
         m_iTextureIndex = 1;
+
+        if (!m_isHovered)
+        {
+            m_isHovered = true;
+            CGameInstance::Get().Play_Sound(TEXT("SE_cursol_CURSOL_SELECT"), 0.5f);
+        }
+
         return true;
     }
     else
     {
         m_iTextureIndex = 0;
+        m_isHovered = false;
         return false;
     }
 }

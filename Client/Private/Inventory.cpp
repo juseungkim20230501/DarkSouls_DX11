@@ -1,5 +1,7 @@
 #include "Inventory.h"
 
+#include "GameInstance.h"
+
 CInventory::CInventory()
 {
 }
@@ -18,6 +20,8 @@ void CInventory::Add_Item(ITEM_ID eItemID, int32_t iCount)
 			return;
 		}
 	}
+
+	CGameInstance::Get().Play_Sound(TEXT("SE_ITEMGET"), 0.5f);
 
 	m_Items.push_back(ITEM_SLOT{ eItemID, iCount });
 }

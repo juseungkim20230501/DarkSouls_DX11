@@ -71,6 +71,8 @@ void CCell_Gate::Open()
 
 	m_isOpening = true;
 	m_pModelCom->Set_Animation(0, false);	// a00_0000 DOOR_OPEN_OUTWARD
+
+	CGameInstance::Get().Play_Sound(TEXT("Object_m10_door_iron_o"), 0.5f);
 }
 
 void CCell_Gate::Set_Mirrored(bool_t isMirrored)

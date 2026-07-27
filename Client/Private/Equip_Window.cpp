@@ -344,6 +344,8 @@ void CEquip_Window::Show_Selection(const vector<ITEM_ID>& items, function<void(I
 				m_pSelectionIcons[i]->Set_Item(eItemID);
 				m_pSelectionIcons[i]->Set_OnClick([this, eItemID, OnSelect]()
 				{
+					CGameInstance::Get().Play_Sound(TEXT("SE_cursol_CURSOL_OK"));
+
 					if (OnSelect)
 						OnSelect(eItemID);
 

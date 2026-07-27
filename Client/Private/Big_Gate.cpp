@@ -68,6 +68,8 @@ void CBig_Gate::Open()
 
 	m_isOpening = true;
 	m_pModelCom->Set_Animation(ETOUI(GATE_STATE::OPENING), false);
+
+	CGameInstance::Get().Play_Sound(TEXT("Object_sm18_o8300door"), 0.5f);
 }
 
 void CBig_Gate::Close()

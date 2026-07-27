@@ -178,6 +178,8 @@ void CShutter_Gate::Close()
 
 	m_eGateState = GATE_STATE::CLOSING;
 	m_pModelCom->Set_Animation(ETOUI(GATE_STATE::CLOSING), false);
+
+	CGameInstance::Get().Play_Sound(TEXT("Object_m15_cage2door"), 0.5f);
 }
 
 /* 플레이어 상호작용이 아니라 외부 트리거(보스 처치 등)로만 열리고 닫힘 */

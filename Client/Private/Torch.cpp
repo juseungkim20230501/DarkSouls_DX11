@@ -37,6 +37,10 @@ HRESULT CTorch::Initialize(void* pArg)
 	if (FAILED(Ready_Light()))
 		return E_FAIL;
 
+	float3_t vPos;
+	XMStoreFloat3(&vPos, m_pTransformCom->Get_State(STATE::POSITION));
+	CGameInstance::Get().Play_Sound_3D(TEXT("SE_torch"), vPos, 0.6f, 2.f, 10.f);
+
 	return S_OK;
 }
 

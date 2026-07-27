@@ -35,6 +35,7 @@ public:
 
 private:
 	uint16_t m_iTextureIndex = {};
+	bool_t m_isHovered = { false };
 	function<void()> m_OnClick = { nullptr };
 
 private:

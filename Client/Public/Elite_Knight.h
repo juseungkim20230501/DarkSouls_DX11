@@ -53,6 +53,7 @@ private:
 	shared_ptr<CText> m_pDialogueText = { nullptr };
 	shared_ptr<CTransform> m_pPlayerTransformCom = { nullptr };
 	int32_t m_iDialogueIndex = {};
+	const wchar_t* m_pCurrentVoiceTag = { nullptr };
 	bool_t m_bTalking = { false };
 	bool_t m_bDialogueDone = { false };
 	bool_t m_bGaveEstus = { false };

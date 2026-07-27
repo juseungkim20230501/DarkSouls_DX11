@@ -15,21 +15,22 @@ namespace
 	typedef struct tagDialogueLine
 	{
 		const wchar_t* pText;
+		const wchar_t* pVoiceTag;
 		ITEM_ID        eGiveItem;
 		int32_t        iGiveCount;
 	} DIALOGUE_LINE;
 
 	const DIALOGUE_LINE g_EliteKnightDialogue[] = {
-		{ TEXT("너는... 망자가 아니구나"),                  ITEM_ID::END,              0 },
-		{ TEXT("다행이다..."),                              ITEM_ID::END,              0 },
-		{ TEXT("난 이제 틀렸어..."),                        ITEM_ID::END,              0 },
-		{ TEXT("곧 죽을 거야. 그러면 분별력을 잃겠지..."),  ITEM_ID::END,              0 },
-		{ TEXT("나 대신 불사의 사명을 완수해줘"),           ITEM_ID::END,              0 },
-		{ TEXT("이걸 가지고 가. 에스트 병이야"),            ITEM_ID::END,              0 },
-		{ nullptr,                                          ITEM_ID::ESTUS_FLASK,      5 },
-		{ TEXT("그리고 이것도"),                            ITEM_ID::END,              0 },
-		{ nullptr,                                          ITEM_ID::KEY_SECOND_FLOOR, 1 },
-		{ TEXT("이제 됐으니 잘가라"),                       ITEM_ID::END,              0 },
+		{ TEXT("너는... 망자가 아니구나"),                  TEXT("Voice_Oscar_0"), ITEM_ID::END,              0 },
+		{ TEXT("다행이다..."),                              TEXT("Voice_Oscar_1"), ITEM_ID::END,              0 },
+		{ TEXT("난 이제 틀렸어..."),                        TEXT("Voice_Oscar_2"), ITEM_ID::END,              0 },
+		{ TEXT("곧 죽을 거야. 그러면 분별력을 잃겠지..."),  TEXT("Voice_Oscar_3"), ITEM_ID::END,              0 },
+		{ TEXT("나 대신 불사의 사명을 완수해줘"),           TEXT("Voice_Oscar_4"), ITEM_ID::END,              0 },
+		{ TEXT("이걸 가지고 가. 에스트 병이야"),            TEXT("Voice_Oscar_5"), ITEM_ID::END,              0 },
+		{ nullptr,                                          nullptr,               ITEM_ID::ESTUS_FLASK,      5 },
+		{ TEXT("그리고 이것도"),                            TEXT("Voice_Oscar_6"), ITEM_ID::END,              0 },
+		{ nullptr,                                          nullptr,               ITEM_ID::KEY_SECOND_FLOOR, 1 },
+		{ TEXT("이제 됐으니 잘가라"),                       TEXT("Voice_Oscar_7"), ITEM_ID::END,              0 },
 	};
 
 	constexpr f32_t fDialogueBreakDistance = 0.5f;
@@ -134,6 +135,14 @@ void CElite_Knight::Show_DialogueLine(CPlayer& player)
 
 	m_pDialogueText->Set_Text(Line.pText ? Line.pText : TEXT(""));
 
+	if (m_pCurrentVoiceTag)
+		CGameInstance::Get().Stop_Sound(m_pCurrentVoiceTag);
+
+	if (Line.pVoiceTag)
+		CGameInstance::Get().Play_Sound(Line.pVoiceTag, 0.9f);
+
+	m_pCurrentVoiceTag = Line.pVoiceTag;
+
 	if (ITEM_ID::END == Line.eGiveItem)
 		return;
 
@@ -150,6 +159,12 @@ void CElite_Knight::Close_Dialogue()
 {
 	m_bTalking = false;
 	m_pDialogueText->Set_Text(TEXT(""));
+
+	if (m_pCurrentVoiceTag)
+	{
+		CGameInstance::Get().Stop_Sound(m_pCurrentVoiceTag);
+		m_pCurrentVoiceTag = nullptr;
+	}
 }
 
 HRESULT CElite_Knight::Ready_PartObjects()
@@ -200,7 +215,6 @@ HRESULT CElite_Knight::Ready_Components()
 		TEXT("Com_Collider_AABB"), m_pColliderCom, &AABBDesc)))
 		return E_FAIL;
 
-	/* For. 대화 자막 텍스트 (화면 하단 중앙, 원작처럼 프레임 없음) */
 	CText::TEXT_DESC TextDesc{};
 	TextDesc.fX = 640.f;
 	TextDesc.fY = 620.f;

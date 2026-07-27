@@ -132,6 +132,8 @@ HRESULT CBonfire::Ready_Flame()
 	if (!m_pFlame)
 		return E_FAIL;
 
+	CGameInstance::Get().Play_Sound_3D(TEXT("SE_torch"), Desc.vPosition, 0.6f, 2.f, 10.f);
+
 	return S_OK;
 }
 

@@ -67,6 +67,8 @@ void CStone_Gate::Open()
 
 	m_isOpening = true;
 	m_pModelCom->Set_Animation(ETOUI(GATE_STATE::OPENING), false);
+
+	CGameInstance::Get().Play_Sound(TEXT("Object_sm18_o8300door"), 0.5f);
 }
 
 void CStone_Gate::Apply_Transform(const STONEGATE_DESC& desc)

@@ -65,8 +65,15 @@ void CMenu::Update(f32_t fTimeDelta)
 	if (!m_bVisible)
 		return;
 
+	bool_t bPrevInvenHover = m_bInvenIconHover;
+	bool_t bPrevEquipHover = m_bEquipIconHover;
+
 	m_bInvenIconHover = Check_Hover(m_fInvenIconX, m_fInvenIconY, m_fInvenIconSizeX, m_fInvenIconSizeY);
 	m_bEquipIconHover = Check_Hover(m_fEquipIconX, m_fEquipIconY, m_fEquipIconSizeX, m_fEquipIconSizeY);
+
+	/* 아이콘에 커서가 새로 올라오는 순간에만 1회 재생 (호버 유지 중엔 재생 안 함) */
+	if ((m_bInvenIconHover && !bPrevInvenHover) || (m_bEquipIconHover && !bPrevEquipHover))
+		CGameInstance::Get().Play_Sound(TEXT("SE_cursol_CURSOL_SELECT"), 0.5f);
 
 	bool_t isEquipClickDown = 0 != (CGameInstance::Get().Get_DIMouseState(DIM::LB) & 0x80);
 	if (m_bEquipIconHover && isEquipClickDown && !m_bPrevEquipClickDown)
@@ -159,6 +166,8 @@ void CMenu::Set_Visible(bool_t bVisible)
 {
 	m_bVisible = bVisible;
 
+	/* 열고 닫는 효과음은 유저 토글(Player::Update_Menu)에서 재생한다.
+	   여기서 내면 레벨 시작 시 초기 숨김에도 캔슬음이 울린다. */
 	if (!m_bVisible)
 	{
 		if (m_pTooltipText)
@@ -170,10 +179,15 @@ void CMenu::Set_Visible(bool_t bVisible)
 
 void CMenu::Show_EquipWindow(bool_t bShow)
 {
+	bool_t bWasOpen = m_bEquipWindowOpen;
 	m_bEquipWindowOpen = bShow;
 
 	if (m_pEquipWindowFrame)
 		m_pEquipWindowFrame->Set_Visible(bShow);
+
+	/* 닫힘→열림 전환에서만 1회 재생 */
+	if (bShow && !bWasOpen)
+		CGameInstance::Get().Play_Sound(TEXT("SE_cursol_CURSOL_OK"));
 }
 
 void CMenu::Set_EquipWindowFrame(shared_ptr<CEquip_Window> pEquipWindowFrame)
