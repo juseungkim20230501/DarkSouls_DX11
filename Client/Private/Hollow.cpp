@@ -4,12 +4,15 @@
 #include "Collision.h"
 #include "HUD_Monster_Gauge.h"
 #include "Arrow.h"
+#include "Effect_Particle.h"
 
 namespace
 {
 	constexpr f32_t fHollowMaxHP = 120.f;
 	constexpr f32_t fGaugeShowDuration = 3.f;
 	constexpr uint32_t iArrowPoolSize = 7;
+	constexpr f32_t fBackstabDamage = 80.f;
+	constexpr f32_t fFrontstabDamage = 100.f;
 }
 
 CHollow::CHollow(ComPtr<ID3D11Device> pDevice, ComPtr<ID3D11DeviceContext> pContext)
@@ -124,7 +127,7 @@ void CHollow::Update(f32_t fTimeDelta)
 	if (!m_isDead)
 	{
 		CGameInstance::Get().Add_HurtBox(m_pBodyColliderCom, this, ETOI(TEAM::ENEMY),
-			[this](f32_t fDamage, CGameObject*, float3_t) { Take_Damage(fDamage); });
+			[this](f32_t fDamage, CGameObject*, float3_t vHitPos) { Spawn_BloodEffect(vHitPos); Take_Damage(fDamage); });
 	}
 }
 
@@ -189,7 +192,19 @@ void CHollow::Trigger_Backstab()
 	if (m_isDead)
 		return;
 
-	Change_State(make_unique<CHollowState_BackstabHit>());
+	m_fHP = max(0.f, m_fHP - fBackstabDamage);
+	m_fGaugeShowTimer = fGaugeShowDuration;
+
+	if (m_fHP <= 0.f)
+	{
+		/* 치명이어도 즉시 DEATH로 가지 않고 HIT(뒤로 넘어짐)를 먼저 재생 후 DEATH로 전환.
+		   HP가 0이므로 재피격으로 랜덤 사망이 끼어들지 않게 즉시 사망 처리 */
+		m_isDead = true;
+		Change_State(make_unique<CHollowState_BackstabHit>(
+			ETOUI(HOLLOW_STATE::BACKSTAB_HIT), 0.75f, 0.4f, ETOUI(HOLLOW_STATE::BACKSTAB_DEATH)));
+	}
+	else
+		Change_State(make_unique<CHollowState_BackstabHit>());
 }
 
 bool_t CHollow::Can_Be_Parried()
@@ -213,7 +228,18 @@ void CHollow::Trigger_Frontstab()
 	if (m_isDead)
 		return;
 
-	Change_State(make_unique<CHollowState_BackstabHit>(ETOUI(HOLLOW_STATE::FRONTSTAB_HIT), 0.92f));
+	m_fHP = max(0.f, m_fHP - fFrontstabDamage);
+	m_fGaugeShowTimer = fGaugeShowDuration;
+
+	if (m_fHP <= 0.f)
+	{
+		/* 치명이어도 즉시 DEATH로 가지 않고 HIT(앞으로 고꾸라짐)를 먼저 재생 후 DEATH로 전환 */
+		m_isDead = true;
+		Change_State(make_unique<CHollowState_BackstabHit>(
+			ETOUI(HOLLOW_STATE::FRONTSTAB_HIT), 0.92f, 0.4f, ETOUI(HOLLOW_STATE::FRONTSTAB_DEATH)));
+	}
+	else
+		Change_State(make_unique<CHollowState_BackstabHit>(ETOUI(HOLLOW_STATE::FRONTSTAB_HIT), 0.92f));
 }
 
 void CHollow::Trigger_GuardRecoil()

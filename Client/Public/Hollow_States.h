@@ -45,6 +45,7 @@ public:
 	void Exit(CHollow& hollow) override {}
 private:
 	bool_t m_bRunning = { false };
+	f32_t  m_fPrevProgress = { -1.f };
 };
 
 class CHollowState_Attack final : public IHollowState
@@ -75,9 +76,12 @@ public:
 class CHollowState_Death final : public IHollowState
 {
 public:
+	explicit CHollowState_Death(int32_t iAnimIndex = -1) : m_iAnimIndex{ iAnimIndex } {}	/* -1: random death anim */
 	void Enter(CHollow& hollow) override;
 	void Update(CHollow& hollow, f32_t fTimeDelta) override;
 	void Exit(CHollow& hollow) override {}
+private:
+	int32_t m_iAnimIndex = { -1 };
 };
 
 class CHollowState_Moan final : public IHollowState
@@ -91,14 +95,18 @@ public:
 class CHollowState_BackstabHit final : public IHollowState
 {
 public:
-	explicit CHollowState_BackstabHit(uint32_t iAnimIndex = ETOUI(CHollow::HOLLOW_STATE::BACKSTAB_HIT), f32_t fSpeedMul = 0.75f)
-		: m_iAnimIndex{ iAnimIndex }, m_fSpeedMul{ fSpeedMul } {}
+	explicit CHollowState_BackstabHit(uint32_t iAnimIndex = ETOUI(CHollow::HOLLOW_STATE::BACKSTAB_HIT), f32_t fSpeedMul = 0.75f, f32_t fBloodTime = 0.4f, int32_t iDeathAnimOnHit = -1)
+		: m_iAnimIndex{ iAnimIndex }, m_fSpeedMul{ fSpeedMul }, m_fBloodTime{ fBloodTime }, m_iDeathAnimOnHit{ iDeathAnimOnHit } {}
 	void Enter(CHollow& hollow) override;
 	void Update(CHollow& hollow, f32_t fTimeDelta) override;
 	void Exit(CHollow& hollow) override {}
 private:
 	uint32_t m_iAnimIndex = {};
 	f32_t    m_fSpeedMul  = { 0.75f };
+	f32_t    m_fBloodTime = { 0.4f };	/* blood spawns at this anim-local time (hit moment) */
+	f32_t    m_fElapsed   = { 0.f };
+	bool_t   m_isBloodSpawned = { false };
+	int32_t  m_iDeathAnimOnHit = { -1 };	/* >=0: 치명 처형 — HIT가 넘어지는 지점에 도달하면 해당 DEATH 애니로 전환 */
 };
 
 class CHollowState_Parried final : public IHollowState

@@ -1,5 +1,6 @@
 ﻿#include "Hollow_States.h"
 #include "GameInstance.h"
+#include "Effect_Particle.h"
 
 NS_BEGIN(Client)
 
@@ -45,6 +46,29 @@ namespace
 			if (atk.iAnimIndex == iAnimIndex)
 				return &atk;
 		return nullptr;
+	}
+
+	/* 걷기(a00_0200)/달리기(a00_0500) 발접지 progress — c2500.bin 발 본 FK 최저점 검증값 */
+	constexpr f32_t fHollow_WalkFootA = 0.145f;
+	constexpr f32_t fHollow_WalkFootB = 0.885f;
+	constexpr f32_t fHollow_RunFootA  = 0.415f;
+	constexpr f32_t fHollow_RunFootB  = 0.67f;
+
+	/* 3D 감쇠 거리: 어그로가 넓어 원거리 홀로우는 강하게 줄여 어수선함 방지 */
+	constexpr f32_t fHollow_FootMin  = 2.f,  fHollow_FootMax  = 12.f;
+	constexpr f32_t fHollow_VoiceMin = 3.f,  fHollow_VoiceMax = 22.f;
+
+	/* 앞/뒤잡 치명 처형: HIT(피격·넘어짐)가 이 진행도에 도달하면 회복 모션 전에 DEATH로 전환 */
+	constexpr f32_t fHollow_ExecDeathTransition = 0.5f;
+
+	/* 이전→현재 진행도 사이에 fMark를 지났는지 (루프 랩어라운드 포함) */
+	bool_t Crossed(f32_t fPrev, f32_t fCur, f32_t fMark)
+	{
+		if (fPrev < 0.f)
+			return false;
+		if (fPrev <= fCur)
+			return fPrev < fMark && fMark <= fCur;
+		return fMark > fPrev || fMark <= fCur;
 	}
 }
 
@@ -182,12 +206,28 @@ void CHollowState_Move::Enter(CHollow& hollow)
 	m_bRunning = hollow.m_pTransformCom->Compute_DistanceToTarget(hollow.m_pTargetTransformCom) > fHollow_RunThreshold;
 	hollow.m_pModelCom->Set_Animation(
 		m_bRunning ? ETOUI(STATE_ENUM::RUN_FORWARD) : ETOUI(STATE_ENUM::WALK_FORWARD), true);
+	m_fPrevProgress = -1.f;
 }
 
 void CHollowState_Move::Update(CHollow& hollow, f32_t fTimeDelta)
 {
 	vector_t vRootMotionDelta{};
 	hollow.m_pModelCom->Play_Animation(fTimeDelta, &vRootMotionDelta);
+
+	/* 발접지 순간에 발소리 (3D 원샷, 홀로우 위치 기준) */
+	f32_t fProgress = hollow.m_pModelCom->Get_CurrentAnimProgress();
+	f32_t fFootA = m_bRunning ? fHollow_RunFootA : fHollow_WalkFootA;
+	f32_t fFootB = m_bRunning ? fHollow_RunFootB : fHollow_WalkFootB;
+	if (Crossed(m_fPrevProgress, fProgress, fFootA) || Crossed(m_fPrevProgress, fProgress, fFootB))
+	{
+		tchar_t szTag[32] = {};
+		swprintf_s(szTag, TEXT("Chr_c2500_foot%d"), 1 + rand() % 4);
+
+		float3_t vPos;
+		XMStoreFloat3(&vPos, hollow.m_pTransformCom->Get_State(STATE::POSITION));
+		CGameInstance::Get().Play_Sound_3D_OneShot(szTag, vPos, 0.8f, fHollow_FootMin, fHollow_FootMax);
+	}
+	m_fPrevProgress = fProgress;
 
 	vector_t vWorldDelta = XMVector3TransformNormal(vRootMotionDelta, XMLoadFloat4x4(hollow.m_pTransformCom->Get_WorldMatrixPtr()));
 	hollow.Move_WithCollision(vWorldDelta);
@@ -221,11 +261,13 @@ void CHollowState_Move::Update(CHollow& hollow, f32_t fTimeDelta)
 	{
 		m_bRunning = false;
 		hollow.m_pModelCom->Set_Animation(ETOUI(STATE_ENUM::WALK_FORWARD), true);
+		m_fPrevProgress = -1.f;
 	}
 	else if (!m_bRunning && fDist > fHollow_RunThreshold + 2.f)
 	{
 		m_bRunning = true;
 		hollow.m_pModelCom->Set_Animation(ETOUI(STATE_ENUM::RUN_FORWARD), true);
+		m_fPrevProgress = -1.f;
 	}
 }
 
@@ -241,6 +283,22 @@ void CHollowState_Attack::Enter(CHollow& hollow)
 		m_fHitEnd     = pAtk->fHitEnd;
 	}
 	hollow.m_pModelCom->Set_Animation(m_iAnimIndex, false);
+
+	float3_t vPos;
+	XMStoreFloat3(&vPos, hollow.m_pTransformCom->Get_State(STATE::POSITION));
+
+	if (hollow.m_eVariant == CHollow::VARIANT::BOW)
+	{
+		/* 활 공격 개시 = 활시위 당기는 소리 (3D 원샷) */
+		CGameInstance::Get().Play_Sound_3D_OneShot(TEXT("SE_bow-stance1"), vPos, 1.f, fHollow_VoiceMin, fHollow_VoiceMax);
+	}
+	else
+	{
+		/* 근접 공격 개시 기합 (v_attack1~4 랜덤, 3D 원샷) */
+		tchar_t szTag[32] = {};
+		swprintf_s(szTag, TEXT("Chr_c2500_attack%d"), 1 + rand() % 4);
+		CGameInstance::Get().Play_Sound_3D_OneShot(szTag, vPos, 1.f, fHollow_VoiceMin, fHollow_VoiceMax);
+	}
 }
 
 void CHollowState_Attack::Update(CHollow& hollow, f32_t fTimeDelta)
@@ -272,6 +330,11 @@ void CHollowState_Attack::Update(CHollow& hollow, f32_t fTimeDelta)
 
 			hollow.Fire_Arrow(vSpawnPos, vTargetPos, fHollow_BowArrowDamage);
 			m_bHasHit = true;
+
+			/* 활시위 놓는 소리 (3D 원샷) */
+			float3_t vShotPos;
+			XMStoreFloat3(&vShotPos, hollow.m_pTransformCom->Get_State(STATE::POSITION));
+			CGameInstance::Get().Play_Sound_3D_OneShot(TEXT("SE_bow-shot1"), vShotPos, 1.f, fHollow_VoiceMin, fHollow_VoiceMax);
 		}
 	}
 	else
@@ -347,7 +410,24 @@ void CHollowState_Death::Enter(CHollow& hollow)
 		ETOUI(STATE_ENUM::DEATH_5),
 	};
 	hollow.m_isDead = true;
-	hollow.m_pModelCom->Set_Animation(deathAnims[rand() % _countof(deathAnims)], false);
+	uint32_t iAnim = (m_iAnimIndex >= 0) ? static_cast<uint32_t>(m_iAnimIndex) : deathAnims[rand() % _countof(deathAnims)];
+	hollow.m_pModelCom->Set_Animation(iAnim, false);
+
+	/* 사망 음성 (v_dead1~4 랜덤, 3D 원샷) */
+	tchar_t szDeathTag[32] = {};
+	swprintf_s(szDeathTag, TEXT("Chr_c2500_dead%d"), 1 + rand() % 4);
+
+	float3_t vDeathPos;
+	XMStoreFloat3(&vDeathPos, hollow.m_pTransformCom->Get_State(STATE::POSITION));
+	CGameInstance::Get().Play_Sound_3D_OneShot(szDeathTag, vDeathPos, 1.f, fHollow_VoiceMin, fHollow_VoiceMax);
+
+	/* execution death: spill blood at the body */
+	if (iAnim == ETOUI(STATE_ENUM::BACKSTAB_DEATH) || iAnim == ETOUI(STATE_ENUM::FRONTSTAB_DEATH))
+	{
+		float3_t vBodyPos;
+		XMStoreFloat3(&vBodyPos, hollow.m_pTransformCom->Get_State(STATE::POSITION) + XMVectorSet(0.f, 1.f, 0.f, 0.f));
+		Spawn_BloodEffect(vBodyPos);
+	}
 }
 
 void CHollowState_Death::Update(CHollow& hollow, f32_t fTimeDelta)
@@ -386,9 +466,30 @@ void CHollowState_BackstabHit::Update(CHollow& hollow, f32_t fTimeDelta)
 	vector_t vRootMotionDelta{};
 	bool_t bFinished = hollow.m_pModelCom->Play_Animation(fTimeDelta * m_fSpeedMul, &vRootMotionDelta);
 
+	/* Spawn blood once, at the hit moment of the execution animation. */
+	if (!m_isBloodSpawned)
+	{
+		m_fElapsed += fTimeDelta * m_fSpeedMul;
+		if (m_fElapsed >= m_fBloodTime)
+		{
+			float3_t vBodyPos;
+			XMStoreFloat3(&vBodyPos, hollow.m_pTransformCom->Get_State(STATE::POSITION) + XMVectorSet(0.f, 1.f, 0.f, 0.f));
+			Spawn_BloodEffect(vBodyPos);
+			m_isBloodSpawned = true;
+		}
+	}
+
 	vector_t vWorldDelta = XMVector3TransformNormal(vRootMotionDelta, XMLoadFloat4x4(hollow.m_pTransformCom->Get_WorldMatrixPtr()));
 	hollow.Move_WithCollision(vWorldDelta);
 	hollow.Update_Ground(fTimeDelta * m_fSpeedMul);
+
+	/* 치명 처형: HIT가 넘어지는 지점에 도달하면 (다시 일어서기 전에) DEATH 애니로 전환 */
+	if (m_iDeathAnimOnHit >= 0 &&
+		hollow.m_pModelCom->Get_CurrentAnimProgress() >= fHollow_ExecDeathTransition)
+	{
+		hollow.Change_State(make_unique<CHollowState_Death>(m_iDeathAnimOnHit));
+		return;
+	}
 
 	if (bFinished)
 		hollow.Change_State(make_unique<CHollowState_Idle>());
