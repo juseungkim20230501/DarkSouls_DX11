@@ -20,7 +20,7 @@ import json
 import os
 import re
 
-output_dir = r"C:\Users\95jus\Desktop\161기\3D\Framework\Client\Bin\Resources\Models\Map"
+output_dir = r"<Framework 경로>\Client\Bin\Resources\Models\Map"
 
 # 맵피스 오브젝트 이름 패턴 (예: m0000B1A18, m0120B1A18)
 MAP_PIECE_RE = re.compile(r'^(m\d{4}B\dA\d{2})')

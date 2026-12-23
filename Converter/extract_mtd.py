@@ -12,7 +12,7 @@ import json
 import os
 import re
 
-output_dir = r"C:\Users\95jus\Desktop\161기\3D\Framework\Client\Bin\Resources\Models\Map"
+output_dir = r"<Framework 경로>\Client\Bin\Resources\Models\Map"
 
 def classify_texture(name):
     n = name.lower()

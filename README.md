@@ -1,13 +1,36 @@
 # 다크소울 모작 (DarkSouls_DX11)
 
+[![플레이 영상](https://img.youtube.com/vi/iW4vkSJ2XQU/hqdefault.jpg)](https://www.youtube.com/watch?v=iW4vkSJ2XQU)
+
+**▶ [플레이 영상 보기](https://www.youtube.com/watch?v=iW4vkSJ2XQU)**
+
 C++와 DirectX 11 자체 엔진으로 만든 Dark Souls: Remastered 모작입니다.
 북방의 수용소 구간을 대상으로 플레이어 전투, 보스와 몬스터 AI, 충돌, 배치 툴을 혼자 구현했습니다.
 
-- 개발 기간: 2026.04 ~ 2026.07 (1인)
-- 사용 기술: C++, DirectX 11, HLSL, ImGui, Assimp, FMOD
+| | |
+|---|---|
+| 기간 | 2026.04 ~ 2026.07 (1인) |
+| 범위 | 엔진 · 클라이언트 · 모델 변환기 · 배치 툴 |
+| 기술 | C++, DirectX 11, HLSL, ImGui, Assimp, FMOD |
 
 > 이 프로젝트는 학습과 포트폴리오 목적의 모작이며 FromSoftware와 무관합니다.
 > 원작 리소스(모델, 텍스처, 사운드)는 저장소에 포함하지 않았습니다. 그래서 저장소만으로는 실행되지 않습니다.
+
+---
+
+## 핵심 요약
+
+| 주제 | 한 줄 요약 | 자세히 |
+|---|---|---|
+| 플레이어 전투 | 상태 77개를 표로 관리하는 FSM. 패리와 백스탭은 거리와 내적으로 판정 | [플레이어](#2-플레이어) |
+| 보스 AI | 상태 클래스로 구현한 수용소의 데몬. 거리에 맞춰 공격 11종 중 선택하고, 이동은 루트 모션으로 구동 | [보스와 몬스터 AI](#3-보스와-몬스터-ai) |
+| 충돌 | 맵 삼각형을 공간 그리드 해시에 등록하고 레이캐스트로 카메라 벽 충돌 처리. 부서지는 지형은 삼각형에 제거 표시만 해서 끊김 없이 반영 | [충돌](#4-충돌-공간-그리드와-레이캐스트) |
+| 렌더링과 툴 | G-버퍼 기반 디퍼드 셰이딩, 라이트맵, GPU 인스턴싱 파티클. ImGui 배치 툴과 FBX → 바이너리 변환기 | [구현 내용](#1-구현-내용) |
+
+<!-- GIF 1: 패리 → 반격, 백스탭 처형 장면, 6~8초 -->
+<!-- GIF 2: 보스전(공격 2~3종과 회피), 8초 -->
+<!-- GIF 3: 락온 상태에서 벽 가까이 붙었을 때 카메라가 당겨지는 장면, 5초 -->
+<!-- 이미지: G-버퍼 분할 화면(Diffuse / Normal / Depth / 최종), 1장 -->
 
 ---
 
@@ -26,22 +49,11 @@ C++와 DirectX 11 자체 엔진으로 만든 Dark Souls: Remastered 모작입니
 | UI | HP·스태미나 게이지, 보스 게이지, 락온 표시, 메뉴, 장비창, 인벤토리 |
 | 툴 | ImGui 배치 툴(몬스터, 보스, 오브젝트, HUD 배치 저장·로드), FBX → 바이너리 변환기 |
 
----
-
-## 2. 프로젝트 구조
-
-```
-Engine/     DLL. 렌더러, 모델·애니메이션, 충돌, 내비게이션, 라이트, 폰트, 사운드
-Client/     게임 규칙. 플레이어, 보스, 몬스터, 오브젝트, UI, 배치 툴 레벨
-Converter/  Assimp로 FBX를 읽어 엔진용 바이너리로 변환
-EngineSDK/  Client가 포함하는 Engine 공개 헤더
-```
-
-Client는 `GameInstance` 하나로 엔진 기능에 접근합니다.
+**코드**: [렌더 순서 `CRenderer::Draw`](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Engine/Private/Renderer.cpp#L109) · [디퍼드 셰이더](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Engine/Bin/ShaderFiles/Shader_Deferred.hlsl) · [배치 툴 `Level_Tool.cpp`](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Client/Private/Level_Tool.cpp#L1277) · [FBX 변환기](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Converter/Private/ModelConverter.cpp#L131)
 
 ---
 
-## 3. 플레이어
+## 2. 플레이어
 
 ### 상태 테이블
 플레이어 상태는 77개입니다. 상태마다 반복 여부, 캔슬 가능 시점, 끝난 뒤 넘어갈 상태를 표에 두고,
@@ -59,9 +71,11 @@ Client는 `GameInstance` 하나로 엔진 기능에 접근합니다.
 락온 대상을 향해 카메라를 돌리고, 락온 중에는 카메라 기준 높이를 올립니다.
 카메라와 플레이어 사이에 벽이 있으면 레이캐스트 결과만큼 카메라를 당깁니다.
 
+**코드**: [상태 테이블 `g_PlayerStateTable`](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Client/Private/Player.cpp#L45) · [백스탭 판정](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Client/Private/Player.cpp#L165) · [패리 판정](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Client/Private/Player.cpp#L202) · [카메라 벽 충돌 레이캐스트](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Client/Private/Camera_Player.cpp#L173) · [방패 상체 오버레이](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Engine/Private/Model.cpp#L131)
+
 ---
 
-## 4. 보스와 몬스터 AI
+## 3. 보스와 몬스터 AI
 
 보스(수용소의 데몬)는 상태 클래스로 구현했습니다: 대기, 턴, 이동, 자리 잡기, 공격, 등장, 사망.
 
@@ -70,9 +84,11 @@ Client는 `GameInstance` 하나로 엔진 기능에 접근합니다.
   현재 거리에 맞는 공격을 고르고, 너무 가까우면 자리 잡기 상태로 거리를 벌립니다.
 - 공격 이동은 애니메이션의 루트 모션으로 구동합니다.
 
+**코드**: [공격 11종 표 `g_BossAttacks`](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Client/Private/Asylum_Demon_States.cpp#L60) · [거리로 공격 선택](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Client/Private/Asylum_Demon_States.cpp#L183) · [턴 상태](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Client/Private/Asylum_Demon_States.cpp#L215)
+
 ---
 
-## 5. 충돌: 공간 그리드와 레이캐스트
+## 4. 충돌: 공간 그리드와 레이캐스트
 
 맵 충돌 메시의 삼각형을 한 변 2.0인 셀에 등록합니다.
 셀 좌표 세 개를 64비트 키 하나로 묶어 해시 맵에 저장하고, 레이캐스트는 레이의 시작과 끝을 감싸는 범위의 셀만 조회합니다.
@@ -82,6 +98,21 @@ Client는 `GameInstance` 하나로 엔진 기능에 접근합니다.
 그리드를 다시 만들면 끊김이 생겨서, 삼각형에 제거 표시만 하는 방식으로 바꿨습니다.
 
 한계: 레이를 따라 셀을 차례로 밟는 방식이 아니어서 긴 대각선 레이는 지나지 않는 셀도 조회합니다. 성능은 측정하지 않았습니다.
+
+**코드**: [64비트 셀 키 `Make_GridKey`](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Engine/Private/Collision.cpp#L71) · [그리드 등록 `Build_Grid`](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Engine/Private/Collision.cpp#L82) · [삼각형 제거 표시 `Remove_Triangles`](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Engine/Private/Collision.cpp#L167) · [`Raycast`](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Engine/Private/Collision.cpp#L178) · [팀 구분 히트 판정](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Engine/Private/Hit_Manager.cpp#L28)
+
+---
+
+## 5. 프로젝트 구조
+
+```
+Engine/     DLL. 렌더러, 모델·애니메이션, 충돌, 내비게이션, 라이트, 폰트, 사운드
+Client/     게임 규칙. 플레이어, 보스, 몬스터, 오브젝트, UI, 배치 툴 레벨
+Converter/  Assimp로 FBX를 읽어 엔진용 바이너리로 변환
+EngineSDK/  Client가 포함하는 Engine 공개 헤더
+```
+
+Client는 `GameInstance` 하나로 엔진 기능에 접근합니다.
 
 ---
 
