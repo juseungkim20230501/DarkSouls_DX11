@@ -31,7 +31,6 @@ C++와 DirectX 11 자체 엔진으로 만든 Dark Souls: Remastered 모작입니
 <!-- GIF 1: 패리 → 반격, 백스탭 처형 장면, 6~8초 -->
 <!-- GIF 2: 보스전(공격 2~3종과 회피), 8초 -->
 <!-- GIF 3: 락온 상태에서 벽 가까이 붙었을 때 카메라가 당겨지는 장면, 5초 -->
-<!-- 이미지: G-버퍼 분할 화면(Diffuse / Normal / Depth / 최종), 1장 -->
 
 ---
 
@@ -49,6 +48,10 @@ C++와 DirectX 11 자체 엔진으로 만든 Dark Souls: Remastered 모작입니
 | 오브젝트 | 화톳불, 문 4종, 부서지는 바닥·벽·발코니, 철구, 횃불 |
 | UI | HP·스태미나 게이지, 보스 게이지, 락온 표시, 메뉴, 장비창, 인벤토리 |
 | 툴 | ImGui 배치 툴(몬스터, 보스, 오브젝트, HUD 배치 저장·로드), FBX → 바이너리 변환기 |
+
+![디퍼드 렌더 타깃 디버그 화면](docs/gbuffer.png)
+
+Debug 빌드에서 렌더 타깃을 화면 왼쪽에 띄운 모습입니다. 위에서부터 Diffuse, Normal, Shade(라이트 누적), Specular, LightMap입니다. 초록색 선은 콜라이더 디버그 표시입니다.
 
 **코드**: [렌더 순서 `CRenderer::Draw`](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Engine/Private/Renderer.cpp#L109) · [디퍼드 셰이더](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Engine/Bin/ShaderFiles/Shader_Deferred.hlsl) · [배치 툴 `Level_Tool.cpp`](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Client/Private/Level_Tool.cpp#L1277) · [FBX 변환기](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Converter/Private/ModelConverter.cpp#L131)
 
