@@ -25,6 +25,7 @@ C++와 DirectX 11 자체 엔진으로 만든 Dark Souls: Remastered 모작입니
 | 플레이어 전투 | 상태 77개를 표로 관리하는 FSM. 패리와 백스탭은 거리와 내적으로 판정 | [플레이어](#2-플레이어) |
 | 보스 AI | 상태 클래스로 구현한 수용소의 데몬. 거리에 맞춰 공격 11종 중 선택하고, 이동은 루트 모션으로 구동 | [보스와 몬스터 AI](#3-보스와-몬스터-ai) |
 | 충돌 | 맵 삼각형을 공간 그리드 해시에 등록하고 레이캐스트로 카메라 벽 충돌 처리. 부서지는 지형은 삼각형에 제거 표시만 해서 끊김 없이 반영 | [충돌](#4-충돌-공간-그리드와-레이캐스트) |
+| 라이트 컬링 | 횃불을 배치하자 횃불 수만큼 조명 연산이 늘어 프레임이 떨어짐. 영향 범위가 화면 밖인 포인트 라이트는 그리지 않도록 해서 해결 | [최적화](#5-최적화-포인트-라이트-컬링) |
 | 렌더링과 툴 | G-버퍼 기반 디퍼드 셰이딩, 라이트맵, GPU 인스턴싱 파티클. ImGui 배치 툴과 FBX → 바이너리 변환기 | [구현 내용](#1-구현-내용) |
 
 <!-- GIF 1: 패리 → 반격, 백스탭 처형 장면, 6~8초 -->
@@ -103,7 +104,31 @@ C++와 DirectX 11 자체 엔진으로 만든 Dark Souls: Remastered 모작입니
 
 ---
 
-## 5. 프로젝트 구조
+## 5. 최적화: 포인트 라이트 컬링
+
+### 문제
+맵에 횃불을 배치하면서 프레임이 떨어졌습니다.
+횃불 하나가 포인트 라이트 하나이고, 디퍼드 조명 패스는 라이트마다 한 번씩 화면을 그립니다.
+그래서 횃불이 화면에 보이든 안 보이든, 배치한 횃불 수만큼 조명 연산이 매 프레임 실행되고 있었습니다.
+
+### 해결
+포인트 라이트의 영향 범위는 "위치 + 범위"로 된 구입니다.
+이 구가 카메라 절두체와 전혀 겹치지 않으면 그 라이트는 화면의 어떤 픽셀도 밝히지 못하므로, 조명 패스에서 건너뜁니다.
+
+- 절두체는 매 프레임 투영 행렬로 만든 뒤 뷰 역행렬로 월드 공간에 옮겨 둡니다.
+- 조명 패스는 포인트 라이트마다 구와 절두체가 겹치는지 검사하고, 겹치지 않으면 그리지 않습니다.
+- 방향성 라이트는 화면 전체에 영향을 주므로 항상 그립니다.
+
+횃불의 라이트 범위는 5.0이고, 라이트 위치만으로 검사하지 않고 범위까지 포함한 구로 검사합니다.
+횃불 본체가 화면 밖에 있어도 그 빛이 화면 안의 벽이나 바닥에 닿는 경우를 놓치지 않기 위해서입니다.
+
+한계: 화면 안에 들어온 라이트는 여전히 라이트마다 화면 전체를 그립니다. 라이트 범위만큼만 그리는 방식으로 바꾸면 더 줄일 수 있습니다.
+
+**코드**: [조명 패스의 컬링 `CLight_Manager::Render_Lights`](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Engine/Private/Light_Manager.cpp#L37) · [구와 절두체 검사 `isIn_Frustum_World`](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Engine/Private/PipeLine.cpp#L85) · [절두체 갱신](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Engine/Private/PipeLine.cpp#L80) · [횃불 라이트 생성 `CTorch::Ready_Light`](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Client/Private/Torch.cpp#L102) · [포인트 라이트 셰이딩](https://github.com/juseungkim20230501/DarkSouls_DX11/blob/a3f0cd791a3b416b3ada6767999fb3e6a973021f/Engine/Bin/ShaderFiles/Shader_Deferred.hlsl#L149)
+
+---
+
+## 6. 프로젝트 구조
 
 ```
 Engine/     DLL. 렌더러, 모델·애니메이션, 충돌, 내비게이션, 라이트, 폰트, 사운드
@@ -116,7 +141,7 @@ Client는 `GameInstance` 하나로 엔진 기능에 접근합니다.
 
 ---
 
-## 6. 빌드
+## 7. 빌드
 
 - Visual Studio 2022, x64, `Framework.sln`
 - 빌드 순서: Engine → Client
